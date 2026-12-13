@@ -2,7 +2,7 @@
 
 ■ 中身
   index.html            ゲーム本体（Claudeで公開しているものと同じ）
-  manifest.webmanifest  ホーム画面に追加したときの設定（全画面・横向き）
+  manifest.webmanifest  ホーム画面に追加したときの設定（全画面・縦向き）
   icon-180/192/512.png  ホーム画面のアイコン
 
 ■ GitHub Pages で公開する例
@@ -16,8 +16,26 @@
   1. 上のURLを Safari で開く
   2. 共有ボタン → 「ホーム画面に追加」
   3. ホーム画面のアイコンから開くと、Safari のバーなしの全画面で起動します
-  4. スマホを横向きにして遊んでください
+  4. スマホを縦向きのまま遊べます
 
 ■ 注意
   ・セーブデータは開いた場所ごとに別々です。Claudeの画面で作った街は引き継がれません
   ・通信が必要です（3D エンジンを cdn.jsdelivr.net から読み込みます）
+
+
+■ 3Dモデル版（v11）
+  models/ フォルダに3Dモデル・写真素材が入っています。index.html と同じ場所に置いてください。
+
+■ クレジット
+アバター: Ready Player Me サンプルモデル（three.js examples / MIT）
+動き: three.js examples Soldier（Mixamo）の Idle/Walk/Run を変換
+木・草・シダ・岩・地面と建物の写真テクスチャ: Poly Haven（CC0）
+  tree_small_02, island_tree_02, jacaranda_tree, shrub_02, fern_02, rock_moss_set_01, boulder_01,
+  brown_mud_dry, coast_sand_01, stone_tiles_02, rock_face_03, white_plaster_02, red_brick, roof_09, roof_slates_03, concrete_floor_02, wood_planks, stone_wall
+芝生・海の波のテクスチャ: three.js examples（grasslight-big, waternormals / MIT）
+Khronos glTF Sample Assets:
+  GlamVelvetSofa, ChairDamaskPurplegold … © Wayfair, LLC, CC BY 4.0
+  SheenChair … © Wayfair, LLC, CC0
+  SheenWoodLeatherSofa, DiffuseTransmissionPlant, CarConcept, CommercialRefrigerator … © Darmstadt Graphics Group GmbH, CC BY 4.0
+  Lantern … © Microsoft, CC0
+  Fox … © tomkranis / AsoboStudio / smurrayatwork, CC BY 4.0

@@ -194,7 +194,7 @@ details{margin-top:12px;text-align:left;font-size:13px}summary{cursor:pointer;fo
   <div class="keys" id="kPc"><b>Tab・B</b><span>かばんを開く（道具・きせかえ・視点）</span><b>WASD</b><span>移動（Shiftで走る）</span><b>マウス</b><span>見回す</span><b>スペース</b><span>ジャンプ／2回押しで飛ぶ</span><b>F</b><span>飛ぶ・おりる（飛行中 スペース上昇・Shift下降）</span><b>左クリック</b><span>道具をつかう（長押しで塗る・盛る）</span><b>R・ホイール</b><span>置く物を回転</span><b>右クリック</b><span>置くのをやめる</span><b>V</b><span>うしろ視点 ⇔ 自分の目の視点</span><b>L</b><span>ランタンを持つ・しまう</span><b>Q</b><span>道具をしまう</span><b>ホイール</b><span>カメラの距離</span><b>E・Esc</b><span>マウスカーソルを出す（右ドラッグで見回し）</span><b>1〜7</b><span>道具の切り替え（7はきせかえ）</span><b>Delete</b><span>選んだ物をけす</span><b>Ctrl+Z</b><span>もどす</span><b>T</b><span>時刻を1時間進める</span></div>
   <div class="keys" id="kTouch" style="display:none"><b>左下をドラッグ</b><span>移動（大きく倒すと走る）</span><b>右上「全画面」</b><span>全画面で遊ぶ</span><b>画面をドラッグ</b><span>見回す</span><b>かばん</b><span>道具・きせかえ・視点・ランタン</span><b>タップ</b><span>その場所で道具をつかう</span><b>つかう</b><span>照準の場所で道具をつかう（長押しで塗る）</span><b>飛ぶ・上へ・下へ</b><span>空を飛ぶ</span></div>
  </details>
- <details style="margin-top:8px"><summary>クレジット（3Dモデル）</summary><div style="font-size:11px;line-height:1.5;color:#5b5446">アバター: Ready Player Me サンプル（three.js examples, MIT）／動き: three.js Soldier（Mixamo）<br>Khronos glTF Sample Assets より: GlamVelvetSofa・ChairDamaskPurplegold（© Wayfair, CC BY 4.0）、SheenChair（© Wayfair, CC0）、SheenWoodLeatherSofa・DiffuseTransmissionPlant・CarConcept・CommercialRefrigerator（© Darmstadt Graphics Group, CC BY 4.0）、Lantern（© Microsoft, CC0）、Fox（© tomkranis / AsoboStudio / smurrayatwork, CC BY 4.0）<br>木・草・岩・地面や建物の写真素材: Poly Haven（CC0）／芝生・海の波: three.js examples</div></details>
+ <details style="margin-top:8px"><summary>クレジット（3Dモデル）</summary><div style="font-size:11px;line-height:1.5;color:#5b5446">アバター: Ready Player Me サンプル（three.js examples, MIT）／動き: three.js Soldier（Mixamo）<br>Khronos glTF Sample Assets より: GlamVelvetSofa・ChairDamaskPurplegold（© Wayfair, CC BY 4.0）、SheenChair（© Wayfair, CC0）、SheenWoodLeatherSofa・DiffuseTransmissionPlant・CarConcept・CommercialRefrigerator（© Darmstadt Graphics Group, CC BY 4.0）、Lantern（© Microsoft, CC0）、Fox（© tomkranis / AsoboStudio / smurrayatwork, CC BY 4.0）<br>木・草・岩・海岸の岩・家具・街灯・地面や建物の写真素材: Poly Haven（CC0）／芝生・海の波: three.js examples</div></details>
  <div id="err"></div>
 </div></div>
 
@@ -597,18 +597,27 @@ function genArch(o){const R=nr(),{w,h}=o.p,MM=M(o.m,o.c),n=14,c=new THREE.Color(
  for(let i=0;i<26;i++){const a=rnd()*PI*1.2-.1,on=a>PI||a<0,x=on?Math.sign(Math.cos(a))*w/2:Math.cos(a)*w/2,y=on?(h-w/2)*rnd():h-w/2+Math.sin(a)*w/2;R.parts.push([leafBlob(.22,x,y,(rnd()-.5)*.5,new THREE.Color('#4d7a35'),rnd,1),LEAFM]);if(rnd()<.7)R.parts.push([colorize(new THREE.IcosahedronGeometry(.06,1).translate(x+(rnd()-.5)*.3,y+(rnd()-.5)*.3,(rnd()-.5)*.6),c,.2,rnd),LEAFM])}
  for(const sx of[1,-1])R.cols.push([sx*w/2,h/2,0,.06,h/2,.35]);return R}
 /* ================= realistic props (glTF) ================= */
-const PROPS={rsofa:{f:'GlamVelvetSofa'},rsofa2:{f:'SheenWoodLeatherSofa'},rchair:{f:'SheenChair'},rchair2:{f:'ChairDamaskPurplegold'},rplant:{f:'DiffuseTransmissionPlant'},rfridge:{f:'CommercialRefrigerator'},rlamp:{f:'Lantern',h:4.2,light:1},rcar:{f:'CarConcept'},fox:{f:'Fox',h:.62,anim:1},rboulder:{f:'nature/boulder_01',h:1.3},rmoss:{f:'nature/rock_moss_set_01',pick:1,h:1.2}};
+const PROPS={rsofa:{f:'GlamVelvetSofa'},rsofa2:{f:'SheenWoodLeatherSofa'},rchair:{f:'SheenChair'},rchair2:{f:'ChairDamaskPurplegold'},rplant:{f:'DiffuseTransmissionPlant'},rfridge:{f:'CommercialRefrigerator'},rlamp:{f:'Lantern',h:4.2,light:1},rcar:{f:'CarConcept'},fox:{f:'Fox',h:.62,anim:1},rboulder:{f:'nature/boulder_01',h:1.3},rmoss:{f:'nature/rock_moss_set_01',pick:1,h:1.2},rtv:{f:'ph/Television_01'},rarm:{f:'ph/ArmChair_01'},rctable:{f:'ph/coffee_table_round_01'},rcrate:{f:'ph/wooden_crate_01'},rbarrel:{f:'ph/Barrel_01'},rpicnic:{f:'ph/wooden_picnic_table'},rcoast:{alt:3},rcoast0:{f:'ph/coast_land_rocks_04'},rcoast1:{f:'ph/sand_rocks_small_01'},rcoast2:{f:'ph/coast_rocks_05'}};
+const propKey=o=>PROPS[o.t]&&PROPS[o.t].alt?o.t+((o.o.v|0)%PROPS[o.t].alt):o.t;
 const PC={};
 function propData(key){let d=PC[key];if(d)return d;d=PC[key]={st:1};
  loadGLB(PROPS[key].f+'.glb').then(g=>{const rm=[];g.scene.traverse(o=>{if(o.isLight||o.isCamera)rm.push(o);if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.userData.shared=true;if(o.material&&o.material.transmission>0){o.material.transmission=0;o.material.transparent=true;o.material.opacity=.55}}});rm.forEach(o=>o.parent&&o.parent.remove(o));
   g.scene.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(g.scene),sz=b.getSize(new THREE.Vector3());const k=PROPS[key].h?PROPS[key].h/sz.y:1;
   if(PROPS[key].pick){d.kids=g.scene.children.filter(c=>{let m=0;c.traverse(o=>{if(o.isMesh)m=1});return m}).map(c=>{const bb=new THREE.Box3().setFromObject(c);return{c,b:bb,size:bb.getSize(new THREE.Vector3())}})}
-  Object.assign(d,{st:2,g,box:b,size:sz,k});objs.filter(o=>o.t===key).forEach(buildObj);if(draft&&draft.t===key&&draft.mesh)buildObj(draft)}).catch(e=>{console.warn('prop',key,e);d.st=3});return d}
-function genProp(o){const R=nr(),key=o.t,d=propData(key),s=o.p.s||1;
- if(d.st===2){let src=d.g.scene,b=d.box,size=d.size,k=d.k*s;if(d.kids&&d.kids.length){const kd=d.kids[(o.o.v|0)%d.kids.length];src=new THREE.Group().add(kd.c.clone(true));b=kd.b;size=kd.size;k=(PROPS[key].h/kd.size.y)*s}const sz=size.clone().multiplyScalar(k);const inner=PROPS[key].anim?SkeletonUtils.clone(src):src===d.g.scene?src.clone(true):src;
+  Object.assign(d,{st:2,g,box:b,size:sz,k});objs.filter(o=>propKey(o)===key).forEach(buildObj);if(draft&&propKey(draft)===key&&draft.mesh)buildObj(draft)}).catch(e=>{console.warn('prop',key,e);d.st=3});return d}
+function genProp(o){const R=nr(),key=propKey(o),d=propData(key),s=o.p.s||1;
+ if(d.st===2){let src=d.g.scene,b=d.box,size=d.size,k=d.k*s;if(d.kids&&d.kids.length){const kd=d.kids[(o.o.v|0)%d.kids.length];src=new THREE.Group().add(kd.c.clone(true));b=kd.b;size=kd.size;k=(PROPS[key].h/kd.size.y)*s}const sz=size.clone().multiplyScalar(k);const inner=(PROPS[key]||{}).anim?SkeletonUtils.clone(src):src===d.g.scene?src.clone(true):src;
   inner.position.set(-(b.min.x+b.max.x)/2*k,-b.min.y*k,-(b.min.z+b.max.z)/2*k);inner.scale.setScalar(k);const holder=new THREE.Group();holder.add(inner);R.model=holder;
-  if(key!=='fox')R.cols.push([0,sz.y/2,0,sz.x/2*.92,sz.y/2,sz.z/2*.92]);if(PROPS[key].light)R.lights.push([sz.x*.28,sz.y*.8,0])}
+  if(key!=='fox'&&!key.startsWith('rcoast'))R.cols.push([0,sz.y/2,0,sz.x/2*.92,sz.y/2,sz.z/2*.92]);if(PROPS[key].light)R.lights.push([sz.x*.28,sz.y*.8,0])}
  else B(R,.5*s,.5*s,.5*s,M('plaster',d.st===3?'#c9b6b0':'#e6e0d4'),0,0,0,0);return R}
+const LOOK={sofa:{f:'ph/sofa_03',fit:'w'},bed:{f:'ph/GothicBed_01',fit:'w'},table:{f:'ph/WoodenTable_01',fit:'wdh'},chair:{f:'ph/painted_wooden_chair_02',fit:'s',h:1.05},shelf:{f:'ph/wooden_bookshelf_worn',fit:'wh'},pot:{f:'ph/potted_plant_02',fit:'s',h:1},
+ tableset:{f:'ph/outdoor_table_chair_set_01',fit:'s'},bench:{f:'ph/painted_wooden_bench',fit:'l'},lamp:{f:'ph/street_lamp_01',fit:'h',light:1},planter:{f:'ph/planter_box_01',fit:'wdh'}};
+function modelData(f){let d=PC[f];if(d)return d;d=PC[f]={st:1};loadGLB(f+'.glb').then(g=>{g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.userData.shared=true}});g.scene.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(g.scene);
+ Object.assign(d,{st:2,g,box:b,size:b.getSize(new THREE.Vector3())});objs.filter(o=>LOOK[o.t]&&LOOK[o.t].f===f).forEach(buildObj);if(draft&&LOOK[draft.t]&&LOOK[draft.t].f===f&&draft.mesh)buildObj(draft)}).catch(e=>{console.warn('model',f,e);d.st=3});return d}
+function lookReal(o){const L=LOOK[o.t];if(!L||(o.o.look??1)!==1)return null;const d=modelData(L.f);if(d.st!==2)return null;const sz=d.size,b=d.box,p=o.p;let sx,sy,sz2;
+ if(L.fit==='w'){sx=sy=sz2=p.w/sz.x}else if(L.fit==='l'){sx=sy=sz2=p.l/sz.x}else if(L.fit==='h'){sx=sy=sz2=p.h/sz.y}else if(L.fit==='wh'){sx=sz2=p.w/sz.x;sy=p.h/sz.y}else if(L.fit==='wdh'){sx=p.w/sz.x;sy=p.h/sz.y;sz2=p.d/sz.z}else{const k=(p.s||1)*(L.h?L.h/sz.y:1);sx=sy=sz2=k}
+ const R=nr(),inner=d.g.scene.clone(true);inner.position.set(-(b.min.x+b.max.x)/2*sx,-b.min.y*sy,-(b.min.z+b.max.z)/2*sz2);inner.scale.set(sx,sy,sz2);R.model=new THREE.Group().add(inner);
+ const W=sz.x*sx,H=sz.y*sy,D=sz.z*sz2;if(o.t!=='lamp')R.cols.push([0,H/2,0,W/2*.9,H/2,D/2*.9]);else R.cols.push([0,H/2,0,.12,H/2,.12]);if(L.light)R.lights.push([0,H*.93,0]);return R}
 const _fv=new THREE.Vector3();
 function updateProps(dt){for(const o of objs){if(o.t!=='fox'||!o.R||!o.R.model)continue;const F=o.fox||(o.fox=(()=>{const inner=o.R.model.children[0],mx=new THREE.AnimationMixer(inner),cl=PC.fox.g.animations,a={};for(const c of cl)a[c.name]=mx.clipAction(c);a.Survey&&a.Survey.play();return{mx,a,cur:'Survey',x:0,z:0,tx:0,tz:0,wait:1+Math.random()*2,yaw:Math.random()*6.28}})());
   if(F.mesh!==o.mesh){F.mesh=o.mesh;F.mx=new THREE.AnimationMixer(o.R.model.children[0]);F.a={};for(const c of PC.fox.g.animations)F.a[c.name]=F.mx.clipAction(c);F.a[F.cur]&&F.a[F.cur].play()}
@@ -653,7 +662,7 @@ const S={
  walk:{n:'歩道',k:'道路・交通',g:genWalk,p:{l:['長さ',1,60,10,.5],w:['幅',1,8,2.5,.1],h:['段差',.05,.4,.15,.01]},cl:['色'],d:{m:'paver',c:'#ffffff'}},
  overpass:{n:'歩道橋',k:'道路・交通',g:genOverpass,p:{l:['長さ',6,40,14,.5],h:['高さ',3,7,5,.1],w:['幅',1.5,4,2.2,.1]},m:['concrete','metal'],cl:['橋','手すり'],d:{m:'concrete',c:'#c9c6bf',c2:'#3f6b47'}},
  signal:{n:'信号機',k:'道路・交通',g:genSignal,p:{},o:{st:['種類',['車用','歩行者用']]},cl:['柱'],d:{m:'paint',c:'#8d9399'}},
- lamp:{n:'街灯',k:'道路・交通',g:genLamp,p:{h:['高さ',2,6,3.4,.1]},o:{st:['形',['クラシック','モダン']]},cl:['色'],d:{m:'metal',c:'#2b2f33'}},
+ lamp:{n:'街灯',k:'道路・交通',g:genLamp,p:{h:['高さ',2,6,3.4,.1]},o:{look:['見た目',['シンプル','リアル']],st:['形',['クラシック','モダン']]},cl:['色'],d:{m:'metal',c:'#2b2f33',o:{look:1}}},
  pole:{n:'電柱',k:'道路・交通',g:genPole,p:{h:['高さ',7,16,10,.5]},cl:['色'],d:{m:'concrete',c:'#b9b6ae'}},
  guard:{n:'ガードレール',k:'道路・交通',g:genGuard,p:{l:['長さ',2,30,6,.5]},cl:['色'],d:{m:'paint',c:'#f4f4f2'}},
  busstop:{n:'バス停',k:'道路・交通',g:genBusStop,p:{},o:{sh:['屋根',['なし','あり']]},cl:['色'],d:{m:'paint',c:'#2f4366',tx:'バス停'}},
@@ -666,8 +675,8 @@ const S={
  bar:{n:'鉄棒',k:'公園',g:genBar,p:{},cl:['柱'],d:{m:'paint',c:'#3f8f5a'}},
  gazebo:{n:'東屋',k:'公園',g:genGazebo,p:{r:['大きさ',1.4,4,2.2,.1],h:['柱の高さ',2,3.5,2.4,.1]},m2:['shingle','tile','metal'],cl:['柱','屋根'],d:{m:'wood',m2:'shingle',c:'#8a6a4a',c2:'#6b4a33'}},
  fountain:{n:'噴水',k:'公園',g:genFountain,p:{r:['大きさ',.8,4,1.8,.1]},m:['stone','marble','concrete','brick'],cl:['色'],d:{m:'stone',c:'#e3ddd0'}},
- bench:{n:'ベンチ',k:'公園',g:genBench,p:{l:['長さ',.8,3,1.6,.1]},m:['wood','metal'],cl:['座面','脚'],d:{m:'wood',c:'#a0764e',c2:'#33363a'}},
- tableset:{n:'テーブルとイス',k:'公園',g:genTableSet,p:{s:['大きさ',.6,1.6,1,.1]},o:{ch:['イス',['なし','2脚','4脚']],sh:['天板',['丸','四角']]},m:['wood','metal'],cl:['色'],d:{m:'wood',c:'#f4f1ea',o:{ch:2}}},
+ bench:{n:'ベンチ',k:'公園',g:genBench,p:{l:['長さ',.8,3,1.6,.1]},m:['wood','metal'],o:{look:['見た目',['シンプル','リアル']]},cl:['座面','脚'],d:{m:'wood',c:'#a0764e',c2:'#33363a',o:{look:1}}},
+ tableset:{n:'テーブルとイス',k:'公園',g:genTableSet,p:{s:['大きさ',.6,1.6,1,.1]},o:{look:['見た目',['シンプル','リアル']],ch:['イス',['なし','2脚','4脚']],sh:['天板',['丸','四角']]},m:['wood','metal'],cl:['色'],d:{m:'wood',c:'#f4f1ea',o:{look:1,ch:2}}},
  pergola:{n:'パーゴラ',k:'公園',g:genPergola,p:{w:['横幅',1.5,8,3,.1],d:['奥行き',1.5,8,3,.1],h:['高さ',2,4,2.6,.1]},m:['wood','metal'],cl:['色'],d:{m:'wood',c:'#f4f1ea'}},
  arch:{n:'花のアーチ',k:'公園',g:genArch,p:{w:['幅',1,3,1.6,.1],h:['高さ',2,3.2,2.4,.1]},m:['metal','wood'],cl:['わく','花'],d:{m:'metal',c:'#f4f1ea',c2:'#e05a7a'}},
  flag:{n:'旗',k:'公園',g:genFlag,p:{h:['高さ',3,12,6,.5]},cl:['旗'],d:{m:'fabric',c:'#2f7ab0'}},
@@ -677,21 +686,21 @@ const S={
  deck:{n:'床・台',k:'外まわり',g:genDeck,p:{w:['横幅',1,24,4,.5],d:['奥行き',1,24,4,.5],h:['高さ',.05,4,.3,.05]},m:['wood','stone','brick','concrete','tile','marble','paver'],cl:['色'],d:{m:'wood',c:'#b08a5e'}},
  stairs:{n:'階段',k:'外まわり',g:genStairs,p:{w:['幅',.8,6,1.4,.1],l:['奥行き',1,8,2.6,.1],h:['高さ',.3,6,1.4,.1]},o:{rail:['手すり',['なし','あり']]},m:['stone','wood','concrete','brick','marble'],cl:['段','手すり'],d:{m:'stone',c:'#d7c4a3',c2:'#33363a'}},
  bridge:{n:'橋',k:'外まわり',g:genBridge,p:{l:['長さ',3,24,8,.5],w:['幅',1,6,2.2,.1],a:['反り',0,2.5,.8,.1]},m:['wood','stone'],cl:['橋板','欄干'],d:{m:'wood',c:'#8a6a4a',c2:'#9c3b2e'}},
- planter:{n:'花壇',k:'外まわり',g:genPlanter,p:{w:['横幅',.5,6,2,.1],d:['奥行き',.4,4,.8,.1],h:['高さ',.15,1,.4,.05]},m:['brick','wood','stone','concrete'],cl:['枠','花'],d:{m:'brick',c:'#9c3b2e',c2:'#e7a3a0'}},
+ planter:{n:'花壇',k:'外まわり',g:genPlanter,p:{w:['横幅',.5,6,2,.1],d:['奥行き',.4,4,.8,.1],h:['高さ',.15,1,.4,.05]},m:['brick','wood','stone','concrete'],o:{look:['見た目',['シンプル','リアル']]},cl:['枠','花'],d:{m:'brick',c:'#9c3b2e',c2:'#e7a3a0',o:{look:1}}},
  rock:{n:'岩',k:'外まわり',g:genRock,p:{s:['大きさ',.2,4,.8,.05],f:['平たさ',.3,1.2,.7,.05]},cl:['色'],d:{m:'stone',c:'#9a958c'}},
  sign:{n:'看板',k:'外まわり',g:genSign,p:{w:['幅',.4,6,1.6,.1],h:['高さ',.3,3,.8,.05],y:['柱の高さ',.5,5,1.6,.1]},o:{st:['形',['立て看板','柱つき','板だけ']]},cl:['地','文字','わく'],d:{m:'wood',c:'#fbf6ea',c2:'#2d2a24',c3:'#6b4a33',tx:'ようこそ',o:{st:1}}},
  post:{n:'ポスト',k:'外まわり',g:genPost,p:{},cl:['色'],d:{m:'paint',c:'#c0392b'}},
  vend:{n:'自動販売機',k:'外まわり',g:genVend,p:{},cl:['色'],d:{m:'paint',c:'#2f4366'}},
  bin:{n:'ゴミ箱',k:'外まわり',g:genBin,p:{},cl:['色'],d:{m:'metal',c:'#6d7478'}},
- sofa:{n:'ソファ',k:'家具',g:genSofa,p:{w:['幅',.8,3.5,2,.1]},cl:['布','脚'],d:{m:'fabric',c:'#8fb8d8',c2:'#6b4a33'}},
- bed:{n:'ベッド',k:'家具',g:genBed,p:{w:['幅',.9,2,1.4,.1]},cl:['掛け布団','フレーム'],d:{m:'fabric',c:'#9db58a',c2:'#a0764e'}},
- table:{n:'テーブル',k:'家具',g:genTable,p:{w:['幅',.6,3,1.4,.1],d:['奥行き',.5,2,.8,.1],h:['高さ',.3,1.1,.74,.02]},m:['wood','metal','marble','stone'],cl:['色'],d:{m:'wood',c:'#a0764e'}},
- chair:{n:'イス',k:'家具',g:genChair,p:{s:['大きさ',.8,1.3,1,.05]},m:['wood','metal','fabric'],cl:['色'],d:{m:'wood',c:'#a0764e'}},
- shelf:{n:'本棚',k:'家具',g:genShelf,p:{w:['幅',.4,3,1,.1],h:['高さ',.5,2.4,1.8,.1]},cl:['色'],d:{m:'wood',c:'#8a6a4a'}},
+ sofa:{n:'ソファ',k:'家具',g:genSofa,p:{w:['幅',.8,3.5,2,.1]},o:{look:['見た目',['シンプル','リアル']]},cl:['布','脚'],d:{m:'fabric',c:'#8fb8d8',c2:'#6b4a33',o:{look:1}}},
+ bed:{n:'ベッド',k:'家具',g:genBed,p:{w:['幅',.9,2,1.4,.1]},o:{look:['見た目',['シンプル','リアル']]},cl:['掛け布団','フレーム'],d:{m:'fabric',c:'#9db58a',c2:'#a0764e',o:{look:1}}},
+ table:{n:'テーブル',k:'家具',g:genTable,p:{w:['幅',.6,3,1.4,.1],d:['奥行き',.5,2,.8,.1],h:['高さ',.3,1.1,.74,.02]},m:['wood','metal','marble','stone'],o:{look:['見た目',['シンプル','リアル']]},cl:['色'],d:{m:'wood',c:'#a0764e',o:{look:1}}},
+ chair:{n:'イス',k:'家具',g:genChair,p:{s:['大きさ',.8,1.3,1,.05]},m:['wood','metal','fabric'],o:{look:['見た目',['シンプル','リアル']]},cl:['色'],d:{m:'wood',c:'#a0764e',o:{look:1}}},
+ shelf:{n:'本棚',k:'家具',g:genShelf,p:{w:['幅',.4,3,1,.1],h:['高さ',.5,2.4,1.8,.1]},o:{look:['見た目',['シンプル','リアル']]},cl:['色'],d:{m:'wood',c:'#8a6a4a',o:{look:1}}},
  kitchen:{n:'キッチン',k:'家具',g:genKitchen,p:{w:['幅',1,4,2.4,.1]},m:['wood','plaster','metal'],cl:['扉','天板'],d:{m:'wood',c:'#f4f1ea',c2:'#e9e6e0'}},
  rug:{n:'ラグ',k:'家具',g:genRug,p:{w:['横幅',.6,5,2.4,.1],d:['奥行き',.6,5,1.6,.1]},cl:['色'],d:{m:'fabric',c:'#c26a4a'}},
  flamp:{n:'スタンド照明',k:'家具',g:genFLamp,p:{h:['高さ',.8,2,1.5,.05]},cl:['かさ','柱'],d:{m:'fabric',c:'#e9dcc0',c2:'#33363a'}},
- pot:{n:'観葉植物',k:'家具',g:genPot,p:{s:['大きさ',.5,2.5,1,.05]},m:['plaster','concrete','tile','wood'],cl:['鉢','葉'],d:{m:'plaster',c:'#f4f1ea',c2:'#3f6b47'}},
+ pot:{n:'観葉植物',k:'家具',g:genPot,p:{s:['大きさ',.5,2.5,1,.05]},m:['plaster','concrete','tile','wood'],o:{look:['見た目',['シンプル','リアル']]},cl:['鉢','葉'],d:{m:'plaster',c:'#f4f1ea',c2:'#3f6b47',o:{look:1}}},
  box:{n:'箱',k:'かたち',g:genBox,p:{w:['横幅',.1,16,1,.05],h:['高さ',.05,12,1,.05],d:['奥行き',.1,16,1,.05]},m:ALLM,cl:['色'],d:{m:'plaster',c:'#f4f1ea'}},
  cyl:{n:'円柱',k:'かたち',g:genCyl,p:{r:['半径',.05,6,.5,.05],h:['高さ',.05,12,1,.05]},m:ALLM,cl:['色'],d:{m:'concrete',c:'#d7c4a3'}},
  ball:{n:'球',k:'かたち',g:genBall,p:{r:['半径',.1,6,.5,.05]},m:ALLM,cl:['色'],d:{m:'marble',c:'#f4f1ea'}},
@@ -705,6 +714,13 @@ const S={
  rcar:{n:'スポーツカー',k:'リアル',g:genProp,p:{s:['大きさ',.6,1.4,1,.05]},cl:[],d:{c:'#ffffff'}},
  rboulder:{n:'大岩',k:'リアル',g:genProp,p:{s:['大きさ',.3,5,1,.05]},cl:[],d:{c:'#ffffff'}},
  rmoss:{n:'苔むした岩',k:'リアル',g:genProp,p:{s:['大きさ',.3,4,1,.05]},o:{v:['形',['1','2','3','4','5','6']]},cl:[],d:{c:'#ffffff'}},
+ rtv:{n:'テレビ',k:'リアル',g:genProp,p:{s:['大きさ',.6,2,1,.05]},cl:[],d:{c:'#ffffff'}},
+ rarm:{n:'アームチェア',k:'リアル',g:genProp,p:{s:['大きさ',.7,1.4,1,.05]},cl:[],d:{c:'#ffffff'}},
+ rctable:{n:'丸いローテーブル',k:'リアル',g:genProp,p:{s:['大きさ',.6,1.6,1,.05]},cl:[],d:{c:'#ffffff'}},
+ rcrate:{n:'木箱',k:'リアル',g:genProp,p:{s:['大きさ',.5,2.5,1,.05]},cl:[],d:{c:'#ffffff'}},
+ rbarrel:{n:'たる',k:'リアル',g:genProp,p:{s:['大きさ',.5,2,1,.05]},cl:[],d:{c:'#ffffff'}},
+ rpicnic:{n:'ピクニックテーブル',k:'リアル',g:genProp,p:{s:['大きさ',.6,1.5,1,.05]},cl:[],d:{c:'#ffffff'}},
+ rcoast:{n:'海岸の岩',k:'リアル',g:genProp,p:{s:['大きさ',.3,3,1,.05]},o:{v:['形',['平たい岩場','小石の岩場','ごつごつ岩']]},cl:[],d:{c:'#ffffff'}},
  fox:{n:'きつね（歩く）',k:'リアル',g:genProp,p:{s:['大きさ',.6,1.6,1,.05]},cl:[],d:{c:'#ffffff'}},
  prism:{n:'三角',k:'かたち',g:genPrism,p:{w:['横幅',.2,16,2,.1],h:['高さ',.1,8,1,.05],d:['奥行き',.2,16,2,.1]},m:ALLM,cl:['色'],d:{m:'tile',c:'#9c3b2e'}},
 };
@@ -770,13 +786,19 @@ const SIZE=256,N=SIZE+1,HALF=SIZE/2,WATER_Y=-.35;
 const Hm=new Float32Array(N*N),SPL=new Float32Array(N*N*4);
 const tGeo=new THREE.PlaneGeometry(SIZE,SIZE,SIZE,SIZE);tGeo.rotateX(-PI/2);tGeo.setAttribute('splat',new THREE.BufferAttribute(SPL,4));
 const tMat=new THREE.MeshStandardMaterial({roughness:.96,metalness:0});
-tMat.onBeforeCompile=sh=>{sh.uniforms.tR={value:TX.rock};sh.uniforms.tG={value:TX.grass};sh.uniforms.tD={value:TX.soil};sh.uniforms.tS={value:TX.sand};sh.uniforms.tP={value:TX.pave};
+const flatN=()=>{const c=document.createElement('canvas');c.width=c.height=2;const g=c.getContext('2d');g.fillStyle='rgb(128,128,255)';g.fillRect(0,0,2,2);const t=new THREE.Texture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.needsUpdate=true;return t};
+const TN={grass:flatN(),soil:flatN(),sand:flatN(),pave:flatN(),rock:flatN()};
+tMat.onBeforeCompile=sh=>{sh.uniforms.tGn={value:TN.grass};sh.uniforms.tDn={value:TN.soil};sh.uniforms.tSn={value:TN.sand};sh.uniforms.tPn={value:TN.pave};sh.uniforms.tRn={value:TN.rock};sh.uniforms.tR={value:TX.rock};sh.uniforms.tG={value:TX.grass};sh.uniforms.tD={value:TX.soil};sh.uniforms.tS={value:TX.sand};sh.uniforms.tP={value:TX.pave};
  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 splat;\nvarying vec4 vSplat;\nvarying vec2 vWuv;\nvarying vec3 vTn;\nvarying float vWy;').replace('#include <begin_vertex>','#include <begin_vertex>\nvSplat=splat;\nvWuv=(modelMatrix*vec4(position,1.)).xz;\nvTn=normal;\nvWy=position.y;');
- sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D tG,tD,tS,tP,tR;\nvarying vec4 vSplat;\nvarying vec2 vWuv;\nvarying vec3 vTn;\nvarying float vWy;').replace('#include <map_fragment>',`
+ sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D tG,tD,tS,tP,tR,tGn,tDn,tSn,tPn,tRn;\nvarying vec4 vSplat;\nvarying vec2 vWuv;\nvarying vec3 vTn;\nvarying float vWy;').replace('#include <map_fragment>',`
   vec2 u4=vWuv/4.;vec3 g=mix(texture2D(tG,u4).rgb,texture2D(tG,u4*.21+.37).rgb,.4);vec3 dd=mix(texture2D(tD,u4).rgb,texture2D(tD,u4*.27+.1).rgb,.3);vec3 ss=texture2D(tS,u4).rgb;vec3 pp=texture2D(tP,vWuv/3.).rgb;
   vec4 w=max(vSplat,vec4(0.));w/=max(.001,dot(w,vec4(1.)));float mac=texture2D(tG,vWuv/97.).g;g*=mix(vec3(.86,.9,.8),vec3(1.12,1.08,.92),smoothstep(.25,.55,mac));vec3 base=g*w.x+dd*w.y+ss*w.z+pp*w.w;
   float rk=smoothstep(.82,.62,normalize(vTn).y)*(1.-w.w);vec3 rc=texture2D(tR,vWuv/5.).rgb;base=mix(base,rc,rk);
-  float uw=smoothstep(-.2,-1.6,vWy);base=mix(base,base*vec3(.45,.78,.82),uw);diffuseColor.rgb*=base;`)};
+  float uw=smoothstep(-.2,-1.6,vWy);base=mix(base,base*vec3(.45,.78,.82),uw);diffuseColor.rgb*=base;`).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+  {vec2 q4=vWuv/4.;vec4 ww=max(vSplat,vec4(0.));ww/=max(.001,dot(ww,vec4(1.)));
+   vec3 tn=(texture2D(tGn,q4).xyz*2.-1.)*ww.x+(texture2D(tDn,q4).xyz*2.-1.)*ww.y+(texture2D(tSn,q4).xyz*2.-1.)*ww.z+(texture2D(tPn,vWuv/3.).xyz*2.-1.)*ww.w;
+   float rk2=smoothstep(.82,.62,normalize(vTn).y)*(1.-ww.w);tn=mix(tn,texture2D(tRn,vWuv/5.).xyz*2.-1.,rk2);tn.xy*=.85;
+   vec3 Nw=normalize(vTn),Tw=normalize(vec3(1.,0.,0.)-Nw*Nw.x),Bw=cross(Tw,Nw);vec3 wn=normalize(Tw*tn.x+Bw*tn.y+Nw*max(tn.z,.25));normal=normalize((viewMatrix*vec4(wn,0.)).xyz);}`)};
 const terrain=new THREE.Mesh(tGeo,tMat);terrain.receiveShadow=true;terrain.castShadow=true;scene.add(terrain);
 const water=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000).rotateX(-PI/2),WATERM);water.position.y=WATER_Y;water.renderOrder=2;scene.add(water);
 WATERM.normalMap.repeat.set(4000/7,4000/7);
@@ -821,12 +843,12 @@ let objs=[],plants=[],COLS=[],LIGHTS=[],pick=[],camPick=[],colsDirty=true,saveDi
 function worldCols(o,R){const c=Math.cos(o.r),s=Math.sin(o.r);o.wc=R.cols.map(([x,y,z,hw,hh,hd])=>({cx:o.x+x*c+z*s,cz:o.z-x*s+z*c,bot:o.y+y-hh,top:o.y+y+hh,hw,hd,c,s,rad:Math.hypot(hw,hd)}));
  o.wl=R.lights.map(([x,y,z])=>new THREE.Vector3(o.x+x*c+z*s,o.y+y,o.z-x*s+z*c))}
 function disposeTM(o){if(o._tm){o._tm.forEach(m=>{m.map&&m.map.dispose();m.dispose()});o._tm=[]}}
-function buildObj(o){if(o.mesh){scene.remove(o.mesh);disposeGroup(o.mesh)}disposeTM(o);CUR=o;let R;try{R=S[o.t].g(o)}finally{CUR=null}o.R=R;o.mesh=buildGroup(R);if(R.model)o.mesh.add(R.model);o.mesh.traverse(m=>m.userData.obj=o);place3(o);scene.add(o.mesh);colsDirty=true}
+function buildObj(o){if(o.mesh){scene.remove(o.mesh);disposeGroup(o.mesh)}disposeTM(o);CUR=o;let R;try{R=lookReal(o)||S[o.t].g(o)}finally{CUR=null}o.R=R;o.mesh=buildGroup(R);if(R.model)o.mesh.add(R.model);o.mesh.traverse(m=>m.userData.obj=o);place3(o);scene.add(o.mesh);colsDirty=true}
 function place3(o){o.mesh.position.set(o.x,o.y,o.z);o.mesh.rotation.y=o.r;worldCols(o,o.R);colsDirty=true}
 function buildPlant(pl){if(pl.mesh){scene.remove(pl.mesh);disposeGroup(pl.mesh)}const rd=rpReady(pl.t);pl.real=!!rd;rpDirty=true;if(rd){const[R,g]=rpProxy(pl,rd);pl.R=R;pl.mesh=g}else{const R=genPlant(pl);pl.R=R;pl.mesh=buildGroup(R,!!PS[pl.t].big||pl.t==='bush')}pl.mesh.traverse(m=>m.userData.plant=pl);placeP(pl);scene.add(pl.mesh)}
 function placeP(pl){rpDirty=true;pl.mesh.position.set(pl.x,pl.y,pl.z);pl.mesh.rotation.y=pl.r;worldCols(pl,pl.R);colsDirty=true}
 function rebuildLists(){COLS=objs.flatMap(o=>o.wc).concat(plants.flatMap(p=>p.wc));LIGHTS=objs.flatMap(o=>o.wl);pick=objs.flatMap(o=>{const a=[];o.mesh.traverse(m=>{if(m.isMesh)a.push(m)});return a}).concat(plants.flatMap(p=>p.mesh.children));camPick=objs.filter(o=>!['家具','公園','かたち','リアル'].includes(S[o.t].k)&&!['lamp','sign','post','bin','vend','mirror','signal','car','fence','guard','busstop','flag','rock','planter','bench'].includes(o.t)).flatMap(o=>o.mesh.children).filter(m=>!m.material.transparent);colsDirty=false}
-function addObj(d){const o=Object.assign(newObj(d.t),d);delete o.mesh;objs.push(o);buildObj(o);saveDirty=true;return o}
+function addObj(d){const o=Object.assign(newObj(d.t),d);delete o.mesh;if(LOOK[o.t]&&o.o.look===undefined)o.o.look=1;objs.push(o);buildObj(o);saveDirty=true;return o}
 function removeObj(o){scene.remove(o.mesh);disposeGroup(o.mesh);disposeTM(o);objs=objs.filter(x=>x!==o);colsDirty=true;saveDirty=true}
 function addPlant(d){const pl={t:d.t,x:d.x,y:d.y,z:d.z,r:d.r||0,s:d.s||1,c:d.c||PS[d.t].c,sd:d.sd||(Math.random()*1e9|0),g:d.g??1};plants.push(pl);buildPlant(pl);saveDirty=true;return pl}
 function removePlant(p){rpDirty=true;scene.remove(p.mesh);disposeGroup(p.mesh);plants=plants.filter(x=>x!==p);colsDirty=true;saveDirty=true}
@@ -891,12 +913,13 @@ function sampleTown(){islandInit();clearAll();
  for(let i=0;i<8;i++)pt('sunflower',-21+i*.6,-17+pr()*.3);
  addForest();
  P.x=0;P.z=14;P.y=tH(0,14);yaw=0;pitch=-.12;hour=10;fly=false}
-function addForest(){const pr=mulberry(91);syncTerrain();for(let i=0;i<260;i++){const a=pr()*2*PI,d=52+pr()*34,x=Math.cos(a)*d,z=Math.sin(a)*d,y=tH(x,z);if(y<WATER_Y+.3||plants.some(p=>Math.hypot(p.x-x,p.z-z)<3))continue;
+function addCoast(){const pr=mulberry(313);for(let i=0;i<34;i++){const a=i/34*2*PI+pr()*.12;let best=null;for(let d=80;d<104;d+=.5){const x=Math.cos(a)*d,z=Math.sin(a)*d,y=tH(x,z);if(y<.1&&y>-1.2){best=[x,z,y];break}}if(!best)continue;const[x,z,y]=best;addObj(Object.assign(newObj('rcoast'),{x,z,y:y-.15,r:pr()*6.28,p:{s:.6+pr()*.9},o:{v:i%3}}))}}
+function addForest(){addCoast();const pr=mulberry(91);syncTerrain();for(let i=0;i<260;i++){const a=pr()*2*PI,d=52+pr()*34,x=Math.cos(a)*d,z=Math.sin(a)*d,y=tH(x,z);if(y<WATER_Y+.3||plants.some(p=>Math.hypot(p.x-x,p.z-z)<3))continue;
   const t=y>6?['conifer','conifer','matsu'][i%3]:['tree','big','tree','momiji','fruit','tree','bush','conifer','fern','fern'][i%10];addPlant({t,x,z,y,r:pr()*6,s:.8+pr()*.5})}
  for(let i=0;i<140;i++){const a=pr()*2*PI,d=48+pr()*38,x=Math.cos(a)*d,z=Math.sin(a)*d,y=tH(x,z);if(y<WATER_Y+.2)continue;addPlant({t:['flower','grass','tulip','grass','ajisai'][i%5],x,z,y,r:pr()*6,s:.9+pr()*.3,c:['#f4f1ea','#5d8a3a','#f0c030','#5d8a3a','#6a8fd8'][i%5]})}
  for(let i=0;i<18;i++){const a=pr()*2*PI,d=55+pr()*30,x=Math.cos(a)*d,z=Math.sin(a)*d,y=tH(x,z);if(y<WATER_Y+.3)continue;addObj(Object.assign(newObj(i%3?'rmoss':'rboulder'),{x,z,y,r:pr()*6,p:{s:.6+pr()*1.2},o:{v:i%6}}))}
  for(let i=0;i<14;i++){const a=pr()*2*PI,d=85+pr()*4,x=Math.cos(a)*d,z=Math.sin(a)*d;addPlant({t:'palm',x,z,y:tH(x,z),r:pr()*6,s:.9+pr()*.3})}}
-function blankIsland(){islandInit();clearAll();syncTerrain();P.x=0;P.z=10;P.y=tH(0,10);yaw=0;pitch=-.2;fly=false}
+function blankIsland(){islandInit();clearAll();syncTerrain();addCoast();P.x=0;P.z=10;P.y=tH(0,10);yaw=0;pitch=-.2;fly=false}
 
 /* ================= player ================= */
 const HT=1.7,EYE=1.6,PR=.3,STEP=.45;
@@ -1299,7 +1322,7 @@ function buildAvatar(){const old=new Set();avatar.traverse(o=>{if(o.geometry)o.g
  AP={root,hips,spine,head,aL,aR,eL,eR,lL,lR,kL,kR,cape:typeof capeRef!=='undefined'?capeRef:null,lantern:lanternMesh}}
 function hairHats(head,HR,HT,GO){
  // hair (front + back)
- const hF=clamp(AV.hairF??1,0,HF_N.length-1),hB=clamp(AV.hairB??1,0,HB_N.length-1),line=hairLine(hF,hB),hk=hB===9?1.03:1.072;
+ const hF=clamp(AV.hairF??1,0,HF_N.length-1),hB=clamp(AV.hairB??1,0,HB_N.length-1),line=hairLine(hF,hB),hk=hB===9?1.03:(HEADFN===headShape?1.072:1.045);
  mh(hairShell(hk,line,{1:.12,2:.28,3:.55}[hB]||0,hF===3?.12:hB===9?0:.08),HR,head);
  const spikes=(n,seed,back,front,len0,lenR,rad,which)=>{const rnd=mulberry(seed),tmp=new THREE.Vector3(),q=new THREE.Quaternion();for(let i=0;i<n;i++){let x=rnd()*2-1,y=rnd()*1.3-.2,z=rnd()*2-1;const l=Math.hypot(x,y,z)||1;x/=l;y/=l;z/=l;const fr=z>.35&&y<.62;if(y<.05||(z>.2&&y<.35))continue;if(which==='f'&&!fr)continue;if(which==='b'&&fr)continue;
   const[a,b,c]=HEADFN(x,y,z);const len=fr?len0*.8:len0+rnd()*lenR,cone=new THREE.ConeGeometry(rad+rnd()*rad*.45,len,7);cone.translate(0,len/2,0);tmp.set(x,y,z).add(fr?front:back).normalize();q.setFromUnitVectors(UP,tmp);cone.applyQuaternion(q);mh(cone,HR,head,a*1.02,b*1.02,c*1.02)}};
@@ -1354,6 +1377,7 @@ function eyeTex(col){const S=256,c=document.createElement('canvas');c.width=c.he
 function applyKN(m,k){if(!KN[k]||m.normalMap===KN[k])return;m.normalMap=KN[k];m.bumpMap=null;m.normalScale.set(.9,.9);m.needsUpdate=true}
 function loadPhotoTex(){const L=new THREE.ImageLoader();const sw=(tex,url,gray,rep,bright=.78)=>L.load(ASSET+'tex/'+url,img=>{let src=img;if(gray){try{const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const g=c.getContext('2d');g.drawImage(img,0,0);const im=g.getImageData(0,0,c.width,c.height),d=im.data;let sum=0;for(let i=0;i<d.length;i+=4)sum+=.2126*d[i]+.7152*d[i+1]+.0722*d[i+2];const k=bright*255/(sum/(d.length/4)||128);for(let i=0;i<d.length;i+=4){const l=Math.min(255,(.2126*d[i]+.7152*d[i+1]+.0722*d[i+2])*k);d[i]=d[i+1]=d[i+2]=l}g.putImageData(im,0,0);src=c}catch(e){}}
  tex.image=src;if(rep)tex.repeat.set(1/rep,1/rep);tex.needsUpdate=true},undefined,()=>{});
+ for(const k in TN)L.load(ASSET+'tex/'+k+'_n.jpg',img=>{TN[k].image=img;TN[k].needsUpdate=true},undefined,()=>{});
  sw(TX.grass,'grass.jpg',false);sw(TX.soil,'soil.jpg',false);sw(TX.sand,'sand.jpg',false);sw(TX.pave,'pave.jpg',false);sw(TX.rock,'rock.jpg',false);sw(TX.wn,'waternormals.jpg',false);
  const BK={plaster:[2,.84],brick:[1.7,.8],tile:[2,.8],shingle:[2,.78],concrete:[3,.8],wood:[2,.8],stone:[2.4,.8]};
  for(const k in BK){sw(TX[k],k+'.jpg',true,BK[k][0],BK[k][1]);L.load(ASSET+'tex/'+k+'_n.jpg',img=>{const t=new THREE.Texture(img);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1/BK[k][0],1/BK[k][0]);t.anisotropy=ANISO;t.needsUpdate=true;KN[k]=t;MC.forEach((m,key)=>{if(key.startsWith(k+'#'))applyKN(m,k)})},undefined,()=>{})}}
@@ -1395,8 +1419,38 @@ function setupReal(g,aj){const root=g.scene;root.updateMatrixWorld(true);const b
  for(const name of['Idle','Walk','Run']){const a=aj[name];if(!a)continue;const tracks=[];for(const b of aj.bones){if(!a.q[b]||!B[b])continue;tracks.push(new THREE.QuaternionKeyframeTrack(b+'.quaternion',a.t,a.q[b]))}tracks.push(new THREE.VectorKeyframeTrack('Hips.position',a.t,a.h));clips[name]=new THREE.AnimationClip(name,a.d,tracks)}
  const act={};for(const k in clips){act[k]=mixer.clipAction(clips[k]);act[k].play();act[k].setEffectiveWeight(k==='Idle'?1:0)}
  const model=new THREE.Group();model.add(root);avatarReal.add(model);
- REAL={root,model,head,teeth,beard,hat,body,top,bot,foot,eyes,eyeC,mouth,nose,chin,ey,C,sH,fit,hroot,capeRoot,lantRoot,MAT,baseSkin,gt,ot,mixer,act,w:{Idle:1,Walk:0,Run:0},
-  o:{head:orig(head),teeth:orig(teeth),beard:orig(beard),eyes:eyes.map(orig)},lant:null,lantGlass:null,cape:null}}
+ const bp={};for(const n of['LeftLeg','RightLeg','LeftFoot','RightFoot','Head','LeftForeArm','RightForeArm'])if(B[n])bp[n]=B[n].position.clone();
+ const thigh=B.LeftLeg.position.length(),shin=B.LeftFoot.position.length();
+ // bare legs (used with skirts and dresses): a slimmed copy of the trousers
+ const lg=bot.geometry.clone(),la=lg.attributes.position;const lA=new V3().setFromMatrixPosition(B.LeftUpLeg.matrixWorld),lF=new V3().setFromMatrixPosition(B.LeftFoot.matrixWorld);
+ for(let i=0;i<la.count;i++){v.fromBufferAttribute(la,i);const sx=v.x>=0?1:-1,t=clamp((lA.y-v.y)/(lA.y-lF.y),0,1),ax=sx*(lA.x+(lF.x-lA.x)*t),az=lA.z+(lF.z-lA.z)*t,k=v.y>.97?.93:.86;la.setXYZ(i,ax+(v.x-ax)*k,v.y,az+(v.z-az)*k)}
+ const legs=new THREE.SkinnedMesh(lg,new THREE.MeshPhysicalMaterial({color:'#e0b090',roughness:.55,sheen:.3,sheenColor:new THREE.Color('#ff9a80')}));legs.bind(bot.skeleton,bot.bindMatrix);legs.castShadow=legs.receiveShadow=true;legs.frustumCulled=false;legs.visible=false;bot.parent.add(legs);
+ REAL={root,model,head,teeth,beard,hat,body,top,bot,foot,eyes,eyeC,mouth,nose,chin,ey,C,sH,fit,hroot,capeRoot,lantRoot,MAT,baseSkin,gt,ot,mixer,act,w:{Idle:1,Walk:0,Run:0},B,bp,thigh,shin,legs,skirt:null,legExtra:0,
+  o:{head:orig(head),teeth:orig(teeth),beard:orig(beard),eyes:eyes.map(orig),top:orig(top),bot:orig(bot),legs:orig(legs)},lant:null,lantGlass:null,cape:null}}
+// skinned skirt that follows the legs
+function makeSkirt(Rm,hemY,col,flare){const sk=Rm.bot.skeleton,bi=n=>Math.max(0,sk.bones.indexOf(Rm.B[n]));const iH=bi('Hips'),iL=bi('LeftUpLeg'),iR=bi('RightUpLeg');
+ Rm.bot.geometry.computeBoundingBox();const bb=Rm.bot.geometry.boundingBox,top=1.07,fem=AV.g===1,W=[1,1.12,.92][AV.body|0];const rx0=(fem?.205:.19)*W,rz0=.145*W,zc=(bb.min.z+bb.max.z)/2+.005,seg=40,rings=14,P=[],I=[],SI=[],SW=[],U=[];
+ for(let r=0;r<=rings;r++){const t=r/rings,y=top+(hemY-top)*t,f=1+flare*Math.pow(t,1.3)*(top-hemY)/.6,rx=rx0*(1+.08*Math.min(t*4,1))*f,rz=rz0*(1+.1*Math.min(t*4,1))*f;
+  for(let j=0;j<=seg;j++){const a=j/seg*2*PI,x=Math.sin(a)*rx,z=zc+Math.cos(a)*rz+(Math.cos(a)>0?.012*t:0);P.push(x,y,z);U.push(j/seg*3,t*2);const side=x/rx,wl=Math.max(0,side)*.55*t,wr=Math.max(0,-side)*.55*t;SI.push(iH,iL,iR,0);SW.push(1-wl-wr,wl,wr,0)}}
+ for(let r=0;r<rings;r++)for(let j=0;j<seg;j++){const a=r*(seg+1)+j,b=a+1,c=a+seg+1,d=c+1;I.push(a,c,b,b,c,d)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(SI,4));g.setAttribute('skinWeight',new THREE.Float32BufferAttribute(SW,4));g.setIndex(I);g.computeVertexNormals();
+ const m=new THREE.SkinnedMesh(g,new THREE.MeshStandardMaterial({color:col,roughness:.85,map:avTex.knit,bumpMap:avTex.knit,bumpScale:.5,side:THREE.DoubleSide}));m.bind(sk,Rm.bot.bindMatrix);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;Rm.bot.parent.add(m);return m}
+function shapeBody(){const Rm=REAL,fem=AV.g===1,W=[1,1.12,.92][AV.body|0];const v=new V3();
+ const shape=(mesh,orig,kind)=>{const a=mesh.geometry.attributes.position;for(let i=0;i<a.count;i++){v.fromArray(orig,i*3);const ax=Math.abs(v.x),sx=v.x<0?-1:1;
+   const torso=1-THREE.MathUtils.smoothstep(ax,.17,.27);if(v.y>.9&&v.y<1.55){v.x*=1+(W-1)*torso;v.z=.0+(v.z)*(1+(W-1)*torso)}
+   if(kind!=='top'&&v.y<1.0){const lc=sx*.11;v.x=lc+(v.x-lc)*(1+(W-1)*.8);v.z*=1+(W-1)*.8}
+   if(fem){if(kind==='top'){for(const bx of[1,-1]){const d=Math.hypot((v.x-bx*.088)/.075,(v.y-1.335)/.075);if(v.z>-.03)v.z+=.042*Math.exp(-d*d)*clamp(v.z*10+.6,0,1)}
+     const tw=Math.exp(-Math.pow((v.y-1.14)/.09,2))*torso;v.x*=1-.11*tw;v.z*=1-.05*tw;if(v.y>1.4&&ax>.1)v.x-=sx*.022*THREE.MathUtils.smoothstep(ax,.1,.2)}
+    const th=Math.exp(-Math.pow((v.y-.98)/.1,2))*(1-THREE.MathUtils.smoothstep(ax,.22,.3));v.x*=1+.08*th}
+   a.setXYZ(i,v.x,v.y,v.z)}a.needsUpdate=true;mesh.geometry.computeBoundingSphere()};
+ shape(Rm.top,Rm.o.top,'top');shape(Rm.bot,Rm.o.bot,'bot');shape(Rm.legs,Rm.o.legs,'legs');
+ const B=Rm.B,bp=Rm.bp,ls=1.065;B.Head.scale.setScalar(.88*(fem?.97:1));for(const s of['Left','Right']){B[s+'Leg'].position.copy(bp[s+'Leg']).multiplyScalar(ls);B[s+'Foot'].position.copy(bp[s+'Foot']).multiplyScalar(ls);if(bp[s+'ForeArm'])B[s+'ForeArm'].position.copy(bp[s+'ForeArm']).multiplyScalar(1.03)}
+ B.Head.position.copy(bp.Head).multiplyScalar(1.07);Rm.legExtra=(Rm.thigh+Rm.shin)*(ls-1);
+ // clothes shapes
+ if(Rm.skirt){Rm.skirt.parent.remove(Rm.skirt);Rm.skirt.geometry.dispose();Rm.skirt.material.dispose();Rm.skirt=null}
+ const rt=AV.rtop|0,rb=AV.rbot|0,dress=rt>=2,tc=AV.rtc==='orig'?'#3e4a66':AV.rtc,bc=AV.rbc==='orig'?'#3a3a44':AV.rbc;
+ if(dress)Rm.skirt=makeSkirt(Rm,rt===3?.1:.48,tc,rt===3?.45:.32);else if(rt===1)Rm.skirt=makeSkirt(Rm,.74,tc,.18);else if(rb>=1)Rm.skirt=makeSkirt(Rm,[0,.5,.12,.74][rb],bc,[0,.3,.42,.22][rb]);
+ const bare=dress||rb>=1;Rm.bot.visible=!bare;Rm.legs.visible=bare;Rm.legs.material.color.copy(Rm.MAT.skinH.color).multiply(new THREE.Color(.86,.68,.58)).multiplyScalar(1.05)}
 function warpReal(){const Rm=REAL,fem=AV.g===1,E=Rm.eyeC,M0=Rm.mouth,N0=Rm.nose,ch=Rm.chin,ey=Rm.ey;
  const es=(AV.eyeS||1)*(fem?1.05:1),[esx,esy,tilt]=EYE_SH[AV.eyeSh|0],eDY=(AV.eyeY||0)*.006,eDX=(AV.eyeX||0)*.004;
  const bs=AV.browS||1,bt=[0,0,0,0,-.22,.3,0][AV.browSh|0],bDY=(AV.browY||0)*.005+eDY;
@@ -1421,7 +1475,7 @@ function applyReal(){const Rm=REAL,fem=AV.g===1;
  warpReal();
  const sk=new THREE.Color(AV.skin),k=new THREE.Color(clamp(sk.r/Rm.baseSkin.r,.2,2.5),clamp(sk.g/Rm.baseSkin.g,.2,2.5),clamp(sk.b/Rm.baseSkin.b,.2,2.5));Rm.MAT.skinH.color.copy(k);Rm.MAT.skinB.color.copy(k);
  const cloth=(key,mat,col)=>{const o=col==null||col==='orig';const map=o?Rm.ot[key]:(Rm.gt[key]||Rm.ot[key]);if(mat.map!==map){mat.map=map;mat.needsUpdate=true}if(o)mat.color.set('#ffffff');else mat.color.set(col).multiplyScalar(1.15)};
- cloth('top',Rm.MAT.top,AV.rtc);cloth('bot',Rm.MAT.bot,AV.rbc);cloth('foot',Rm.MAT.foot,AV.rsh);
+ cloth('top',Rm.MAT.top,AV.rtc);cloth('bot',Rm.MAT.bot,AV.rbc);cloth('foot',Rm.MAT.foot,AV.rsh);shapeBody();
  if(Rm.MAT.eye.userData.ec!==AV.ec){if(Rm.MAT.eye.userData.ec)Rm.MAT.eye.map&&Rm.MAT.eye.map.dispose();Rm.MAT.eye.map=eyeTex(AV.ec);Rm.MAT.eye.userData.ec=AV.ec;Rm.MAT.eye.color.set('#ffffff');Rm.MAT.eye.needsUpdate=true;Rm.MAT.eye.roughness=.12}
  if(Rm.beard)Rm.beard.visible=!fem&&!!AV.beard;if(Rm.hat)Rm.hat.visible=(AV.hat|0)===8;
  // hair + hats fitted to the model head
@@ -1436,7 +1490,7 @@ function applyReal(){const Rm=REAL,fem=AV.g===1;
  {const lg=new THREE.Group();Rm.lantRoot.add(lg);const FM2=new THREE.MeshStandardMaterial({color:'#2b2622',roughness:.4,metalness:.8});Rm.lantGlass=new THREE.MeshStandardMaterial({color:'#fff1cf',emissive:'#ffb860',emissiveIntensity:2,roughness:.2,transparent:true,opacity:.92});
   mh(new THREE.TorusGeometry(.022,.003,6,16),FM2,lg,0,-.01,0);mh(new THREE.ConeGeometry(.045,.035,6),FM2,lg,0,-.05,0);mh(cylG(.034,.034,.085,6),Rm.lantGlass,lg,0,-.155,0);mh(cylG(.012,.012,.03,8),new THREE.MeshBasicMaterial({color:'#fff6e0'}),lg,0,-.13,0);
   for(let i=0;i<6;i++){const a=i/6*2*PI;mh(boxGeo(.005,.09,.005),FM2,lg,Math.cos(a)*.036,-.157,Math.sin(a)*.036)}mh(cylG(.042,.042,.015,6),FM2,lg,0,-.172,0);lg.visible=lanternOn;Rm.lant=lg}
- Rm.model.scale.setScalar(.93*(AV.ht||1)*(fem?.96:1));
+ Rm.model.scale.setScalar(.955*(AV.ht||1)*(fem?.955:1));
  avatarReal.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}})}
 const _rq=new THREE.Quaternion(),_rq2=new THREE.Quaternion();
 function animReal(dt,now){if(!useReal()){avatarReal.visible=false;return}const Rm=REAL,sp=Math.hypot(P.vx,P.vz),swim=!fly&&P.y<WATER_Y-1.1&&!P.g;
@@ -1446,7 +1500,7 @@ function animReal(dt,now){if(!useReal()){avatarReal.visible=false;return}const R
  if(swim){wI=.2;wW=.8;wR=0;tsW=.6}
  const L=(k,v)=>{Rm.w[k]+=(v-Rm.w[k])*Math.min(1,dt*8);Rm.act[k]&&Rm.act[k].setEffectiveWeight(Rm.w[k])};L('Idle',wI);L('Walk',wW);L('Run',wR);
  if(Rm.act.Walk)Rm.act.Walk.setEffectiveTimeScale(tsW);if(Rm.act.Run)Rm.act.Run.setEffectiveTimeScale(tsR);
- Rm.mixer.update(dt);
+ Rm.mixer.update(dt);Rm.B.Hips.position.y+=Rm.legExtra;
  const pitchT=fly?Math.min(.9,sp*.05):swim?1.15:0;Rm.model.rotation.x+=(pitchT-Rm.model.rotation.x)*Math.min(1,dt*5);Rm.model.position.y=swim?.6:0;
  if(Rm.cape)Rm.cape.rotation.x=.08+Math.min(.9,sp*.09)+(fly?.4:0)+Math.sin(now*.003+sp)*.04*(1+sp*.2);
  if(Rm.lant){Rm.lant.visible=lanternOn;avatarReal.updateMatrixWorld(true);Rm.lant.parent.getWorldQuaternion(_rq);avatarReal.getWorldQuaternion(_rq2);Rm.lant.quaternion.copy(_rq.invert().multiply(_rq2));Rm.lant.rotateX(Math.sin(now*.004)*.08*(1+sp*.15))}}
@@ -1497,14 +1551,14 @@ function avSwO(key,cur){return`<div class="sw"><button data-avc="${key}" data-v=
 function avatarHTML(){const ch=(k,l)=>chips('av',k,l.map((_,i)=>i),AV[k]|0,l),sl=(k,l,a,b,st)=>slider('av:'+k,l,a,b,AV[k]??0,st,'');
  const tabs=[['body','体'],['face','顔'],['hair','髪'],['wear','服'],['acc','小物'],['save','保存']];let h=`<div class="tabs">${tabs.map(([k,n])=>`<button data-act="avtab" data-v="${k}" class="${k===AVTAB?'on':''}">${n}</button>`).join('')}</div>`;
  const rl=useReal(),avNote=realState==='loading'?'<p>リアルなアバターを読み込み中です…</p>':realState==='fail'?'<p>リアルなアバターのファイル（models フォルダ）が見つからないため、手づくりアバターを使っています。</p>':'';
- if(AVTAB==='body')h+=avNote+'<h4>アバターの種類</h4>'+ch('kind',['リアル（3Dモデル）','手づくり'])+'<h4>体</h4>'+ch('g',['男性','女性'])+(rl&&AV.g!==1?ch('beard',['ひげなし','ひげあり']):'')+(rl?'':ch('body',['ふつう','がっしり','ほっそり']))+slider('avht','身長',.88,1.12,AV.ht,.01,'倍')+'<h4>肌の色</h4>'+avSw('skin',AV.skin,SKINS);
+ if(AVTAB==='body')h+=avNote+'<h4>アバターの種類</h4>'+ch('kind',['リアル（3Dモデル）','手づくり'])+'<h4>体</h4>'+ch('g',['男性','女性'])+(rl&&AV.g!==1?ch('beard',['ひげなし','ひげあり']):'')+ch('body',['ふつう','がっしり','ほっそり'])+slider('avht','身長',.88,1.12,AV.ht,.01,'倍')+'<h4>肌の色</h4>'+avSw('skin',AV.skin,SKINS);
  if(AVTAB==='face')h+='<h4>輪郭</h4>'+ch('jaw',JAW_N)+sl('faceW','顔の幅',.88,1.12,.01)+(useReal()?'':ch('cheek',['ほお紅なし','ほお紅あり']))
   +'<h4>目</h4>'+ch('eyeSh',EYE_N)+sl('eyeS','大きさ',.75,1.35,.01)+sl('eyeY','上下',-1,1,.05)+sl('eyeX','間隔',-1,1,.05)+avSw('ec',AV.ec,EYES)
   +'<h4>まゆ毛</h4>'+ch('browSh',BROW_N)+sl('browS','大きさ',.7,1.4,.01)+sl('browY','上下',-1,1,.05)
   +'<h4>鼻</h4>'+ch('noseSh',NOSE_N)+sl('noseS','大きさ',.7,1.4,.01)+sl('noseY','上下',-1,1,.05)
   +'<h4>口</h4>'+ch('mouthSh',MOUTH_N)+sl('mouthW','幅',.7,1.4,.01)+sl('mouthY','上下',-1,1,.05);
  if(AVTAB==='hair')h+='<h4>前髪</h4>'+ch('hairF',HF_N)+'<h4>後ろ髪</h4>'+ch('hairB',HB_N)+'<h4>髪の色</h4>'+avSw('hc',AV.hc,HAIRS);
- if(AVTAB==='wear'&&rl)h+='<p>リアルなアバターは服の色を変えられます。「元の色」で模様つきの元の服にもどります。</p><h4>上着</h4>'+avSwO('rtc',AV.rtc)+'<h4>ズボン</h4>'+avSwO('rbc',AV.rbc)+'<h4>くつ</h4>'+avSwO('rsh',AV.rsh);
+ if(AVTAB==='wear'&&rl)h+='<h4>上の服</h4>'+ch('rtop',['ジャケット','チュニック','ワンピース','ロングドレス'])+avSwO('rtc',AV.rtc)+((AV.rtop|0)>=2?'<p>ワンピース・ドレスのときは下の服は使いません。</p>':'<h4>下の服</h4>'+ch('rbot',['ズボン','ひざ丈スカート','ロングスカート','ミニスカート'])+avSwO('rbc',AV.rbc))+'<h4>くつ</h4>'+avSwO('rsh',AV.rsh)+'<p>「元の色」で模様つきの元の服にもどります。</p>';
  if(AVTAB==='wear'&&!rl)h+='<h4>上の服</h4>'+ch('top',TOP_N)+avSw('tc',AV.tc,PAL)+([3,4,5,6,7].includes(AV.top)?`<h4>${AV.top===4?'鎧の色':AV.top===7?'中のシャツの色':'えり・すその色'}</h4>`+avSw('tc2',AV.tc2,PAL):'')+([3,6].includes(AV.top)?'<h4>ベルトの色</h4>'+avSw('belt',AV.belt,PAL):'')
   +'<h4>下の服</h4>'+ch('bot',BOT_N)+avSw('bc',AV.bc,PAL)+'<h4>くつ</h4>'+ch('boot',['くつ','ブーツ'])+avSw('shoe',AV.shoe,PAL);
  if(AVTAB==='acc')h+='<h4>帽子・かざり</h4>'+ch('hat',rl?HAT_N.concat(['カウボーイハット']):HAT_N)+avSw('hatc',AV.hatc,PAL)+'<h4>マント</h4>'+ch('cape',['なし','あり'])+(AV.cape?avSw('capc',AV.capc,PAL):'')+'<h4>めがね</h4>'+ch('gl',['なし','あり']);
@@ -1517,20 +1571,20 @@ pbody.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||too
  if(d.act==='avtab'){AVTAB=d.v;renderPanel();pbody.scrollTop=0;return}
  if(d.act==='avsave'){const sl=avSlots();const i=+d.v;if(sl[i]&&b.textContent!=='上書き？'){b.textContent='上書き？';return}sl[i]={av:Object.assign({},AV),th:avThumb()};try{localStorage.setItem(AVSK,JSON.stringify(sl));toast('見た目を'+(i+1)+'番に登録しました')}catch(e){toast('保存できませんでした')}renderPanel();return}
  if(d.act==='avload'){const m=avSlots()[+d.v];if(m){AV=Object.assign({},AV0,m.av);buildAvatar();saveAV();toast('見た目を呼び出しました');renderPanel()}return}
- if(d.av){AV[d.av]=+d.v;b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(['top','cape','kind','g'].includes(d.av)){const st=pbody.scrollTop;renderPanel();pbody.scrollTop=st}}
+ if(d.av){AV[d.av]=+d.v;if(d.av==='g'&&+d.v===1&&!(AV.hairB>=1&&AV.hairB<=7)){AV.hairB=2;AV.hairF=1}b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(['top','cape','kind','g','rtop'].includes(d.av)){const st=pbody.scrollTop;renderPanel();pbody.scrollTop=st}}
  else if(d.avc){AV[d.avc]=d.v;b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));const ci=b.parentElement.querySelector('input');if(ci)ci.value=d.v}
  else if(d.act==='avreset'){AV=Object.assign({},AV0);renderPanel()}
  else if(d.act==='avdone'){setTool('none');lockIfPossible();return}else return;rebuildAV()});
 pbody.addEventListener('input',e=>{if(tool!=='avatar')return;const el=e.target,k=el.dataset.k;if(k==='avht'){AV.ht=+el.value;rebuildAV()}else if(k&&k.startsWith('av:')){AV[k.slice(3)]=+el.value;rebuildAV()}if(el.dataset.avin){AV[el.dataset.avin]=el.value;rebuildAV()}});
 /* ================= camera ================= */
-let camD=3.4,camLen=3.4,indoor=false,inTimer=0;const _co=new THREE.Vector3(),_cp=new THREE.Vector3(),_cd=new THREE.Vector3(),_cc=new THREE.Vector3(),crc=new THREE.Raycaster();
+let camD=3.9,camLen=3.9,indoor=false,inTimer=0;const _co=new THREE.Vector3(),_cp=new THREE.Vector3(),_cd=new THREE.Vector3(),_cc=new THREE.Vector3(),crc=new THREE.Raycaster();
 function updateCamera(dt){const fy=eyeY-EYE,hg=AV.ht;
  const portrait=innerHeight>innerWidth;inTimer-=dt;if(inTimer<=0){inTimer=.25;indoor=!fly&&ceilAt()-P.y<7}
  {const tf=(portrait?78:72)+(indoor&&tool!=='avatar'?(portrait?22:16):0);if(Math.abs(camera.fov-tf)>.05){camera.fov+=(tf-camera.fov)*Math.min(1,dt*4);camera.updateProjectionMatrix()}}
  if(tool==='avatar'&&state==='play'){const a=avYaw+avSpin,fc=AVTAB==='face',pf=portrait&&!$('#panel').classList.contains('fold'),d=fc?(portrait?.95:.75):(portrait?3.4:2.1),cy=fy+(fc?1.6:1.0)*hg-(pf?d*.32:0),side=portrait?0:(fc?.12:.35);
   camera.position.set(P.x+Math.sin(a)*d,cy+(fc?.02:.2),P.z+Math.cos(a)*d);camera.lookAt(P.x+Math.cos(a)*side,cy,P.z-Math.sin(a)*side);avatar.visible=true;return}
  if(view==='first'){avatar.visible=false;camera.position.set(P.x,eyeY,P.z);camera.rotation.set(pitch,yaw,0);return}
- _cp.set(P.x,fy+1.5*hg,P.z);_cd.set(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));
+ _cp.set(P.x,fy+1.32*hg,P.z);_cd.set(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));
  _cc.copy(_cp).addScaledVector(_cd,-camD*(portrait?1.15:1));if(!portrait){_cc.x+=Math.cos(yaw)*.5;_cc.z-=Math.sin(yaw)*.5}_cc.y+=.2;
  const dir=_cc.sub(_cp),len=dir.length();dir.normalize();let Lm=len;crc.far=len+.3;const pad=indoor?.1:.3,sp2=indoor?.12:.28;
  for(const[ox,oy]of[[0,0],[sp2,0],[-sp2,0],[0,sp2],[0,-sp2*.8]]){_co.set(_cp.x+Math.cos(yaw)*ox,_cp.y+oy,_cp.z-Math.sin(yaw)*ox);crc.set(_co,dir);const hs=crc.intersectObjects(camPick,false);if(hs[0])Lm=Math.min(Lm,Math.max(.12,hs[0].distance-pad))}

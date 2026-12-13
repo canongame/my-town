@@ -39,3 +39,5 @@ Khronos glTF Sample Assets:
   SheenWoodLeatherSofa, DiffuseTransmissionPlant, CarConcept, CommercialRefrigerator … © Darmstadt Graphics Group GmbH, CC BY 4.0
   Lantern … © Microsoft, CC0
   Fox … © tomkranis / AsoboStudio / smurrayatwork, CC BY 4.0
+
+Poly Haven（CC0）: 家具・街灯・海岸の岩（sofa_03, GothicBed_01, WoodenTable_01, painted_wooden_chair_02, wooden_bookshelf_worn, potted_plant_02, outdoor_table_chair_set_01, painted_wooden_bench, street_lamp_01, planter_box_01, Television_01, ArmChair_01, coffee_table_round_01, wooden_crate_01, Barrel_01, wooden_picnic_table, coast_land_rocks_04, sand_rocks_small_01, coast_rocks_05）と地面の凹凸素材

@@ -28,7 +28,7 @@
 
 ■ クレジット
 アバター: Ready Player Me サンプルモデル（three.js examples / MIT）
-動き: three.js examples Soldier（Mixamo）の Idle/Walk/Run を変換
+動き: three.js examples Xbot（Mixamo）の idle/walk/run を変換
 木・草・シダ・岩・地面と建物の写真テクスチャ: Poly Haven（CC0）
   tree_small_02, island_tree_02, jacaranda_tree, shrub_02, fern_02, rock_moss_set_01, boulder_01,
   brown_mud_dry, coast_sand_01, stone_tiles_02, rock_face_03, white_plaster_02, red_brick, roof_09, roof_slates_03, concrete_floor_02, wood_planks, stone_wall
@@ -41,3 +41,4 @@ Khronos glTF Sample Assets:
   Fox … © tomkranis / AsoboStudio / smurrayatwork, CC BY 4.0
 
 Poly Haven（CC0）: 家具・街灯・海岸の岩（sofa_03, GothicBed_01, WoodenTable_01, painted_wooden_chair_02, wooden_bookshelf_worn, potted_plant_02, outdoor_table_chair_set_01, painted_wooden_bench, street_lamp_01, planter_box_01, Television_01, ArmChair_01, coffee_table_round_01, wooden_crate_01, Barrel_01, wooden_picnic_table, coast_land_rocks_04, sand_rocks_small_01, coast_rocks_05）と地面の凹凸素材
+Poly Haven（CC0）: 建物の設備（exterior_aircon_unit, utility_box_01, industrial_wall_lamp, rollershutter_door, security_light）

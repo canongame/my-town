@@ -42,3 +42,5 @@ Khronos glTF Sample Assets:
 
 Poly Haven（CC0）: 家具・街灯・海岸の岩（sofa_03, GothicBed_01, WoodenTable_01, painted_wooden_chair_02, wooden_bookshelf_worn, potted_plant_02, outdoor_table_chair_set_01, painted_wooden_bench, street_lamp_01, planter_box_01, Television_01, ArmChair_01, coffee_table_round_01, wooden_crate_01, Barrel_01, wooden_picnic_table, coast_land_rocks_04, sand_rocks_small_01, coast_rocks_05）と地面の凹凸素材
 Poly Haven（CC0）: 建物の設備（exterior_aircon_unit, utility_box_01, industrial_wall_lamp, rollershutter_door, security_light）
+
+- 植物（Poly Haven, CC0）: pine_sapling_small, shrub_01, flower_gazania, flower_ursinia, flower_empodium, periwinkle_plant, dandelion_01, grass_medium_01/02, quiver_tree_02

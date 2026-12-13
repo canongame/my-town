@@ -968,8 +968,9 @@ function physics(dt){
  if(fly){const dn=keys.sh||keys.dn,upk=keys.j||keys.up;if(dn){fallT+=dt}else fallT=0;const alt=Math.max(0,P.y-g),vdn=Math.min(70,(run?14:8)+alt*.25+fallT*fallT*6);const ty=upk?(run?14:8):dn?-vdn:0;P.vy+=(ty-P.vy)*Math.min(1,dt*10)}
  else if(swim){const ty=(keys.j||keys.up)?3:-5;P.vy+=(ty-P.vy)*Math.min(1,dt*(ty>0?4:2))}
  else{P.vy-=(P.vy<-6?40:22)*dt;if((keys.j||keys.up)&&P.g)P.vy=6.6;P.vy=Math.max(P.vy,-95)}
+ const wasG=P.g&&!fly&&!swim&&P.vy<=0;
  P.y+=P.vy*dt;const c=ceilAt();if(P.y+HT>c&&P.vy>0){P.y=c-HT;P.vy=0}
- if(P.y<=g){P.y=g;if(P.vy<0)P.vy=0;P.g=true}else P.g=P.y-g<.04;
+ if(P.y<=g){P.y=g;if(P.vy<0)P.vy=0;P.g=true}else if(wasG&&P.y-g<.3+Math.hypot(P.vx,P.vz)*dt*1.5){P.y=g;P.vy=0;P.g=true}else P.g=P.y-g<.04;
  if(P.y>200){P.y=200;P.vy=Math.min(0,P.vy)}}
 
 /* ================= aiming & tools ================= */
@@ -1222,13 +1223,13 @@ let HEADFN=(x,y,z)=>headShape(x,y,z);
 function faceZ(x,y){const ux=x/(HSX*FACE_W),uy=y/HSY,uz=Math.sqrt(Math.max(0,1-ux*ux-uy*uy));return headShape(ux,uy,uz)[2]}
 function shapedSphere(k,ps,pl,ts,tl,ws=48,hs=32,flare=0){const g=new THREE.SphereGeometry(1,ws,hs,ps,pl,ts,tl),p=g.attributes.position;
  for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),[a,b,c]=HEADFN(x,y,z),kk=k*(1+flare*Math.max(0,-y-.1)+.012*Math.sin(x*23+z*17));p.setXYZ(i,a*kk,b*kk,c*kk)}g.computeVertexNormals();return g}
-function hairShell(k,line,flare=0,thick=0){const g=new THREE.SphereGeometry(1,96,72),p=g.attributes.position,keep=new Uint8Array(p.count);
- for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i);const ang=Math.atan2(x,z),yl=line(ang);keep[i]=y>yl?1:0;if(!keep[i]&&y>yl-.25){const h=Math.hypot(x,z)||1e-6,r=Math.sqrt(Math.max(0,1-yl*yl))/h;x*=r;z*=r;y=yl}const[a,b,c]=HEADFN(x,y,z),kk=k*(1+flare*Math.max(0,-y)+.01*Math.sin(x*29+z*19)+thick*Math.max(0,y-.2));p.setXYZ(i,a*kk,b*kk,c*kk)}
+function hairShell(k,line,flare=0,thick=0,smoothF=0){const g=new THREE.SphereGeometry(1,96,72),p=g.attributes.position,keep=new Uint8Array(p.count);
+ for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i);const ang=Math.atan2(x,z),yl=line(ang);keep[i]=y>yl?1:0;if(!keep[i]&&y>yl-.25){const h=Math.hypot(x,z)||1e-6,r=Math.sqrt(Math.max(0,1-yl*yl))/h;x*=r;z*=r;y=yl}const[a,b,c]=HEADFN(x,y,z),kk=k*(1+flare*Math.max(0,-y)+.01*Math.sin(x*29+z*19)*(smoothF?1-ss(-.2,.35,z):1)+thick*Math.max(0,y-.2));p.setXYZ(i,a*kk,b*kk,c*kk)}
  const I=g.index.array,J=[];for(let t=0;t<I.length;t+=3)if(keep[I[t]]+keep[I[t+1]]+keep[I[t+2]]>=2)J.push(I[t],I[t+1],I[t+2]);g.setIndex(J);g.computeVertexNormals();return g}
 const lerpL=(pts)=>a=>{for(let i=0;i<pts.length-1;i++){const[a0,y0]=pts[i],[a1,y1]=pts[i+1];if(a<=a1){const t=(a-a0)/(a1-a0),u=t*t*(3-2*t);return y0+(y1-y0)*u}}return pts[pts.length-1][1]};
 const HLINE=[lerpL([[0,.44],[.55,.4],[1.05,.2],[1.45,.16],[1.75,.2],[2.2,-.35],[PI,-.55]]),lerpL([[0,.44],[.55,.4],[1.05,.1],[1.4,-.45],[PI,-.6]]),lerpL([[0,.44],[.55,.4],[1.05,.2],[1.45,.16],[1.75,.2],[2.2,-.3],[PI,-.45]]),lerpL([[0,.36],[.5,.3],[.95,-.2],[1.3,-.55],[PI,-.6]]),lerpL([[0,.5],[.6,.45],[1.05,.25],[1.45,.2],[1.75,.25],[2.2,-.3],[PI,-.5]]),lerpL([[0,.62],[.6,.52],[1.05,.25],[1.45,.15],[2.2,-.35],[PI,-.55]])];
 const HF_N=['ぱっつん','ななめ分け','センター分け','オールバック','ふつう','ツンツン','目にかかる長め'],HB_N=['短い','ミディアム','ロング','ボブ','ポニーテール','ツインテール','おだんご','サイドテール','ツンツン','坊主'];
-const HFL=[lerpL([[0,.13],[.6,.13],[.95,.16],[1.3,.2]]),null,lerpL([[0,.5],[.25,.3],[.6,.16],[1,.15],[1.3,.2]]),lerpL([[0,.62],[.6,.52],[1.05,.3],[1.3,.25]]),lerpL([[0,.44],[.55,.4],[1.05,.2],[1.3,.18]]),lerpL([[0,.44],[.55,.4],[1.05,.2],[1.3,.18]]),lerpL([[0,-.04],[.4,-.02],[.8,.06],[1.3,.18]])];
+const HFL=[lerpL([[0,.3],[.85,.3],[1.1,.2],[1.3,.2]]),null,lerpL([[0,.5],[.25,.3],[.6,.16],[1,.15],[1.3,.2]]),lerpL([[0,.62],[.6,.52],[1.05,.3],[1.3,.25]]),lerpL([[0,.44],[.55,.4],[1.05,.2],[1.3,.18]]),lerpL([[0,.44],[.55,.4],[1.05,.2],[1.3,.18]]),lerpL([[0,-.04],[.4,-.02],[.8,.06],[1.3,.18]])];
 {const A=lerpL([[0,.17],[.45,.1],[.9,.14],[1.3,.2]]),Bq=lerpL([[0,.3],[.45,.44],[.9,.3],[1.3,.2]]);HFL[1]=a=>a>=0?A(a):Bq(-a)}
 const BS=lerpL([[1,.2],[1.45,.16],[1.75,.2],[2.2,-.35],[PI,-.55]]),BM=lerpL([[1,.12],[1.4,-.45],[PI,-.6]]),BT2=lerpL([[1,.2],[1.45,.16],[1.75,.2],[2.2,-.3],[PI,-.45]]);
 const HBL=[BS,BM,BM,lerpL([[1,-.1],[1.3,-.55],[PI,-.6]]),BT2,BT2,BT2,BT2,BS,lerpL([[1,.25],[1.45,.22],[1.75,.25],[2.2,-.3],[PI,-.5]])];
@@ -1346,13 +1347,17 @@ function buildAvatar(){const old=new Set();avatar.traverse(o=>{if(o.geometry)o.g
 function hairHats(head,HR,HT,GO){
  // hair (front + back)
  const hF=clamp(AV.hairF??1,0,HF_N.length-1),hB=clamp(AV.hairB??1,0,HB_N.length-1),line=hairLine(hF,hB),hk=hB===9?1.03:(HEADFN===headShape?1.072:1.045);
- mh(hairShell(hk,line,{1:.12,2:.28,3:.55}[hB]||0,hF===3?.12:hB===9?0:.08),HR,head);
+ mh(hairShell(hk,line,{1:.12,2:.28,3:.55}[hB]||0,hF===3?.12:hB===9?0:.08,hF===0),HR,head);
  const spikes=(n,seed,back,front,len0,lenR,rad,which)=>{const rnd=mulberry(seed),tmp=new THREE.Vector3(),q=new THREE.Quaternion();for(let i=0;i<n;i++){let x=rnd()*2-1,y=rnd()*1.3-.2,z=rnd()*2-1;const l=Math.hypot(x,y,z)||1;x/=l;y/=l;z/=l;const fr=z>.35&&y<.62;if(y<.05||(z>.2&&y<.35))continue;if(which==='f'&&!fr)continue;if(which==='b'&&fr)continue;
   const[a,b,c]=HEADFN(x,y,z);const len=fr?len0*.8:len0+rnd()*lenR,cone=new THREE.ConeGeometry(rad+rnd()*rad*.45,len,7);cone.translate(0,len/2,0);tmp.set(x,y,z).add(fr?front:back).normalize();q.setFromUnitVectors(UP,tmp);cone.applyQuaternion(q);mh(cone,HR,head,a*1.02,b*1.02,c*1.02)}};
- if(hF===0){// blunt fringe: a sheet over the forehead with a perfectly straight cut
-  const kk=hk*1.014,yt=.52,yb=.08,NA=28,NY=7,Pp=[],U=[],I=[];const by=HEADFN(0,yb,Math.sqrt(1-yb*yb))[1]*kk;
-  for(let i=0;i<=NA;i++){const a=-1.05+2.1*i/NA;for(let j=0;j<=NY;j++){const yu=yt+(yb-yt)*j/NY,r=Math.sqrt(1-yu*yu),q=HEADFN(Math.sin(a)*r,yu,Math.cos(a)*r);const out=1+.035*j/NY;let y=q[1]*kk;if(j===NY)y=by-.004*Math.abs(a)/1.05;else y=Math.max(y,by);Pp.push(q[0]*kk*out,y,q[2]*kk*out);U.push(i/NA,1-j/NY)}}
+ if(hF===0){// blunt fringe: smooth sheet over the forehead, cut perfectly straight, with a thick edge
+  const kk=hk*1.012,yt=.64,yb=.08,A0=1.1,NA=36,NY=9,Pp=[],U=[],I=[];const by=HEADFN(0,yb,Math.sqrt(1-yb*yb))[1]*kk;const ring=[];
+  for(let i=0;i<=NA;i++){const a=-A0+2*A0*i/NA;for(let j=0;j<=NY;j++){const t=j/NY,yu=yt+(yb-yt)*t,r=Math.sqrt(1-yu*yu),q=HEADFN(Math.sin(a)*r,yu,Math.cos(a)*r),out=1+.03*t*t+(hB===9?0:.08)*Math.max(0,yu-.2)+.008;const y=j===NY?by:Math.max(q[1]*kk,by+.002);Pp.push(q[0]*kk*out,y,q[2]*kk*out);U.push(i/NA,1-t)}
+   const k0=Pp.length-3;ring.push([Pp[k0],Pp[k0+1],Pp[k0+2]])}
   for(let i=0;i<NA;i++)for(let j=0;j<NY;j++){const a=i*(NY+1)+j,b=a+NY+1;I.push(a,a+1,b,b,a+1,b+1)}
+  // flat underside of the cut (thickness), both windings so it is never see-through
+  const base=Pp.length/3;for(const[x,y,z]of ring){const h=Math.hypot(x,z)||1,d=.016;Pp.push(x,y,z,x-x/h*d,y,z-z/h*d);U.push(0,0,0,.05)}
+  for(let i=0;i<NA;i++){const a=base+i*2,b=a+2;I.push(a,a+1,b,b,a+1,b+1,a,b,a+1,b,b+1,a+1)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(Pp,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();mh(g,HR,head)}
  if(AV.side??1){// face-framing strands (触覚)
   for(const sx of[1,-1]){const a=sx*1.13,rings=[];for(let i=0;i<=10;i++){const t=1-i/10,yu=.16-.95*t,r=Math.sqrt(Math.max(0,1-yu*yu)),q=HEADFN(Math.sin(a)*r,yu,Math.cos(a)*r),kk=1.075+.03*t,w=.011*(1-.7*t)+.002;
@@ -1526,6 +1531,7 @@ function applyReal(){const Rm=REAL,fem=AV.g===1;
  Rm.model.scale.setScalar(.955*(AV.ht||1)*(fem?.955:1));
  avatarReal.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}})}
 const _rq=new THREE.Quaternion(),_rq2=new THREE.Quaternion(),_fq1=new THREE.Quaternion(),_fq2=new THREE.Quaternion(),_fq3=new THREE.Quaternion(),_fax=new THREE.Vector3();
+const FEM={ui:.2,fo:.4,so:.16};
 function animReal(dt,now){if(!useReal()){avatarReal.visible=false;return}const Rm=REAL,sp=Math.hypot(P.vx,P.vz),swim=!fly&&P.y<WATER_Y-1.1&&!P.g;
  avatarReal.position.set(P.x,eyeY-EYE,P.z);avatarReal.rotation.y=avYaw;
  let wI=1,wW=0,wR=0,tsW=1,tsR=1;
@@ -1533,15 +1539,18 @@ function animReal(dt,now){if(!useReal()){avatarReal.visible=false;return}const R
  if(swim){wI=.2;wW=.8;wR=0;tsW=.6}
  const L=(k,v)=>{Rm.w[k]+=(v-Rm.w[k])*Math.min(1,dt*8);Rm.act[k]&&Rm.act[k].setEffectiveWeight(Rm.w[k])};L('Idle',wI);L('Walk',wW);L('Run',wR);
  if(Rm.act.Walk)Rm.act.Walk.setEffectiveTimeScale(tsW);if(Rm.act.Run)Rm.act.Run.setEffectiveTimeScale(tsR);
- if(AV.g===1){if(Rm.act.Walk)Rm.act.Walk.setEffectiveTimeScale(tsW*1.1);if(Rm.act.Run)Rm.act.Run.setEffectiveTimeScale(tsR*1.06)}
+ if(AV.g===1){if(Rm.act.Walk)Rm.act.Walk.setEffectiveTimeScale(tsW*1.1);if(Rm.act.Run)Rm.act.Run.setEffectiveTimeScale(tsR*1.16)}
  Rm.mixer.update(dt);Rm.B.Hips.position.y+=Rm.legExtra;
  if(AV.g===1){// feminine gait: arms close to the body, narrow steps, hip sway
   avatarReal.updateMatrixWorld(true);_fax.set(Math.sin(avYaw),0,Math.cos(avYaw));const B=Rm.B,wW=Rm.w.Walk,wR=Rm.w.Run,mv=wW+wR;
   const rot=(n,ang,axis=_fax)=>{const b=B[n];if(!b||!ang)return;b.updateWorldMatrix(true,false);b.getWorldQuaternion(_fq1);b.parent.getWorldQuaternion(_fq2);_fq3.setFromAxisAngle(axis,ang).multiply(_fq1);b.quaternion.copy(_fq2.invert().multiply(_fq3));b.updateMatrixWorld(true)};
   const wa=Rm.act.Walk,ph=wa?wa.time/wa.getClip().duration*2*PI:0,ra=Rm.act.Run,phr=ra?ra.time/ra.getClip().duration*2*PI:0,sway=Math.sin(ph)*wW+Math.sin(phr)*wR*.6;
-  rot('Hips',.07*sway);rot('Spine1',-.05*sway);rot('Spine2',-.03*sway);
-  rot('LeftArm',-(.1+.12*wR));rot('RightArm',.1+.12*wR);rot('LeftForeArm',-.08*wR);rot('RightForeArm',.08*wR);
-  rot('LeftUpLeg',-.035*mv);rot('RightUpLeg',.035*mv);rot('LeftFoot',.04*mv);rot('RightFoot',-.04*mv)}
+  const wI=Rm.w.Idle,swy=Math.sin(ph)*wW;rot('Hips',.045*swy);rot('Spine1',-.03*swy);rot('Spine2',-.02*swy);
+  // arms: close to the body; running = elbows in, hands flicking outward (cute girl run)
+  rot('LeftArm',-(.1+.14*wR));rot('RightArm',.1+.14*wR);rot('LeftForeArm',FEM.fo*wR,UP);rot('RightForeArm',-FEM.fo*wR,UP);
+  // legs: standing = feet together, walking = narrow steps, running = knees in and shins flicking out
+  const ui=FEM.ui*wI+.035*wW+.06*wR;rot('LeftUpLeg',-ui);rot('RightUpLeg',ui);rot('LeftLeg',FEM.so*wR);rot('RightLeg',-FEM.so*wR);
+  const fc=ui-FEM.so*wR;rot('LeftFoot',fc);rot('RightFoot',-fc)}
  const pitchT=fly?Math.min(.9,sp*.05):swim?1.15:0;Rm.model.rotation.x+=(pitchT-Rm.model.rotation.x)*Math.min(1,dt*5);Rm.model.position.y=swim?.6:0;
  if(Rm.cape)Rm.cape.rotation.x=.08+Math.min(.9,sp*.09)+(fly?.4:0)+Math.sin(now*.003+sp)*.04*(1+sp*.2);
  if(Rm.lant){Rm.lant.visible=lanternOn;avatarReal.updateMatrixWorld(true);Rm.lant.parent.getWorldQuaternion(_rq);avatarReal.getWorldQuaternion(_rq2);Rm.lant.quaternion.copy(_rq.invert().multiply(_rq2));Rm.lant.rotateX(Math.sin(now*.004)*.08*(1+sp*.15))}}
@@ -1645,7 +1654,7 @@ const grass=new THREE.InstancedMesh(bladeG,grassM,GMAX);grass.count=0;grass.rece
 // real grass cards (photographed grass clumps from Poly Haven), replace the simple blades once loaded
 let CARDS=false;const cardG=(()=>{const P=[],U=[],Nn=[],I=[];for(let q=0;q<2;q++){const b=P.length/3;for(const[u,v]of[[0,0],[1,0],[1,1],[0,1]]){const x=u-.5;q?P.push(0,v,x):P.push(x,v,0);U.push(u,v);Nn.push(0,1,0)}I.push(b,b+1,b+2,b,b+2,b+3)}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setAttribute('normal',new THREE.Float32BufferAttribute(Nn,3));g.setIndex(I);g.setAttribute('aVar',new THREE.InstancedBufferAttribute(new Float32Array(GMAX),1));return g})();
-new THREE.TextureLoader().load(ASSET_DIR+'tex/grass_cards.png',t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=ANISO;const m=new THREE.MeshStandardMaterial({map:t,alphaTest:.42,side:THREE.DoubleSide,roughness:.92});
+if(window.GRASS_CARDS)new THREE.TextureLoader().load(ASSET_DIR+'tex/grass_cards.png',t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=ANISO;const m=new THREE.MeshStandardMaterial({map:t,alphaTest:.42,side:THREE.DoubleSide,roughness:.92});
  m.onBeforeCompile=sh=>{sh.uniforms.uT=gU;sh.vertexShader='uniform float uT;\nattribute float aVar;\n'+sh.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\n#ifdef USE_MAP\nvMapUv.y=1.-(aVar+1.)*.25+vMapUv.y*.245+.002;\n#endif').replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\nvec4 ip=instanceMatrix[3];float ww=sin(uT*1.6+ip.x*.33+ip.z*.27)*.7+sin(uT*2.7+ip.x*.8-ip.z*.5)*.3;transformed.x+=ww*position.y*position.y*.12;transformed.z+=ww*position.y*position.y*.06;\n#endif')};
  grass.geometry=cardG;grass.material=m;grass.castShadow=false;CARDS=true;grassForce=true},undefined,()=>{});
 const OCC=new Uint8Array(SIZE*SIZE);let occDirty=true;

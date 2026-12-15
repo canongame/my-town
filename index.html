@@ -1795,7 +1795,7 @@ function shapeBody(){const Rm=REAL,fem=AV.g===1,W=[1,1.12,.92][AV.body|0];const 
  if(!Rm.skirtTex){Rm.skirtTex=avTex.fabric.clone();Rm.skirtTex.repeat.set(3,3);Rm.skirtTex.needsUpdate=true}
  let sk=null;if(dress)sk={...G.skirt,col:tc,map:Rm.topTex};else if(Bt.sk)sk={...Bt.sk,col:bc,map:Rm.skirtTex};else if(G.skirt)sk={...G.skirt,col:tc,map:Rm.topTex};if(sk)makeSkirt2(Rm,sk);
  const bare=dress||!!Bt.sk,shorts=!bare&&!!Bt.shorts,shp=shortsParts(Rm);Rm.bot.visible=!bare;Rm.legs.visible=bare||shorts;
- {const bi=shorts?shp.aS:shp.a0,li=shorts?shp.lS:shp.l0;if(Rm.bot.geometry.index!==bi)Rm.bot.geometry.setIndex(bi);if(Rm.legs.geometry.index!==li)Rm.legs.geometry.setIndex(li)}
+ {const hemY=bare?(dress?G.skirt.hem:Bt.sk.hem):null;let li=shorts?shp.lS:shp.l0;if(hemY!=null){shp.lk=shp.lk||{};const key=hemY.toFixed(3);if(!shp.lk[key]){const o=Rm.o.legs,I=shp.l0.array,a=[];for(let t=0;t<I.length;t+=3)if(Math.min(o[I[t]*3+1],o[I[t+1]*3+1],o[I[t+2]*3+1])<hemY+.07)a.push(I[t],I[t+1],I[t+2]);shp.lk[key]=new THREE.BufferAttribute(new Uint32Array(a),1)}li=shp.lk[key]}const bi=shorts?shp.aS:shp.a0;if(Rm.bot.geometry.index!==bi)Rm.bot.geometry.setIndex(bi);if(Rm.legs.geometry.index!==li)Rm.legs.geometry.setIndex(li)}
  {const bt=AV.rboot|0;if(bt>0){const ty=[0,.3,.47,.62][bt],g=bootGeo(Rm,ty,!bare);if(!Rm.bootMat)Rm.bootMat=new THREE.MeshStandardMaterial({roughness:.42,map:avTex.leather});Rm.bootMat.color.set(AV.rsh&&AV.rsh!=='orig'?AV.rsh:'#3b2a20');const bm=garmentMesh(Rm,'boot',g,Rm.bootMat,Rm.bot);shape(bm,g.userData.orig,'legs');
    if(Rm.footR0==null)Rm.footR0=Rm.MAT.foot.roughness;if(Rm.MAT.foot.map){Rm.MAT.foot.map=null;Rm.MAT.foot.needsUpdate=true}Rm.MAT.foot.color.copy(Rm.bootMat.color);Rm.MAT.foot.roughness=.42}
   else{if(Rm.boot)Rm.boot.visible=false;if(Rm.footR0!=null)Rm.MAT.foot.roughness=Rm.footR0}}Rm.legs.material.color.set(AV.skin)}
@@ -1879,7 +1879,7 @@ function hairWindM(m){hairWind(m);return m}
 function hairWind(m){m.onBeforeCompile=sh=>{sh.uniforms.uHW=HWIND.w;sh.uniforms.uHF=HWIND.f;sh.uniforms.uHT=HWIND.t;sh.uniforms.uHR=HWIND.r;
  sh.vertexShader='uniform vec4 uHW;uniform float uHF;uniform float uHT;uniform float uHR;\n'+sh.vertexShader.replace('#include <begin_vertex>','vec3 transformed=vec3(position);{float hw=1.-smoothstep(uHW.w-uHR,uHW.w,position.y);hw=hw*(.35+.65*hw);transformed+=uHW.xyz*hw;transformed.x+=sin(uHT*11.+position.y*2.3+position.z*1.7)*uHF*hw;transformed.z+=sin(uHT*8.3+position.y*1.9+position.x*2.9)*uHF*.6*hw;}')};m.customProgramCacheKey=()=>'hwind'}
 const FCA=new THREE.Vector3(1,0,0),FTA=new THREE.Vector3(0,0,1);let FCS=1;
-const FEM={ai:.15,af:-.24,aw:.24,ar:.12,wi:-.03,ws:.8,ri:0,rs:0,ui:.2,fo:0,so:0,st:0,kk:0,eb:0,ad:.06};
+const FEM={ai:.15,af:-.24,aw:.24,ar:.34,wi:-.03,ws:.8,ri:0,rs:0,ui:.2,fo:0,so:0,st:0,kk:0,eb:0,ad:.06};
 function animReal(dt,now){if(!useReal()){avatarReal.visible=false;return}const Rm=REAL,sp=Math.hypot(P.vx,P.vz),swim=!fly&&P.y<WATER_Y-1.1&&!P.g;
  avatarReal.position.set(P.x,eyeY-EYE,P.z);avatarReal.rotation.y=avYaw;
  let wI=1,wW=0,wR=0,tsW=1,tsR=1;

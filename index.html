@@ -1370,11 +1370,10 @@ const hairCardTex=(()=>{let t=null;return()=>{if(t)return t;const W=256,H=512,c=
 function hairBodyRings(Rm){if(Rm.hbr)return Rm.hbr;const out=[],seg=24,tp=topParts(Rm),rs=new Set(tp.ref),rtri=triOf(tp.a0.array,i=>rs.has(i)),htri=Rm.head.geometry.index.array;
  for(let y=1.6;y>=.95;y-=.025){const q=y>1.53?radRing(Rm.o.head,htri,y,seg,0):radRing(Rm.o.top,rtri,y,seg,0);if(q.n>3)out.push(q)}return Rm.hbr=out}
 function makeHairCtx(head,hk){const Rm=REAL,ctx={hk,fit:HEADFN,rings:[],down:new V3(0,-1,0),mpu:1,eyeY:Rm?(Rm.eyeC[0].y-Rm.C.y)/Rm.sH:-.013};
- if(Rm&&HEADFN!==headShape){head.updateWorldMatrix(true,false);const hs=new V3();head.getWorldScale(hs);ctx.mpu=hs.x;const o=head.localToWorld(new V3(0,0,0)),d=head.localToWorld(new V3(0,-1,0)).sub(o);// world-down in head space
-  const inv=new THREE.Matrix4().copy(head.matrixWorld).invert();ctx.down.set(0,-1,0).transformDirection(inv).normalize();
-  const tw=new V3();Rm.top.getWorldScale(tw);const k=tw.x/hs.x;
-  for(const q of hairBodyRings(Rm)){const c=head.worldToLocal(Rm.top.localToWorld(new V3(q.cx,q.y,q.cz)));ctx.rings.push({y:c.y,cx:c.x,cz:c.z,r:q.r.map(v=>v*k)})}
-  ctx.rings.sort((a,b)=>b.y-a.y)}
+ if(Rm&&HEADFN!==headShape){avatarReal.updateMatrixWorld(true);const hs=new V3();head.getWorldScale(hs);ctx.mpu=hs.x;const inv=new THREE.Matrix4().copy(head.matrixWorld).invert();ctx.down.set(0,-1,0).transformDirection(inv).normalize();
+  const v=new V3(),posed=m=>{const pa=m.geometry.attributes.position,out=new Float32Array(pa.count*3);for(let i=0;i<pa.count;i++){v.fromBufferAttribute(pa,i);m.applyBoneTransform(i,v);v.applyMatrix4(m.matrixWorld).applyMatrix4(inv);out[i*3]=v.x;out[i*3+1]=v.y;out[i*3+2]=v.z}return out};
+  const tp=topParts(Rm),useTube=Rm.tube&&Rm.tube.visible,tm=useTube?Rm.tube:Rm.top,TP=posed(tm),rs=new Set(tp.ref),ttri=useTube?Rm.tube.geometry.index.array:triOf(tp.a0.array,i=>rs.has(i)),HP=posed(Rm.head),htri=Rm.head.geometry.index.array;
+  for(let y=-.12;y>=-1.05;y-=.03){let q=radRing(TP,ttri,y,24,0);if(q.n<8)q=radRing(HP,htri,y,24,0);if(q.n>=6)ctx.rings.push(q)}}
  return ctx}
 const M2U=(ctx,m)=>m/ctx.mpu;
 function bodyPushBack(ctx,p,margin,hug){const R=ctx.rings;if(!R.length||p.y>R[0].y)return false;let i=0;while(i<R.length-1&&R[i+1].y>p.y)i++;const a=R[i],b=R[Math.min(i+1,R.length-1)],t=a===b?0:clamp((a.y-p.y)/(a.y-b.y),0,1);
@@ -1611,12 +1610,12 @@ function radRing(src,tri,y,seg,cxF,czF){const pts=[];for(let t=0;t<tri.length;t+
 const triOf=(I,keep)=>{const o=[];for(let t=0;t<I.length;t+=3)if(keep(I[t])&&keep(I[t+1])&&keep(I[t+2]))o.push(I[t],I[t+1],I[t+2]);return Int32Array.from(o)};
 function torsoGeo(Rm,yBot,rib){const key='t'+yBot;Rm.gG=Rm.gG||{};if(Rm.gG[key])return Rm.gG[key];const tp=topParts(Rm),src=Rm.o.top,seg=40,rings=[];
  // neck band from the head mesh
- const ho=Rm.o.head,nr=radRing(ho,Rm.head.geometry.index.array,1.555,seg,0);for(const[y,k]of[[1.574,1.05],[1.564,1.12],[1.553,1.16]])rings.push({y,cx:0,cz:nr.cz,r:nr.r.map(v=>v*k+.004)});
- const body=[],bo=Rm.o.bot,rs=new Set(tp.ref),rtri=triOf(tp.a0.array,i=>rs.has(i)),btri=Rm.bot.geometry.index.array;const htri=Rm.head.geometry.index.array;for(let y=1.545;y>=yBot-1e-4;y-=.02){const q=radRing(src,rtri,y,seg,0);if(y>1.44){const hq=radRing(ho,htri,y,seg,0,q.cz);for(let b=0;b<seg;b++)q.r[b]=Math.max(q.r[b],hq.r[b]*1.03+.006)}
+ const ho=Rm.o.head,nr=radRing(ho,Rm.head.geometry.index.array,1.54,seg,0);for(const[y,k]of[[1.556,1.04],[1.548,1.1],[1.54,1.14]])rings.push({y,cx:0,cz:nr.cz,r:nr.r.map(v=>v*k+.004)});
+ const body=[],bo=Rm.o.bot,rs=new Set(tp.ref),rtri=triOf(tp.a0.array,i=>rs.has(i)),btri=Rm.bot.geometry.index.array;const htri=Rm.head.geometry.index.array;for(let y=1.53;y>=yBot-1e-4;y-=.02){const q=radRing(src,rtri,y,seg,0);if(y>1.44){const hq=radRing(ho,htri,y,seg,0,q.cz);for(let b=0;b<seg;b++)q.r[b]=Math.max(q.r[b],hq.r[b]*1.03+.006)}
   if(y<1.06){// below the waist follow the hips (the jacket's coat-tails flare out)
    const pr=radRing(bo,btri,y,seg,0),w=clamp((1.06-y)/.06,0,1);q.cz+=(pr.cz-q.cz)*w;for(let b=0;b<seg;b++)q.r[b]+=((pr.r[b]*1.06+.012)-q.r[b])*w}body.push(q)}
  for(let it=0;it<2;it++){const t=body.map(b=>Float32Array.from(b.r));for(let i=1;i<body.length-1;i++)for(let b=0;b<seg;b++)body[i].r[b]=(t[i-1][b]+2*t[i][b]+t[i+1][b])/4}
- body.forEach((b,i)=>{if(rib&&i>=body.length-2)b.r=b.r.map(v=>v*.975);b.r=b.r.map(v=>v*.995);rings.push(b)});
+ body.forEach((b,i)=>{if(b.y>1.25){const xm=.195,yy=clamp((b.y-1.25)/.1,0,1);for(let k=0;k<seg;k++){const sa=Math.abs(Math.sin(k/seg*2*PI));if(b.r[k]*sa>xm)b.r[k]+=(xm/sa-b.r[k])*yy}}if(rib&&i>=body.length-2)b.r=b.r.map(v=>v*.975);b.r=b.r.map(v=>v*.995);rings.push(b)});
  const g=ringGeo(rings,seg,26/14,2.2),P=g.attributes.position.array,n=P.length/3,SI=new Uint16Array(n*4),SW=new Float32Array(n*4);
  nearestSkin(src,tp.ref,P,Rm.top.geometry.attributes.skinIndex,Rm.top.geometry.attributes.skinWeight,SI,SW);g.setAttribute('skinIndex',new THREE.BufferAttribute(SI,4));g.setAttribute('skinWeight',new THREE.BufferAttribute(SW,4));g.computeVertexNormals();
  g.userData.orig=Float32Array.from(P);return Rm.gG[key]=g}
@@ -1716,15 +1715,17 @@ function buttonGeo(Rm,y){const key='bt'+y;Rm.gG=Rm.gG||{};if(Rm.gG[key])return R
  g.setAttribute('skinIndex',new THREE.BufferAttribute(SI,4));g.setAttribute('skinWeight',new THREE.BufferAttribute(SW,4));g.userData.orig=Float32Array.from(P);return Rm.gG[key]=g}
 function shortsParts(Rm){if(Rm.shp)return Rm.shp;const o=Rm.o.bot,I=Rm.bot.geometry.index.array,a=[],l=[];for(let t=0;t<I.length;t+=3){const ys=[o[I[t]*3+1],o[I[t+1]*3+1],o[I[t+2]*3+1]];if(Math.min(...ys)>.7)a.push(I[t],I[t+1],I[t+2]);if(Math.min(...ys)<.75)l.push(I[t],I[t+1],I[t+2])}
  return Rm.shp={a0:Rm.bot.geometry.index,aS:new THREE.BufferAttribute(new Uint32Array(a),1),l0:Rm.legs.geometry.index,lS:new THREE.BufferAttribute(new Uint32Array(l),1)}}
+const TZ=.01;
 function shapeBody(){const Rm=REAL,fem=AV.g===1,W=[1,1.12,.92][AV.body|0];const v=new V3();
  const shape=(mesh,orig,kind)=>{const a=mesh.geometry.attributes.position;for(let i=0;i<a.count;i++){v.fromArray(orig,i*3);const ax=Math.abs(v.x),sx=v.x<0?-1:1;
-   const torso=1-THREE.MathUtils.smoothstep(ax,.17,.27);if(v.y>.9&&v.y<1.55){const fitk=kind==='top'&&(AV.rtop|0)>=1?.955:1;v.x*=(1+(W-1)*torso)*(1-(1-fitk)*torso);v.z=v.z*(1+(W-1)*torso)*(1-(1-fitk)*torso)}
+   const torso=1-THREE.MathUtils.smoothstep(ax,.17,.27);{const kz=fem?.8:.88,wy=THREE.MathUtils.smoothstep(v.y,.86,.98)*(1-THREE.MathUtils.smoothstep(v.y,1.56,1.64))*torso;v.z=TZ+(v.z-TZ)*(1-(1-kz)*wy)}
+   if(v.y>.9&&v.y<1.55){const fitk=kind==='top'&&(AV.rtop|0)>=1?.955:1;v.x*=(1+(W-1)*torso)*(1-(1-fitk)*torso);v.z=v.z*(1+(W-1)*torso)*(1-(1-fitk)*torso)}
    if(kind==='bot'&&(AV.rtop|0)>=1&&v.y>.84){const k2=1-.1*THREE.MathUtils.smoothstep(v.y,.84,.95);v.x*=k2;v.z=v.z*k2}
    if(kind!=='top'&&v.y<1.0){const lc=sx*.11;v.x=lc+(v.x-lc)*(1+(W-1)*.8);v.z*=1+(W-1)*.8}
-   if(fem){if(kind==='top'){for(const bx of[1,-1]){const d=Math.hypot((v.x-bx*.088)/.075,(v.y-1.335)/.075);if(v.z>-.03)v.z+=.042*Math.exp(-d*d)*clamp(v.z*10+.6,0,1)}
+   if(fem){if(kind==='top'){for(const bx of[1,-1]){const d=Math.hypot((v.x-bx*.085)/.078,(v.y-1.385)/.07);if(v.z>-.03)v.z+=.04*Math.exp(-d*d)*clamp(v.z*10+.6,0,1)}
      const tw=Math.exp(-Math.pow((v.y-1.14)/.09,2))*torso;v.x*=1-.11*tw;v.z*=1-.05*tw;if(v.y>1.4&&ax>.1)v.x-=sx*.022*THREE.MathUtils.smoothstep(ax,.1,.2)}
     const th=Math.exp(-Math.pow((v.y-.98)/.1,2))*(1-THREE.MathUtils.smoothstep(ax,.22,.3));v.x*=1+.08*th}
-   if(fem&&(kind==='top'||kind==='body'))armSlim(v);
+   if(kind==='top'&&v.y>1.38){const sl=THREE.MathUtils.smoothstep(ax,.05,.21)*THREE.MathUtils.smoothstep(v.y,1.38,1.5);v.y-=(fem?.032:.026)*sl}if(fem&&(kind==='top'||kind==='body'))armSlim(v);
    a.setXYZ(i,v.x,v.y,v.z)}a.needsUpdate=true;mesh.geometry.computeBoundingSphere()};
  const AS=[[.166,1.503,-.038],[.31,1.258,-.06],[.45,1.069,.031]],_s0=new V3(),_s1=new V3(),_cp2=new V3();
  const armSlim=v=>{const sx=v.x<0?-1:1;let best=null;for(let k=0;k<2;k++){_s0.set(AS[k][0]*sx,AS[k][1],AS[k][2]);_s1.set(AS[k+1][0]*sx,AS[k+1][1],AS[k+1][2]);const d=_s1.clone().sub(_s0),L2=d.lengthSq();let t=clamp(v.clone().sub(_s0).dot(d)/L2,0,1);_cp2.copy(_s0).addScaledVector(d,t);const r=v.distanceTo(_cp2);if(!best||r<best.r)best={r,k,t,c:_cp2.clone()}}
@@ -1739,7 +1740,8 @@ function shapeBody(){const Rm=REAL,fem=AV.g===1,W=[1,1.12,.92][AV.body|0];const 
   else{if(tg.index!==tp.a0)tg.setIndex(tp.a0);['tube','arms','trim','btn'].forEach(hide)}}
  if(Rm.body&&Rm.o.body)shape(Rm.body,Rm.o.body,'body');shape(Rm.top,Rm.o.top,'top');for(const k of['tube','arms','trim','btn'])if(Rm[k]&&Rm[k].visible)shape(Rm[k],Rm[k].geometry.userData.orig,'top');shape(Rm.bot,Rm.o.bot,'bot');shape(Rm.legs,Rm.o.legs,'legs');Rm.bootPending=true;
  const B=Rm.B,bp=Rm.bp,TI=clamp(AV.tou??3,0,3),ls=1.065,tf=touF();B.Head.scale.setScalar(.88*(fem?.97:1)/tf);for(const s of['Left','Right']){B[s+'Leg'].position.copy(bp[s+'Leg']).multiplyScalar(ls);B[s+'Foot'].position.copy(bp[s+'Foot']).multiplyScalar(ls);if(bp[s+'ForeArm'])B[s+'ForeArm'].position.copy(bp[s+'ForeArm']).multiplyScalar(1.03)}
- B.Head.position.copy(bp.Head).multiplyScalar(1.0);Rm.legExtra=(Rm.thigh+Rm.shin)*(ls-1);
+ if(!Rm.bp0){Rm.bp0={};for(const n of['Spine1','Spine2','Neck'])if(B[n])Rm.bp0[n]=B[n].position.clone()}const ts=fem?.9:.93;if(B.Spine1)B.Spine1.position.copy(Rm.bp0.Spine1).multiplyScalar(ts);if(B.Spine2)B.Spine2.position.copy(Rm.bp0.Spine2).multiplyScalar(ts);if(B.Neck)B.Neck.position.copy(Rm.bp0.Neck).multiplyScalar(.85);
+ B.Head.position.copy(bp.Head).multiplyScalar(.78);Rm.legExtra=(Rm.thigh+Rm.shin)*(ls-1);
  // clothes shapes
  if(Rm.skirt2){avatarReal.remove(Rm.skirt2.m);Rm.skirt2.g.dispose();Rm.skirt2.m.material.dispose();Rm.skirt2=null}
  const rt=clamp(AV.rtop|0,0,RTOP.length-1),rb=clamp(AV.rbot|0,0,RBOT.length-1),G=RTOP[rt],Bt=RBOT[rb],dress=!!G.dress,tc=AV.rtc==='orig'?(G.c||'#5e6f84'):AV.rtc,bc=AV.rbc==='orig'?'#3a3a44':AV.rbc;
@@ -1778,7 +1780,7 @@ function paintBrows(){const Rm=REAL;if(!Rm||!Rm.MAT||!Rm.MAT.skinH)return;
  let t=Rm.browTex;if(!t){t=Rm.browTex=new THREE.CanvasTexture(c);t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=ANISO;const o=Rm.ot&&Rm.ot.skin||Rm.MAT.skinH.map;if(o){t.wrapS=o.wrapS;t.wrapT=o.wrapT}}else t.needsUpdate=true;
  if(Rm.MAT.skinH.map!==t){Rm.MAT.skinH.map=t;Rm.MAT.skinH.needsUpdate=true}}
 const touF=()=>useReal()?.72+(clamp(AV.touN??([6,6,7,8][AV.tou??3]),6.5,8)-6)*.14:1;
-function headRound(p){const Rm=REAL,ey=Rm.ey,cy=Rm.chin.y,L=ey-cy,sh=clamp(.13-.08*(AV.chinL||0),.03,.22);if(p.y>=ey){p.y=ey+(p.y-ey)*.965;return p}
+function headRound(p){if(p.y<1.615){const ax=Math.abs(p.x),w=1-THREE.MathUtils.smoothstep(p.y,1.565,1.615);if(ax>.05)p.x=Math.sign(p.x)*(.05+(ax-.05)*(1-.55*w));p.y-=.035*w*THREE.MathUtils.smoothstep(ax,.04,.16);const k=1-.12*w;p.z=TZ+(p.z-TZ)*k}if(p.y<1.64){const kz=AV.g===1?.8:.88,wy=1-THREE.MathUtils.smoothstep(p.y,1.56,1.64);p.z=TZ+(p.z-TZ)*(1-(1-kz)*wy)}const Rm=REAL,ey=Rm.ey,cy=Rm.chin.y,L=ey-cy,sh=clamp(.13-.08*(AV.chinL||0),.03,.22);if(p.y>=ey){p.y=ey+(p.y-ey)*.965;return p}
  const t=(ey-p.y)/L;if(t<=1){const d=(ey-p.y)*sh*Math.pow(t,.6);p.y+=d;if(p.z>Rm.C.z-.02)p.x*=1+.035*Math.sin(PI*t)}else{const f=1-THREE.MathUtils.smoothstep(t,1,1.45);p.y+=L*sh*f}return p}
 function warpReal(){const Rm=REAL,fem=AV.g===1,E=Rm.eyeC,M0=Rm.mouth,N0=Rm.nose,ch=Rm.chin,ey=Rm.ey;
  const es=(AV.eyeS||1)*(fem?1.05:1),[esx,esy,tilt]=EYE_SH[AV.eyeSh|0],eDY=(AV.eyeY||0)*.006,eDX=(AV.eyeX||0)*.004;

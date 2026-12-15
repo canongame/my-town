@@ -1371,7 +1371,7 @@ const hairCardTex=(()=>{let t=null;return()=>{if(t)return t;const W=256,H=512,c=
 function hairBodyRings(Rm){if(Rm.hbr)return Rm.hbr;const out=[],seg=24,tp=topParts(Rm),rs=new Set(tp.ref),rtri=triOf(tp.a0.array,i=>rs.has(i)),htri=Rm.head.geometry.index.array;
  for(let y=1.6;y>=.95;y-=.025){const q=y>1.53?radRing(Rm.o.head,htri,y,seg,0):radRing(Rm.o.top,rtri,y,seg,0);if(q.n>3)out.push(q)}return Rm.hbr=out}
 function makeHairCtx(head,hk){const Rm=REAL,ctx={hk,fit:HEADFN,rings:[],down:new V3(0,-1,0),mpu:1,eyeY:Rm?(Rm.eyeC[0].y-Rm.C.y)/Rm.sH:-.013};
- if(Rm&&HEADFN!==headShape){avatarReal.updateMatrixWorld(true);const hs=new V3();head.getWorldScale(hs);ctx.mpu=hs.x;const inv=new THREE.Matrix4().copy(head.matrixWorld).invert();ctx.down.set(0,-1,0).transformDirection(inv).normalize();
+ if(Rm&&HEADFN!==headShape){avatarReal.updateMatrixWorld(true);const hs=new V3();head.getWorldScale(hs);ctx.mpu=hs.x;Rm.hmpu=hs.x;const inv=new THREE.Matrix4().copy(head.matrixWorld).invert();ctx.down.set(0,-1,0).transformDirection(inv).normalize();
   const v=new V3(),posed=m=>{const pa=m.geometry.attributes.position,out=new Float32Array(pa.count*3);for(let i=0;i<pa.count;i++){v.fromBufferAttribute(pa,i);m.applyBoneTransform(i,v);v.applyMatrix4(m.matrixWorld).applyMatrix4(inv);out[i*3]=v.x;out[i*3+1]=v.y;out[i*3+2]=v.z}return out};
   const tp=topParts(Rm),useTube=Rm.tube&&Rm.tube.visible,tm=useTube?Rm.tube:Rm.top,TP=posed(tm),rs=new Set(tp.ref),ttri=useTube?Rm.tube.geometry.index.array:triOf(tp.a0.array,i=>rs.has(i)),HP=posed(Rm.head),htri=Rm.head.geometry.index.array;
   for(let y=-.12;y>=-1.05;y-=.03){let q=radRing(TP,ttri,y,24,0);if(q.n<8)q=radRing(HP,htri,y,24,0);if(q.n>=6)ctx.rings.push(q)}}
@@ -1458,7 +1458,7 @@ function hairHatsCards(head,HR,HT,GO,hF,hB,hk){const cardBang=[1,2,4,6,7,8].incl
  if(hB===8){const rnd=mulberry(23),tmp=new V3(),q=new THREE.Quaternion(),back=new V3(0,.55,-.75);for(let i=0;i<60;i++){let x=rnd()*2-1,y=rnd()*1.3-.2,z=rnd()*2-1;const l=Math.hypot(x,y,z)||1;x/=l;y/=l;z/=l;if(y<.05||(z>.2&&y<.35)||(z>.35&&y<.62))continue;const[a,b,c]=HEADFN(x,y,z),len=.09+rnd()*.05,cone=new THREE.ConeGeometry(.026+rnd()*.012,len,7);cone.translate(0,len/2,0);tmp.set(x,y,z).add(back).normalize();q.setFromUnitVectors(UP,tmp);cone.applyQuaternion(q);mh(cone,HR,head,a*1.02,b*1.02,c*1.02)}}
  head.updateWorldMatrix(true,true);const ctx=makeHairCtx(head,hk);ctx.line=line;ctx.xLim=Math.abs(ctx.fit(1,0,0)[0])*hk*1.12;
  const list=[...hairStrandList(ctx,hF,hB),...(cardBang?bangStrands(ctx,hF):[]),...sideStrands(ctx,[0,1,2,4][clamp(AV.side??2,0,3)])];
- const g=strandsGeo(ctx,list);if(g){const tx=hairCardTex(),HRc=new THREE.MeshPhysicalMaterial({color:AV.hc,map:tx,alphaTest:.42,side:THREE.DoubleSide,roughness:.38,bumpMap:tx,bumpScale:.8,sheen:.25,sheenRoughness:.35,sheenColor:new THREE.Color(AV.hc).lerp(new THREE.Color('#fff2dc'),.2)});const m=mh(g,HRc,head);m.userData.ns=1}
+ const g=strandsGeo(ctx,list);if(g){const tx=hairCardTex(),HRc=hairWindM(new THREE.MeshPhysicalMaterial({color:AV.hc,map:tx,alphaTest:.42,side:THREE.DoubleSide,roughness:.38,bumpMap:tx,bumpScale:.8,sheen:.25,sheenRoughness:.35,sheenColor:new THREE.Color(AV.hc).lerp(new THREE.Color('#fff2dc'),.2)}));const m=mh(g,HRc,head);m.userData.ns=1}
  const TIE=am('#3a2a20',.5),tie=(x,y,z)=>mh(new THREE.TorusGeometry(.016,.0055,8,16),TIE,head,x,y,z);
  if(hB===4)tie(0,.06,-.1);if(hB===5){tie(.088,.03,-.07);tie(-.088,.03,-.07)}if(hB===7)tie(.095,0,-.05);if(hB===12)tie(0,.05,-.105);
  if(hB===6){const b=mh(new THREE.SphereGeometry(.05,24,16),HR,head,0,.1,-.088);b.scale.set(1,.9,.95);tie(0,.075,-.075)}
@@ -1850,7 +1850,7 @@ function applyReal(){const Rm=REAL,fem=AV.g===1;if(Rm.tb){for(const[b,v]of Rm.tb
  clear(Rm.hroot);clear(Rm.capeRoot);clear(Rm.lantRoot);
  const HR=new THREE.MeshPhysicalMaterial({color:AV.hc,roughness:.36,map:avTex.hair,bumpMap:avTex.hair,bumpScale:1.4,side:THREE.DoubleSide,sheen:.7,sheenRoughness:.28,sheenColor:new THREE.Color(AV.hc).lerp(new THREE.Color('#fff2dc'),.45)});
  const HT=new THREE.MeshStandardMaterial({color:AV.hatc,roughness:.85,map:avTex.knit,side:THREE.DoubleSide}),GO=new THREE.MeshStandardMaterial({color:'#d4a63a',roughness:.3,metalness:.85});
- const keepFW=FACE_W,keepFn=HEADFN;FACE_W=1;const _hv=new V3();HEADFN=(x,y,z)=>{const q=Rm.fit(x,y,z);_hv.set(q[0],q[1],q[2]).multiplyScalar(Rm.sH).add(Rm.C);headRound(_hv);_hv.sub(Rm.C).divideScalar(Rm.sH);return[_hv.x,_hv.y,_hv.z]};try{hairHats(Rm.hroot,HR,HT,GO)}finally{HEADFN=keepFn;FACE_W=keepFW}
+ const keepFW=FACE_W,keepFn=HEADFN;FACE_W=1;const _hv=new V3();HEADFN=(x,y,z)=>{const q=Rm.fit(x,y,z);_hv.set(q[0],q[1],q[2]).multiplyScalar(Rm.sH).add(Rm.C);headRound(_hv);_hv.sub(Rm.C).divideScalar(Rm.sH);return[_hv.x,_hv.y,_hv.z]};hairWind(HR);try{hairHats(Rm.hroot,HR,HT,GO)}finally{HEADFN=keepFn;FACE_W=keepFW}
  if(AV.gl){const GM=am('#1d1d1f',.3,{metalness:.6});for(const e of Rm.eyeC){const l=e.clone().sub(Rm.C).divideScalar(Rm.sH);l.z+=.018/Rm.sH;mh(new THREE.TorusGeometry(.02,.0018,6,24),GM,Rm.hroot,l.x,l.y,l.z);mh(boxGeo(.0025,.0025,.09),GM,Rm.hroot,l.x*2.35,l.y+.002,l.z-.048)}const e0=Rm.eyeC[0].clone().sub(Rm.C).divideScalar(Rm.sH);mh(boxGeo(Math.max(.008,e0.x*2-.04),.002,.002),GM,Rm.hroot,0,e0.y+.004,e0.z+.02/Rm.sH)}
  Rm.cape=null;if(AV.cape){const cg=new THREE.PlaneGeometry(.56,1.15,8,14),cp=cg.attributes.position;for(let i=0;i<cp.count;i++){const x=cp.getX(i),y=cp.getY(i),t=(.575-y)/1.15;cp.setX(i,x*(1+t*.55));cp.setZ(i,-Math.cos(x/(.28*(1+t*.55))*PI/2)*.05*(1+t))}cg.translate(0,-.575,0);cg.computeVertexNormals();
   const cr=new THREE.Group();Rm.capeRoot.add(cr);mh(cg,new THREE.MeshStandardMaterial({color:AV.capc,roughness:.85,map:avTex.knit,side:THREE.DoubleSide}),cr);Rm.cape=cr}
@@ -1860,7 +1860,11 @@ function applyReal(){const Rm=REAL,fem=AV.g===1;if(Rm.tb){for(const[b,v]of Rm.tb
  Rm.model.scale.setScalar(.955*(AV.ht||1)*(fem?.955:1)*touF());paintBrows();
  avatarReal.traverse(o=>{if(o.isMesh){o.castShadow=!o.userData.ns;o.receiveShadow=true}})}
 const _rq=new THREE.Quaternion(),_rq2=new THREE.Quaternion(),_fq1=new THREE.Quaternion(),_fq2=new THREE.Quaternion(),_fq3=new THREE.Quaternion(),_fax=new THREE.Vector3();
-const _fv9=new THREE.Vector3();const FEM={ai:.24,af:-.24,aw:.34,ar:.36,wi:-.03,ws:.8,ri:-.16,rs:.35,ui:.2,fo:0,so:.04,st:.28,kk:-.38,eb:0,ad:.06};
+const _fv9=new THREE.Vector3();const HWIND={w:{value:new THREE.Vector4(0,0,0,-.6)},f:{value:0},t:{value:0},r:{value:5}};
+function hairWindM(m){hairWind(m);return m}
+function hairWind(m){m.onBeforeCompile=sh=>{sh.uniforms.uHW=HWIND.w;sh.uniforms.uHF=HWIND.f;sh.uniforms.uHT=HWIND.t;sh.uniforms.uHR=HWIND.r;
+ sh.vertexShader='uniform vec4 uHW;uniform float uHF;uniform float uHT;uniform float uHR;\n'+sh.vertexShader.replace('#include <begin_vertex>','vec3 transformed=vec3(position);{float hw=1.-smoothstep(uHW.w-uHR,uHW.w,position.y);hw=hw*(.35+.65*hw);transformed+=uHW.xyz*hw;transformed.x+=sin(uHT*11.+position.y*2.3+position.z*1.7)*uHF*hw;transformed.z+=sin(uHT*8.3+position.y*1.9+position.x*2.9)*uHF*.6*hw;}')};m.customProgramCacheKey=()=>'hwind'}
+const FEM={ai:.24,af:-.24,aw:.34,ar:0,wi:-.03,ws:.8,ri:0,rs:.5,ui:.2,fo:0,so:0,st:.15,kk:-.32,eb:0,ad:.06};
 function animReal(dt,now){if(!useReal()){avatarReal.visible=false;return}const Rm=REAL,sp=Math.hypot(P.vx,P.vz),swim=!fly&&P.y<WATER_Y-1.1&&!P.g;
  avatarReal.position.set(P.x,eyeY-EYE,P.z);avatarReal.rotation.y=avYaw;
  let wI=1,wW=0,wR=0,tsW=1,tsR=1;
@@ -1884,12 +1888,17 @@ function animReal(dt,now){if(!useReal()){avatarReal.visible=false;return}const R
   const wI=Rm.w.Idle,swy=Math.sin(ph)*wW;rot('Hips',.045*swy);rot('Spine1',-.03*swy);rot('Spine2',-.02*swy);
   // arms: close to the body; running = elbows in, hands flicking outward (cute girl run)
   const adA=FEM.ai*wI+FEM.aw*wW+FEM.ar*wR,adF=FEM.af*wI+FEM.wi*wW+FEM.ri*wR;rot('LeftArm',-adA);rot('RightArm',adA);rot('LeftForeArm',-adF);rot('RightForeArm',adF);rot('LeftForeArm',FEM.fo*wR,UP);rot('RightForeArm',-FEM.fo*wR,UP);
+  // girl run: straight arms flung back behind the body, alternating with the legs
+  if(wR>.01){const fp=n=>_fv9.setFromMatrixPosition(B[n].matrixWorld).dot(_fax),dz=B.LeftFoot&&B.RightFoot?fp('LeftFoot')-fp('RightFoot'):0,sw=clamp(dz/.35,-1,1),rt=new THREE.Vector3(Math.cos(avYaw),0,-Math.sin(avYaw));
+   for(const sd of['Left','Right']){for(const n of[sd+'Arm',sd+'ForeArm',sd+'Hand']){const b=B[n];if(!b||!Rm.bq[n])continue;Rm.touch(b);b.quaternion.slerp(Rm.bq[n],wR*.9);b.updateMatrixWorld(true)}
+    const sx=sd==='Left'?1:-1,k=sd==='Left'?sw:-sw;rot(sd+'Arm',wR*(.2+.3*k),rt);rot(sd+'Arm',-sx*wR*(.06+.1*Math.max(0,k)));rot(sd+'ForeArm',wR*.12,rt);rot(sd+'Hand',-wR*.35,rt)}}
   // legs: standing = feet together, walking = narrow steps, running = knees in and shins flicking out
-  const ui=FEM.ui*wI+.035*wW+.06*wR;rot('LeftUpLeg',-ui);rot('RightUpLeg',ui);rot('LeftLeg',FEM.so*wR);rot('RightLeg',-FEM.so*wR);
+  const ui=FEM.ui*wI+.035*wW+.015*wR;rot('LeftUpLeg',-ui);rot('RightUpLeg',ui);rot('LeftLeg',FEM.so*wR);rot('RightLeg',-FEM.so*wR);
   const fc=ui-FEM.so*wR;rot('LeftFoot',fc);rot('RightFoot',-fc);
   const m1=fmin();if(m1<m0-1e-4){B.Hips.parent.getWorldScale(_fv9);B.Hips.position.y+=(m0-m1)/_fv9.y;B.Hips.updateMatrixWorld(true)}}
  const pitchT=fly?Math.min(.9,sp*.05):swim?1.15:0;Rm.model.rotation.x+=(pitchT-Rm.model.rotation.x)*Math.min(1,dt*5);Rm.model.position.y=swim?.6:0;
  updateSkirt2(Rm,dt);
+ {const mpu=Rm.hmpu||.1,run=Rm.w.Run||0,tgt=fly?Math.min(.4,sp*.03):swim?0:Math.min(.38,sp*.05);Rm.hwA=(Rm.hwA||0)+(tgt-(Rm.hwA||0))*Math.min(1,dt*3.5);const a=Rm.hwA/mpu,bob=Math.sin(now*.0125)*.012*run/mpu;HWIND.w.value.set(0,a*.35+bob,-a,-.08);HWIND.r.value=.45/mpu;HWIND.f.value=(.006+.01*run)*Math.min(1,Rm.hwA/.05)/mpu;HWIND.t.value=now*.001}
  if(Rm.cape)Rm.cape.rotation.x=.08+Math.min(.9,sp*.09)+(fly?.4:0)+Math.sin(now*.003+sp)*.04*(1+sp*.2);
  if(Rm.lant){Rm.lant.visible=lanternOn;avatarReal.updateMatrixWorld(true);Rm.lant.parent.getWorldQuaternion(_rq);avatarReal.getWorldQuaternion(_rq2);Rm.lant.quaternion.copy(_rq.invert().multiply(_rq2));Rm.lant.rotateX(Math.sin(now*.004)*.08*(1+sp*.15))}}
 /* ================= procedural realistic plants (canvas textures) ================= */

@@ -1427,9 +1427,9 @@ function hairStrandList(ctx,hF,hB){const L=[],m=v=>M2U(ctx,v),rnd=mulberry(77+hB
  }
  return L}
 function bangStrands(ctx,hF){const L=[],m=v=>M2U(ctx,v),rnd=mulberry(91+hF),eyeTop=ctx.eyeY+.014,brow=ctx.eyeY+.03;
- const fr=(n0,a0,a1,tipF,sweep,w0=.045,off=1.022,yu=[.46,.64])=>{const n=Math.round(n0*1.7),w=w0*.62;for(let i=0;i<n;i++){const a=a0+(a1-a0)*(i+.5+(rnd()-.5)*.5)/n,y=yu[0]+rnd()*(yu[1]-yu[0]),d=dirOn(a,y);const fd=new V3(sweep(a),-1,.15);L.push({d,dir0:fd,flowDir:fd,hugY:-9,tipY:tipF(a)+(rnd()-.5)*.006,maxLen:m(.3),w:m(w)*(.85+.3*rnd()),off,g:.05,seed:i*3+1})}};
+ const fr=(n0,a0,a1,tipF,sweep,w0=.045,off=1.022,yu=[.5,.8])=>{const n=Math.round(n0*2.5),w=w0*.5;for(let i=0;i<n;i++){const a=a0+(a1-a0)*(i+.5+(rnd()-.5)*.5)/n,y=yu[0]+rnd()*(yu[1]-yu[0]),d=dirOn(a,y);const fd=new V3(sweep(a),-1,.15);L.push({d,dir0:fd,flowDir:fd,hugY:-9,tipY:tipF(a)+(rnd()-.5)*.012,maxLen:m(.3),w:m(w)*(.85+.3*rnd()),off,g:.05,seed:i*3+1})}};
  switch(hF){
-  case 1:fr(18,-.95,1.0,a=>a<0?brow-.004:eyeTop+.004-.016*a,a=>.5,.055);break;// side part, swept
+  case 1:fr(18,-.5,1.1,a=>brow+.006-.05*(a+.5)/1.6,a=>1.35,.055,1.022,[.58,.86]);fr(5,-1.05,-.62,a=>brow+.02,a=>-.6,.05);break;// side part: diagonal, swept away from the part
   case 2:fr(10,-1.05,-.15,a=>eyeTop-.03+.025*(1+a),a=>-.6,.05);fr(10,.15,1.05,a=>eyeTop-.03+.025*(1-a),a=>.6,.05);break;// centre part
   case 4:fr(18,-1.0,1.0,a=>brow-.012+(rnd()-.5)*.01,a=>a*.25,.045);break;// regular
   case 6:fr(18,-1.0,1.0,a=>eyeTop-.035,a=>a*.2,.05);break;// long over the eyes
@@ -1454,9 +1454,10 @@ function hairHatsCards(head,HR,HT,GO,hF,hB,hk){const cardBang=[1,2,4,6,7,8].incl
  mh(hairShell(hk,line,0,.012,hF===0),HR,head);
  if(hF===0)bluntFringe(head,HR,hk,hB,.012);
  if(hF===5){const rnd=mulberry(17),tmp=new V3(),q=new THREE.Quaternion(),front=new V3(0,-.6,1.1);for(let i=0;i<70;i++){let x=rnd()*2-1,y=rnd()*1.3-.2,z=rnd()*2-1;const l=Math.hypot(x,y,z)||1;x/=l;y/=l;z/=l;if(!(z>.35&&y<.62)||y<.05)continue;const[a,b,c]=HEADFN(x,y,z),len=.072,cone=new THREE.ConeGeometry(.026+rnd()*.012,len,7);cone.translate(0,len/2,0);tmp.set(x,y,z).add(front).normalize();q.setFromUnitVectors(UP,tmp);cone.applyQuaternion(q);mh(cone,HR,head,a*1.02,b*1.02,c*1.02)}}
+ if(hB===8){const rnd=mulberry(23),tmp=new V3(),q=new THREE.Quaternion(),back=new V3(0,.55,-.75);for(let i=0;i<60;i++){let x=rnd()*2-1,y=rnd()*1.3-.2,z=rnd()*2-1;const l=Math.hypot(x,y,z)||1;x/=l;y/=l;z/=l;if(y<.05||(z>.2&&y<.35)||(z>.35&&y<.62))continue;const[a,b,c]=HEADFN(x,y,z),len=.09+rnd()*.05,cone=new THREE.ConeGeometry(.026+rnd()*.012,len,7);cone.translate(0,len/2,0);tmp.set(x,y,z).add(back).normalize();q.setFromUnitVectors(UP,tmp);cone.applyQuaternion(q);mh(cone,HR,head,a*1.02,b*1.02,c*1.02)}}
  head.updateWorldMatrix(true,true);const ctx=makeHairCtx(head,hk);ctx.line=line;ctx.xLim=Math.abs(ctx.fit(1,0,0)[0])*hk*1.12;
  const list=[...hairStrandList(ctx,hF,hB),...(cardBang?bangStrands(ctx,hF):[]),...sideStrands(ctx,[0,1,2,4][clamp(AV.side??2,0,3)])];
- const g=strandsGeo(ctx,list);if(g){const tx=hairCardTex(),HRc=new THREE.MeshStandardMaterial({color:AV.hc,map:tx,alphaTest:.42,side:THREE.DoubleSide,roughness:.42,bumpMap:tx,bumpScale:.8});const m=mh(g,HRc,head);m.userData.ns=1}
+ const g=strandsGeo(ctx,list);if(g){const tx=hairCardTex(),HRc=new THREE.MeshPhysicalMaterial({color:AV.hc,map:tx,alphaTest:.42,side:THREE.DoubleSide,roughness:.38,bumpMap:tx,bumpScale:.8,sheen:.25,sheenRoughness:.35,sheenColor:new THREE.Color(AV.hc).lerp(new THREE.Color('#fff2dc'),.2)});const m=mh(g,HRc,head);m.userData.ns=1}
  const TIE=am('#3a2a20',.5),tie=(x,y,z)=>mh(new THREE.TorusGeometry(.016,.0055,8,16),TIE,head,x,y,z);
  if(hB===4)tie(0,.06,-.1);if(hB===5){tie(.088,.03,-.07);tie(-.088,.03,-.07)}if(hB===7)tie(.095,0,-.05);if(hB===12)tie(0,.05,-.105);
  if(hB===6){const b=mh(new THREE.SphereGeometry(.05,24,16),HR,head,0,.1,-.088);b.scale.set(1,.9,.95);tie(0,.075,-.075)}
@@ -1467,7 +1468,7 @@ function hairHatsCards(head,HR,HT,GO,hF,hB,hk){const cardBang=[1,2,4,6,7,8].incl
 function hairHats(head,HR,HT,GO){
  // hair (front + back)
  const hF=clamp(AV.hairF??1,0,HF_N.length-1),hB=clamp(AV.hairB??1,0,HB_N.length-1),hk=hB===9?1.03:(HEADFN===headShape?1.072:1.045);
- if(HEADFN!==headShape&&hB!==8&&hB!==9){hairHatsCards(head,HR,HT,GO,hF,hB,1.018);hatsOnly(head,HT,GO);return}
+ if(HEADFN!==headShape){hairHatsCards(head,HR,HT,GO,hF,hB,1.018);hatsOnly(head,HT,GO);return}
  const line=hairLine(hF,hB);
  mh(hairShell(hk,line,{1:.12,2:.28,3:.55}[hB]||0,hF===3?.12:hB===9?0:.08,hF===0),HR,head);
  const spikes=(n,seed,back,front,len0,lenR,rad,which)=>{const rnd=mulberry(seed),tmp=new THREE.Vector3(),q=new THREE.Quaternion();for(let i=0;i<n;i++){let x=rnd()*2-1,y=rnd()*1.3-.2,z=rnd()*2-1;const l=Math.hypot(x,y,z)||1;x/=l;y/=l;z/=l;const fr=z>.35&&y<.62;if(y<.05||(z>.2&&y<.35))continue;if(which==='f'&&!fr)continue;if(which==='b'&&fr)continue;
@@ -1756,7 +1757,7 @@ function shapeBody(){const Rm=REAL,fem=AV.g===1,W=[1,1.12,.92][AV.body|0];const 
    if(fem){if(kind==='top'){for(const bx of[1,-1]){const d=Math.hypot((v.x-bx*.085)/.078,(v.y-1.385)/.07);if(v.z>-.03)v.z+=.04*Math.exp(-d*d)*clamp(v.z*10+.6,0,1)}
      const tw=Math.exp(-Math.pow((v.y-1.14)/.09,2))*torso;v.x*=1-.11*tw;v.z*=1-.05*tw;if(v.y>1.4&&ax>.1)v.x-=sx*.022*THREE.MathUtils.smoothstep(ax,.1,.2)}
     const th=Math.exp(-Math.pow((v.y-.98)/.1,2))*(1-THREE.MathUtils.smoothstep(ax,.22,.3));v.x*=1+.08*th}
-   if(kind==='top'&&v.y>1.38){const sl=THREE.MathUtils.smoothstep(ax,.045,.12)*THREE.MathUtils.smoothstep(v.y,1.42,1.5)*(mesh===Rm.tube?1:0);v.y+=.022*sl}if(kind==='top'&&!slvMode&&mesh===Rm.top&&v.y>1.49){const w=1-THREE.MathUtils.smoothstep(ax,.12,.2);v.y=1.49+(v.y-1.49)*(1-.55*w)}if(fem&&(kind==='top'||kind==='body'))armSlim(v);if(kind==='top'&&ap&&armW>0){const f=1-(mesh===Rm.top&&slvMode?(fem?.2:.2):(fem?.1:.14))*armW*(1-THREE.MathUtils.smoothstep(ap.T,1.7,1.93));v.x=ap.c[0]+(v.x-ap.c[0])*f;v.y=ap.c[1]+(v.y-ap.c[1])*f;v.z=ap.c[2]+(v.z-ap.c[2])*f}
+   if(kind==='top'&&v.y>1.38){const sl=THREE.MathUtils.smoothstep(ax,.045,.12)*THREE.MathUtils.smoothstep(v.y,1.42,1.5)*(mesh===Rm.tube?1:0);v.y+=.022*sl}if(kind==='top'&&!slvMode&&mesh===Rm.top&&v.y>1.49){const w=(1-THREE.MathUtils.smoothstep(ax,.12,.2))*THREE.MathUtils.smoothstep(v.z,-.005,.045);v.y=1.49+(v.y-1.49)*(1-.55*w)}if(fem&&(kind==='top'||kind==='body'))armSlim(v);if(kind==='top'&&ap&&armW>0){const f=1-(mesh===Rm.top&&slvMode?(fem?.2:.2):(fem?.1:.14))*armW*(1-THREE.MathUtils.smoothstep(ap.T,1.7,1.93));v.x=ap.c[0]+(v.x-ap.c[0])*f;v.y=ap.c[1]+(v.y-ap.c[1])*f;v.z=ap.c[2]+(v.z-ap.c[2])*f}
    a.setXYZ(i,v.x,v.y,v.z)}a.needsUpdate=true;mesh.geometry.computeBoundingSphere()};
  const AS=[[.166,1.503,-.038],[.31,1.258,-.06],[.45,1.069,.031]],_s0=new V3(),_s1=new V3(),_cp2=new V3();
  const armSlim=v=>{const sx=v.x<0?-1:1;let best=null;for(let k=0;k<2;k++){_s0.set(AS[k][0]*sx,AS[k][1],AS[k][2]);_s1.set(AS[k+1][0]*sx,AS[k+1][1],AS[k+1][2]);const d=_s1.clone().sub(_s0),L2=d.lengthSq();let t=clamp(v.clone().sub(_s0).dot(d)/L2,0,1);_cp2.copy(_s0).addScaledVector(d,t);const r=v.distanceTo(_cp2);if(!best||r<best.r)best={r,k,t,c:_cp2.clone()}}

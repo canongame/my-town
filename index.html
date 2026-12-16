@@ -881,7 +881,7 @@ function undo(){const sn=undoS.pop();if(!sn){toast('もどせる操作があり�
 function serialize(){const hi=new Int16Array(N*N);for(let k=0;k<N*N;k++)hi[k]=Math.round(Hm[k]*100);const si=new Uint8Array(N*N*4);for(let k=0;k<si.length;k++)si[k]=Math.round(clamp(SPL[k],0,1)*255);
  const o=objs.map(cloneData).map(d=>{d.x=r2(d.x);d.y=r2(d.y);d.z=r2(d.z);d.r=r2(d.r);return d});
  return{v:2,n:N,hs:100,h:b64(new Uint8Array(hi.buffer)),s:b64(si),o,p:plants.map(p=>[p.t,r2(p.x),r2(p.y),r2(p.z),r2(p.r),r2(p.s),p.c,p.sd,p.g]),pl:[r2(P.x),r2(P.y),r2(P.z),r2(yaw),r2(pitch),fly?1:0],hr:hour}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(serialize()));saveDirty=false}catch(e){}}
+function save(){let js;try{js=JSON.stringify(serialize())}catch(e){return}const ts=Date.now();let ok=false;try{localStorage.setItem(KEY,js);localStorage.setItem(KEY+'-ts',ts);ok=true}catch(e){try{localStorage.removeItem(KEY1);localStorage.removeItem(KEY)}catch(e2){}}saveDirty=false;KV.put('town',{ts,d:js}).catch(()=>{if(!ok)saveWarn()})}
 function load(){try{let d=JSON.parse(localStorage.getItem(KEY)||'null'),mig=false;if(!d){d=JSON.parse(localStorage.getItem(KEY1)||'null');mig=true}if(!d||!d.h)return false;return applyData(d,mig)}catch(e){console.warn(e);return false}}
 function applyData(d,mig){try{
  const n0=d.n||129,hsc=d.hs||200,hi=new Int16Array(unb64(d.h).buffer),si=unb64(d.s);
@@ -1194,7 +1194,13 @@ const capG=(r,l)=>new THREE.CapsuleGeometry(r,l,6,16),grp=(par,x=0,y=0,z=0)=>{co
 const AVK='my-town-avatar-v3',SKINS=['#f3d2bd','#e8b896','#d29b76','#b47b56','#8a5638','#5c3826'],HAIRS=['#16120f','#2e211a','#4f3624','#7a5333','#b38a55','#d8c08a','#9a9a9a','#7a2a20','#2a3550'],EYES=['#1e1612','#3b2a1e','#7a4e26','#8a6a2a','#3f7d3a','#2f6db8','#5ab4e0','#7d8892','#7a4fb4','#b03a32'];
 const AV0={g:0,body:0,ht:1,skin:'#ecc09c',ec:'#3b2a1e',hair:5,hairF:1,hairB:1,hc:'#4f3624',top:3,tc:'#3e5a9a',tc2:'#e9dcc0',bot:0,bc:'#3a3530',shoe:'#6b4a33',boot:1,belt:'#5a3a22',cape:0,capc:'#9c3b2e',hat:0,hatc:'#d9a93f',gl:0,faceW:1,neckW:1,jaw:0,eyeX:0,eyeY:0,eyeS:1,eyeSh:0,browY:0,browS:1,browSh:0,noseY:0,noseS:1,noseSh:0,mouthY:0,mouthC:0,rout:0,ropen:0,roc:'orig',mouthW:1,mouthSh:0,cheek:0,side:2,touN:8,rboot:0,kind:0,rtc:'orig',rbc:'orig',rsh:'orig',beard:0};let AVTAB='face';
 let AV=Object.assign({},AV0);try{Object.assign(AV,JSON.parse(localStorage.getItem(AVK)||'{}'))}catch(e){}
-const saveAV=()=>{try{localStorage.setItem(AVK,JSON.stringify(AV))}catch(e){}};
+// durable key-value store (IndexedDB). localStorage on canongame.github.io is shared with other games and can be full, so it is only a backup.
+const KV=(()=>{let dbp=null;const open=()=>dbp||(dbp=new Promise((res,rej)=>{try{const r=indexedDB.open('my-town-kv',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
+ const tx=(mode,fn)=>open().then(db=>new Promise((res,rej)=>{const t=db.transaction('kv',mode),q=fn(t.objectStore('kv'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)}));
+ return{get:k=>tx('readonly',st=>st.get(k)).catch(()=>null),put:(k,v)=>tx('readwrite',st=>st.put(v,k))}})();
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+let saveWarned=false;const saveWarn=()=>{if(saveWarned)return;saveWarned=true;try{toast('保存に失敗しました（プライベートブラウズでは保存できません）')}catch(e){}};
+const saveAV=()=>{const ts=Date.now(),js=JSON.stringify(AV);let ok=false;try{localStorage.setItem(AVK,js);localStorage.setItem(AVK+'-ts',ts);ok=true}catch(e){}KV.put('av',{ts,d:js}).catch(()=>{if(!ok)saveWarn()})};
 const avatar=new THREE.Group();scene.add(avatar);let lanternMesh=null,lanternGlass=null,lanternOn=false;try{lanternOn=localStorage.getItem('my-town-lantern')==='1'}catch(e){}
 const lanternLight=new THREE.PointLight(0xffc27a,0,24,1.25);scene.add(lanternLight);const _lp=new THREE.Vector3();
 function toggleLantern(){lanternOn=!lanternOn;if(lanternMesh)lanternMesh.visible=lanternOn;try{localStorage.setItem('my-town-lantern',lanternOn?'1':'0')}catch(e){}toast(lanternOn?'ランタンを持ちました':'ランタンをしまいました');snd(lanternOn?660:330)}let AP=null,avYaw=0,walkPh=0;
@@ -2065,12 +2071,12 @@ function avatarHTML(){const ch=(k,l)=>chips('av',k,l.map((_,i)=>i),AV[k]|0,l),sl
  if(AVTAB==='acc')h+='<h4>帽子・かざり</h4>'+ch('hat',rl?HAT_N.concat(['カウボーイハット']):HAT_N)+avSw('hatc',AV.hatc,PAL)+'<h4>マント</h4>'+ch('cape',['なし','あり'])+(AV.cape?avSw('capc',AV.capc,PAL):'')+'<h4>めがね</h4>'+ch('gl',['なし','あり']);
  if(AVTAB==='save'){const sl=avSlots();h+='<p>今の見た目は自動で保存されています。ここでは見た目を10個まで登録して、いつでも呼び出せます。</p>'+[...Array(10)].map((_,i)=>{const m=sl[i];const th=m&&m.th?`<img src="${m.th}" alt="" style="width:44px;height:44px;border-radius:10px;object-fit:cover;background:#efe6d2">`:'<span style="width:44px;height:44px;border-radius:10px;background:#efe6d2;display:inline-block"></span>';return`<div style="display:flex;align-items:center;gap:6px;margin:6px 0">${th}<span style="flex:1;font-size:13px"><b>${i+1}.</b> ${m?esc(HF_N[m.av.hairF??1]+'・'+TOP_N[m.av.top|0]):'空き'}</span><button class="it" style="min-height:36px;padding:4px 8px" data-act="avsave" data-v="${i}">登録</button><button class="it" style="min-height:36px;padding:4px 8px" data-act="avload" data-v="${i}" ${m?'':'disabled'}>呼び出す</button></div>`}).join('')}
  return h+'<div class="acts"><button data-act="avreset">最初にもどす</button><button class="pri" data-act="avdone">できあがり</button></div>'}
-const AVSK='my-town-avatar-slots';function avSlots(){try{return JSON.parse(localStorage.getItem(AVSK)||'[]')}catch(e){return[]}}
+const AVSK='my-town-avatar-slots';let AVSL=null;try{AVSL=JSON.parse(localStorage.getItem(AVSK)||'null')}catch(e){}KV.get('avslots').then(v=>{if(v&&Array.isArray(v)&&(!AVSL||v.filter(Boolean).length>=AVSL.filter(Boolean).length)){AVSL=v;if(tool==='avatar')renderPanel()}else if(AVSL)KV.put('avslots',AVSL).catch(()=>{})});function avSlots(){return (AVSL||[]).slice()}
 function avThumb(){try{if(composer)composer.render();else renderer.render(scene,camera);const c=document.createElement('canvas');c.width=c.height=88;const W=renderer.domElement.width,H=renderer.domElement.height,sz=Math.min(W,H)*.5;c.getContext('2d').drawImage(renderer.domElement,(W-sz)/2,H*.12,sz,sz,0,0,88,88);return c.toDataURL('image/jpeg',.7)}catch(e){return''}}
 let avReb=false;const rebuildAV=()=>{if(avReb)return;avReb=true;requestAnimationFrame(()=>{avReb=false;buildAvatar();saveAV()})};
 pbody.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||tool!=='avatar')return;const d=b.dataset;
  if(d.act==='avtab'){AVTAB=d.v;renderPanel();pbody.scrollTop=0;return}
- if(d.act==='avsave'){const sl=avSlots();const i=+d.v;if(sl[i]&&b.textContent!=='上書き？'){b.textContent='上書き？';return}sl[i]={av:Object.assign({},AV),th:avThumb()};try{localStorage.setItem(AVSK,JSON.stringify(sl));toast('見た目を'+(i+1)+'番に登録しました')}catch(e){toast('保存できませんでした')}renderPanel();return}
+ if(d.act==='avsave'){const sl=avSlots();const i=+d.v;if(sl[i]&&b.textContent!=='上書き？'){b.textContent='上書き？';return}sl[i]={av:Object.assign({},AV),th:avThumb()};AVSL=sl;try{localStorage.setItem(AVSK,JSON.stringify(sl))}catch(e){}KV.put('avslots',sl).then(()=>toast('見た目を'+(i+1)+'番に登録しました')).catch(()=>toast('保存できませんでした'));renderPanel();return}
  if(d.act==='avload'){const m=avSlots()[+d.v];if(m){AV=Object.assign({},AV0,m.av);buildAvatar();saveAV();toast('見た目を呼び出しました');renderPanel()}return}
  if(d.av){AV[d.av]=+d.v;if(d.av==='g'&&+d.v===1&&!(AV.hairB>=1&&AV.hairB<=7)){AV.hairB=2;AV.hairF=1}b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(['top','cape','kind','g','rtop'].includes(d.av)){const st=pbody.scrollTop;renderPanel();pbody.scrollTop=st}}
  else if(d.avc){AV[d.avc]=d.v;b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));const ci=b.parentElement.querySelector('input');if(ci)ci.value=d.v}
@@ -2192,8 +2198,8 @@ $('#hour').oninput=e=>{hour=+e.target.value;$('#hourO').textContent=hstr();updat
 const hstr=()=>`${Math.floor(hour)}:${String(Math.floor(hour%1*60)).padStart(2,'0')}`;
 let ac=null;function snd(f){if(!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;o.frequency.exponentialRampToValueAtTime(f*1.6,ac.currentTime+.08);g.gain.setValueAtTime(.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.18);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.2)}catch(e){}}
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);if(composer)composer.setSize(innerWidth,innerHeight)});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
-setInterval(()=>{if(saveDirty&&state==='play')save()},10000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){save();saveAV()}});addEventListener('pagehide',()=>{save();saveAV()});
+setInterval(()=>{if(saveDirty)save()},5000);
 
 /* ================= loop ================= */
 let last=performance.now(),lightT=0,fps=0,fN=0,fT=0,normT=0,lastFly=null;
@@ -2237,6 +2243,11 @@ const _sd=new THREE.Vector3();function el0(){return _sd.copy(sunDir.y>0?sunDir:_
 
 /* ================= start ================= */
 const hasSave=load();if(!hasSave)sampleTown();syncTerrain();rebuildLists();buildAvatar();avYaw=yaw+PI;setQuality(Q);
+// restore from IndexedDB when it holds a newer (or the only) copy
+(async()=>{const lt=k=>{try{return +localStorage.getItem(k+'-ts')||0}catch(e){return 0}};
+ const t=await KV.get('town');if(t&&t.d&&(!hasSave||t.ts>lt(KEY))&&!started){try{if(applyData(JSON.parse(t.d),false)){syncTerrain();rebuildLists();grassForce=true;sel=null;selP=null;$('#hour').value=hour}}catch(e){console.warn(e)}}
+ const a=await KV.get('av');if(a&&a.d&&a.ts>lt(AVK)){try{AV=Object.assign({},AV0,JSON.parse(a.d));buildAvatar()}catch(e){}}
+ if(!t)save();if(!a)saveAV()})();
 $('#hour').value=hour;$('#hourO').textContent=hstr();updateSky(true);eyeY=P.y+EYE;
 setFold(touch);setTool('none');loadReal();loadPhotoTex();dispatchEvent(new Event('resize'));$('#load').textContent=hasSave?'前回の街を読み込みました':'見本の街を用意しました';$('#play').disabled=false;
 requestAnimationFrame(frame);

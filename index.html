@@ -920,7 +920,8 @@ function clipFurn(f){let ceil=1e9;for(const b of objs){const B0=b.R&&b.R.bldg;if
 function buildPlant(pl){if(pl.mesh){scene.remove(pl.mesh);disposeGroup(pl.mesh)}const rd=rpReady(rpKey(pl));pl.real=!!rd;rpDirty=true;if(rd){const[R,g]=rpProxy(pl,rd);pl.R=R;pl.mesh=g}else{const R=genPlant(pl);pl.R=R;pl.mesh=buildGroup(R,!!PS[pl.t].big||pl.t==='bush')}pl.mesh.traverse(m=>m.userData.plant=pl);placeP(pl);scene.add(pl.mesh)}
 function placeP(pl){rpDirty=true;pl.mesh.position.set(pl.x,pl.y,pl.z);pl.mesh.rotation.y=pl.r;worldCols(pl,pl.R);colsDirty=true}
 function rebuildLists(){updHoles();COLS=objs.flatMap(o=>o.wc).concat(plants.flatMap(p=>p.wc));LIGHTS=objs.flatMap(o=>o.wl);pick=objs.flatMap(o=>{const a=[];o.mesh.traverse(m=>{if(m.isMesh)a.push(m)});return a}).concat(plants.flatMap(p=>p.mesh.children));camPick=objs.filter(o=>!['家具','公園','かたち','リアル'].includes(S[o.t].k)&&!['lamp','sign','post','bin','vend','mirror','signal','car','fence','guard','busstop','flag','rock','planter','bench'].includes(o.t)).flatMap(o=>{const a=[];o.mesh.traverse(m=>{if(m.isMesh&&m.material&&!m.material.transparent)a.push(m)});return a});colsDirty=false}
-function addObj(d){const o=Object.assign(newObj(d.t),d);delete o.mesh;if(LOOK[o.t]&&o.o.look===undefined)o.o.look=1;objs.push(o);buildObj(o);saveDirty=true;return o}
+function fillDefaults(o){const s=S[o.t];if(!s)return o;o.p=o.p||{};o.o=o.o||{};for(const k in s.p)if(o.p[k]==null||!isFinite(o.p[k]))o.p[k]=s.p[k][3];return o}
+function addObj(d){const o=fillDefaults(Object.assign(newObj(d.t),d));delete o.mesh;if(LOOK[o.t]&&o.o.look===undefined)o.o.look=1;objs.push(o);buildObj(o);saveDirty=true;return o}
 function removeObj(o){scene.remove(o.mesh);disposeGroup(o.mesh);disposeTM(o);objs=objs.filter(x=>x!==o);colsDirty=true;saveDirty=true;if(o.R&&o.R.bldg&&o.R.bldg.base){updHoles();grassForce=true}}
 function addPlant(d){const pl={t:d.t,x:d.x,y:d.y,z:d.z,r:d.r||0,s:d.s||1,c:d.c||PS[d.t].c,sd:d.sd||(Math.random()*1e9|0),g:d.g??1};if(d.tc)pl.tc=d.tc;plants.push(pl);buildPlant(pl);saveDirty=true;return pl}
 function removePlant(p){rpDirty=true;scene.remove(p.mesh);disposeGroup(p.mesh);plants=plants.filter(x=>x!==p);colsDirty=true;saveDirty=true}
@@ -1081,7 +1082,7 @@ function actUp(){holding=false}
 /* ================= UI: panel ================= */
 const pbody=$('#pbody'),ptitle=$('#ptitle');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
-const fmt=(v,st)=>st>=1?String(Math.round(v)):st>=.1?v.toFixed(1):v.toFixed(2);
+const fmt=(v,st)=>(v=+v||0,st>=1)?String(Math.round(v)):st>=.1?v.toFixed(1):v.toFixed(2);
 function slider(key,label,min,max,val,st,unit=''){return`<div class="sl"><span>${label}</span><input type="range" data-k="${key}" min="${min}" max="${max}" step="${st}" value="${val}"><output>${fmt(val,st)}${unit}</output></div>`}
 function swatches(key,cur){return`<div class="sw">${PAL.map(c=>`<button data-col="${key}" data-v="${c}" style="background:${c}" class="${c===cur?'on':''}" aria-label="${c}"></button>`).join('')}<input type="color" data-colin="${key}" value="${cur}" aria-label="色を自由に選ぶ"></div>`}
 function chips(attr,key,list,cur,labels){return`<div class="tabs">${list.map((v,i)=>`<button data-${attr}="${key}" data-v="${v}" class="${String(v)===String(cur)?'on':''}">${esc(labels?labels[i]:v)}</button>`).join('')}</div>`}
@@ -1102,7 +1103,8 @@ function plantEditor(p,isDraft){let h='';if(isDraft)h+='<h4>植える物</h4><di
  if(isDraft){h+=`<label class="chk"><input type="checkbox" data-act="scatter" ${scatter?'checked':''}> 押しているあいだ、まとめて植える</label>`;if(scatter)h+=slider('br','範囲',.5,8,brushR,.1,'m')}
  else h+=slider('prdeg','向き',0,360,Math.round(p.r*180/PI)%360,1,'°')+`<div class="acts"><button class="pri" data-act="pmove">移動</button><button class="dan" data-act="pdel">消す</button></div>`;
  return h}
-function renderPanel(){let t='',h='';const pn=$('#panel');if(tool==='none'){pn.style.display='none';updateTip();return}pn.style.display='';
+function renderPanel(){try{if(typeof sel!=='undefined'&&sel)fillDefaults(sel);if(typeof draft!=='undefined'&&draft)fillDefaults(draft)}catch(e){}return renderPanel0()}
+function renderPanel0(){let t='',h='';const pn=$('#panel');if(tool==='none'){pn.style.display='none';updateTip();return}pn.style.display='';
  if(tool==='select'){if(sel){t=S[sel.t].n;h=editorHTML(sel,false)}else if(selP){t=PS[selP.t].n;h=plantEditor(selP,false)}else{t='えらぶ';h=`<p>${touch?'変えたい物をタップ':'変えたい物に照準を合わせてクリック'}すると、大きさ・形・素材・色を自由に変えられます。</p><p>家は正面の入口から中に入れます。家具は家の床の上にも置けます。</p>`}}
  else if(tool==='build'){if(draft&&!moving){t=S[draft.t].n+'を置く';h=editorHTML(draft,true)}else if(moving){t='移動中';h=`<p>新しい場所を${touch?'タップ':'クリック'}してください。</p><div class="acts"><button data-act="cancelmove">やめる</button></div>`}
   else{t='たてる';h=`<div class="tabs">${CATS.map(c=>`<button data-act="cat" data-v="${c}" class="${c===buildCat?'on':''}">${c}</button>`).join('')}</div><div class="grid">${Object.keys(S).filter(k=>S[k].k===buildCat).map(k=>`<button class="it" data-act="item" data-v="${k}">${S[k].n}</button>`).join('')}</div><p>えらんだ後でも、置いた後でも、大きさや色を変えられます。</p>`}}

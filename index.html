@@ -276,7 +276,7 @@ function M(k,c='#ffffff',ds=false){const key=k+c+(ds?'d':'');let m=MC.get(key);i
  else{const K=KINDS[k]||KINDS.plaster,t=TX[k]||TX.plaster;m=new THREE.MeshStandardMaterial({map:t,bumpMap:t,bumpScale:K.b,color:c,roughness:K.r,metalness:K.mt||0})}
  if(ds)m.side=THREE.DoubleSide;if(KN[k])applyKN(m,k);MC.set(key,m);return m}
 const GLASS=M('glass','#b4d2e2');
-const LAMPM=new THREE.MeshStandardMaterial({color:'#fff6dc',emissive:'#ffd38a',emissiveIntensity:1,roughness:.4});const LAMPK=new Map();function lampMat(k){k=Math.round(clamp(k,0,1)*20)/20;if(k>=1)return LAMPM;for(const[m,kk]of LAMPK)if(kk===k)return m;const m=LAMPM.clone();m.emissiveIntensity=LAMPM.emissiveIntensity*k;LAMPK.set(m,k);return m}
+const LAMPM=new THREE.MeshStandardMaterial({color:'#fff6dc',emissive:'#ffd38a',emissiveIntensity:1,roughness:.4});const LAMPK=new Map(),LAMPC={};function lampMat(k,col){k=Math.round(clamp(k,0,1)*40)/40;if(k>=1&&!col)return LAMPM;const key=k+'|'+(col||'');if(LAMPC[key])return LAMPC[key];const m=LAMPM.clone();if(col){m.emissive=new THREE.Color(col);m.color=new THREE.Color(col).lerp(new THREE.Color('#ffffff'),.6)}m.emissiveIntensity=LAMPM.emissiveIntensity*k;LAMPK.set(m,k);return LAMPC[key]=m}
 const LEAFM=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.82,side:THREE.DoubleSide});
 const SIGM=(c,e)=>new THREE.MeshStandardMaterial({color:c,emissive:e,emissiveIntensity:0,roughness:.3});
 const SIGG=SIGM('#1e3a26','#38f08a'),SIGY=SIGM('#3a3216','#ffc832'),SIGR=SIGM('#3a1a16','#ff3a2a'),PEDR=SIGM('#3a1a16','#ff3a2a'),PEDG=SIGM('#1e3a26','#38f0c8');
@@ -364,7 +364,7 @@ function genBldg(o,st){
  const DW={house:1.1,shop:1.8,bldg:1.9,school:2.8,garage:Math.max(2.4,w-1.4),church:1.8}[st],DH=st==='garage'?Math.min(h-.3,2.6):Math.min(h-.4,modern?2.5:2.15);
  const WS=st==='school'?[1.8,.5,.85,h-.45]:st==='bldg'?(glassy?[1.9,.18,.06,h-.22]:[1.5,.9,.8,h-.45]):st==='garage'?[.9,2.5,1.3,1.9]:st==='church'?[1,1.6,1.1,Math.min(h-.4,h*.8)]:[1.2,1,.9,Math.min(h-.35,2.1)];
  const[ww,wg,wy0,wy1]=WS;
- const LMB=lampMat(o.p.lt??1),tread0=.27,nst=Math.max(2,Math.round(h/.18));const hasB=(o.o.base|0)===1&&st!=='garage'&&st!=='church',HB=2.6,Bf=F-HB,SM=o.sc?M('wood',o.sc):FM,RLM=o.sc?M('wood',shade(o.sc,.62)):M('wood','#6b4a33');
+ const LMB=lampMat(roomK(o),o.lc),tread0=.27,nst=Math.max(2,Math.round(h/.18));const hasB=(o.o.base|0)===1&&st!=='garage'&&st!=='church',HB=2.6,Bf=F-HB,SM=o.sc?M('wood',o.sc):FM,RLM=o.sc?M('wood',shade(o.sc,.62)):M('wood','#6b4a33');
  // one flight of stairs from level Lb up to Lk (k picks the side), with the hole in the floor at Lk and railings around it
  const stairsUp=(Lb,Lk,k,ns,ex)=>{const ri=(Lk-Lb)/ns,SP0=stairPlan(o,w,d,t,ns,tread0,k),sx=SP0.sx,sz=SP0.sz,XW=u=>sx<0?-w/2+t+u:w/2-t-u,ZW=v=>sz<0?-d/2+t+v:d/2-t-v;
    const UW=x=>sx<0?x+w/2-t:w/2-t-x,VW=z=>sz<0?z+d/2-t:d/2-t-z,SP=ex&&ex.only?{holes:[],steps:[],rails:[]}:{holes:SP0.holes.slice(),steps:SP0.steps,rails:SP0.rails};if(ex)for(const hw of ex.holes){const a=UW(hw[0]),b=UW(hw[1]),c=VW(hw[2]),e=VW(hw[3]);SP.holes.push([Math.min(a,b),Math.max(a,b),Math.min(c,e),Math.max(c,e)])}
@@ -683,9 +683,9 @@ function updateProps(dt){for(const o of objs){if(o.t!=='fox'||!o.R||!o.R.model)c
 /* ================= catalog ================= */
 const PAL=['#f4f1ea','#e9dcc0','#d7c4a3','#c9a77c','#c26a4a','#9c3b2e','#e7a3a0','#d9a93f','#9db58a','#3f6b47','#8fb8d8','#2f4366','#6d7478','#33363a','#6b4a33','#1d1d1d'];
 const WALLM=['plaster','siding','brick','stone','wood','concrete'],ALLM=Object.keys(KINDS),ROOFM=['tile','shingle','metal','concrete'];
-const STO={base:['地下室',['なし','あり']],bway:['地下への行き方',['階段','はしご','階段とはしご']],sp:['階段の位置',['左奥','右奥','左手前','右手前']],ss:['階段の形',['まっすぐ','L字','折り返し']]};
+const STO={lon:['部屋の電気',['つける','消す']],base:['地下室',['なし','あり']],bway:['地下への行き方',['階段','はしご','階段とはしご']],sp:['階段の位置',['左奥','右奥','左手前','右手前']],ss:['階段の形',['まっすぐ','L字','折り返し']]};
 const RO={roof:['屋根',['切妻','寄棟','片流れ','平ら']],chim:['えんとつ',['なし','あり']],...STO};
-const WNP=['窓の数（1面・0はおまかせ）',0,10,0,1],LTP=['部屋の明かり（夜）',0,1,1,.05];
+const WNP=['窓の数（1面・0はおまかせ）',0,10,0,1],LTP=['部屋の明るさ（夜）',0,1,1,.05];const roomK=o=>(o.o&&o.o.lon)?0:Math.pow(clamp(o.p.lt??1,0,1),1.8);
 const HP=(w,d,h,rh,fl)=>({w:['横幅',4,20,w,.5],d:['奥行き',4,16,d,.5],h:['1階の高さ',2.4,5,h,.1],rh:['屋根の高さ',.3,5,rh,.1],fl:['階数',1,3,fl,1],wn:WNP,lt:LTP});
 const S={
  house:{n:'家',k:'家・ビル',g:o=>genBldg(o,'house'),p:HP(7,6,2.8,1.8,1),o:RO,m:WALLM,m2:ROOFM,cl:['壁','屋根','窓枠・ドア'],d:{m:'plaster',m2:'tile',c:'#f4f1ea',c2:'#9c3b2e',c3:'#ffffff'}},
@@ -778,7 +778,7 @@ const S={
 document.fonts&&document.fonts.ready.then(()=>{if(typeof objs!=='undefined')objs.filter(o=>o.tx).forEach(buildObj)});
 const CATS=['家・ビル','お店・公共','和風','道路・交通','公園','外まわり','家具','リアル','かたち'];
 function newObj(t){const s=S[t],o={t,x:0,y:0,z:0,r:0,p:{},o:{},m:s.d.m,m2:s.d.m2,c:s.d.c,c2:s.d.c2,c3:s.d.c3,g:1};for(const k in s.p)o.p[k]=s.p[k][3];for(const k in s.o||{})o.o[k]=0;Object.assign(o.o,s.d.o||{});if('tx'in s.d)o.tx=s.d.tx;return o}
-const cloneData=o=>JSON.parse(JSON.stringify({t:o.t,x:o.x,y:o.y,z:o.z,r:o.r,p:o.p,o:o.o,m:o.m,m2:o.m2,c:o.c,c2:o.c2,c3:o.c3,sc:o.sc,g:o.g,tx:o.tx,wo:o.wo&&o.wo.length?o.wo:undefined}));
+const cloneData=o=>JSON.parse(JSON.stringify({t:o.t,x:o.x,y:o.y,z:o.z,r:o.r,p:o.p,o:o.o,m:o.m,m2:o.m2,c:o.c,c2:o.c2,c3:o.c3,sc:o.sc,lc:o.lc,g:o.g,tx:o.tx,wo:o.wo&&o.wo.length?o.wo:undefined}));
 
 /* ================= plants ================= */
 function leafBlob(r,x,y,z,col,rnd,sy=1){let g=new THREE.IcosahedronGeometry(r,2);g.deleteAttribute('uv');g.deleteAttribute('normal');g=mergeVertices(g);const p=g.attributes.position,sd=rnd()*10;
@@ -893,10 +893,13 @@ const starG=new THREE.BufferGeometry(),sp=[];for(let i=0;i<900;i++){const u=Math
 starG.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));const stars=new THREE.Points(starG,new THREE.PointsMaterial({color:0xffffff,size:1.6,sizeAttenuation:false,fog:false,transparent:true,opacity:0}));scene.add(stars);
 const pool=[];for(let i=0;i<8;i++){const l=new THREE.PointLight(0xffc77a,0,20,1.6);scene.add(l);pool.push(l)}
 let hour=10,flow=true,night=0,dayF=1;const NIGHTBG=new THREE.Color(0x0a1226);const sunDir=new THREE.Vector3(),cFog=new THREE.Color(),cDay=new THREE.Color(0xb9d6f0),cDusk=new THREE.Color(0xe8b48a),cNight=new THREE.Color(0x0e1626);
+let HEMI0=.5,INK=1;
+// how lit the room around the camera is (1 = outdoors or lights fully on)
+function indoorK(){const c=camera.position;for(const b of objs){const B0=b.R&&b.R.bldg;if(!B0)continue;const dx=c.x-b.x,dz=c.z-b.z,cs=Math.cos(b.r),sn=Math.sin(b.r),lx=cs*dx-sn*dz,lz=sn*dx+cs*dz;if(Math.abs(lx)<B0.w/2-.1&&Math.abs(lz)<B0.d/2-.1&&c.y<b.y+B0.top&&c.y>b.y-(B0.base||0)-.5)return roomK(b)}return 1}
 function updateSky(force){const el=Math.sin((hour-6)/12*PI)*72,az=(hour-12)/12*180;sunDir.setFromSphericalCoords(1,THREE.MathUtils.degToRad(90-el),THREE.MathUtils.degToRad(180+az));
  SU.sunPosition.value.copy(sunDir);const day=THREE.MathUtils.smoothstep(el,-6,12),dusk=Math.exp(-((el-3)**2)/60);night=1-THREE.MathUtils.smoothstep(el,-6,4);dayF=day;
  sun.intensity=day>.02?3.4*THREE.MathUtils.smoothstep(el,0,18):.6;sun.color.set(el>0?0xfff4e2:0x8fa8d8).lerp(new THREE.Color(0xffa366),el>0?dusk*.7:0);
- hemi.intensity=.34+.4*day;hemi.color.set(0xcfe3f7).lerp(new THREE.Color(0x30406a),1-day);
+ hemi.intensity=.34+.4*day;HEMI0=hemi.intensity;hemi.color.set(0xcfe3f7).lerp(new THREE.Color(0x30406a),1-day);
  renderer.toneMappingExposure=.52+.1*day;cFog.copy(cNight).lerp(cDay,day).lerp(cDusk,dusk*.6*day);if(!underwater)scene.fog.color.copy(cFog);
  LAMPM.emissiveIntensity=.25+3.2*night;for(const[m,k]of LAMPK)m.emissiveIntensity=(.25+3.2*night)*k;sky.visible=night<.85;scene.background=sky.visible?null:NIGHTBG;stars.material.opacity=night*.9;
  if(force||Math.abs(hour-envHour)>.2){envHour=hour;if(envRT)envRT.dispose();envRT=pmrem.fromScene(skyScene,0,.1,10000);scene.environment=envRT.texture}}
@@ -904,7 +907,7 @@ function updateSky(force){const el=Math.sin((hour-6)/12*PI)*72,az=(hour-12)/12*1
 /* ================= world state ================= */
 let objs=[],plants=[],COLS=[],LIGHTS=[],pick=[],camPick=[],colsDirty=true,saveDirty=false;
 function worldCols(o,R){const c=Math.cos(o.r),s=Math.sin(o.r);o.wc=R.cols.map(([x,y,z,hw,hh,hd])=>({cx:o.x+x*c+z*s,cz:o.z-x*s+z*c,bot:o.y+y-hh,top:o.y+y+hh,hw,hd,c,s,rad:Math.hypot(hw,hd)}));
- const lk=R.bldg?(o.p.lt??1):1;o.wl=lk<=0?[]:R.lights.map(([x,y,z])=>{const v=new THREE.Vector3(o.x+x*c+z*s,o.y+y,o.z-x*s+z*c);v.k=lk;return v})}
+ const lk=R.bldg?roomK(o):1;o.wl=lk<=.001?[]:R.lights.map(([x,y,z])=>{const v=new THREE.Vector3(o.x+x*c+z*s,o.y+y,o.z-x*s+z*c);v.k=lk;if(R.bldg&&o.lc)v.col=o.lc;return v})}
 function disposeTM(o){if(o._tm){o._tm.forEach(m=>{m.map&&m.map.dispose();m.dispose()});o._tm=[]}}
 function buildObj(o){if(o.mesh){scene.remove(o.mesh);disposeGroup(o.mesh)}disposeTM(o);CUR=o;let R;try{R=lookReal(o)||S[o.t].g(o)}finally{CUR=null}o.R=R;o.mesh=buildGroup(R);if(R.model)o.mesh.add(R.model);o.mesh.traverse(m=>m.userData.obj=o);place3(o);scene.add(o.mesh);colsDirty=true}
 function place3(o){o.mesh.position.set(o.x,o.y,o.z);o.mesh.rotation.y=o.r;worldCols(o,o.R);colsDirty=true;if(o.R&&o.R.bldg&&(o.R.bldg.base||HOLES.list.length)){updHoles();grassForce=true}
@@ -1092,7 +1095,7 @@ function editorHTML(o,isDraft){const s=S[o.t];let h='';
  for(const k in s.o||{}){const[l,list]=s.o[k];h+=`<h4>${l}</h4>`+chips('opt',k,list.map((_,i)=>i),o.o[k]|0,list)}
  if(s.m)h+='<h4>素材</h4>'+chips('mat','m',s.m,o.m,s.m.map(k=>KINDS[k].n));
  if(s.m2)h+='<h4>屋根の素材</h4>'+chips('mat','m2',s.m2,o.m2,s.m2.map(k=>KINDS[k].n));
- s.cl.forEach((l,i)=>{const k=['c','c2','c3'][i];h+=`<h4>${l}の色</h4>`+swatches(k,o[k])});if(s.o&&s.o.sp)h+='<h4>階段の色</h4>'+swatches('sc',o.sc||'#a57c52');
+ s.cl.forEach((l,i)=>{const k=['c','c2','c3'][i];h+=`<h4>${l}の色</h4>`+swatches(k,o[k])});if(s.o&&s.o.sp)h+='<h4>階段の色</h4>'+swatches('sc',o.sc||'#a57c52')+'<h4>部屋の灯りの色</h4>'+swatches('lc',o.lc||'#ffd9a0');
  h+='<h4>向きと高さ</h4>'+slider('rdeg','向き',0,360,Math.round(o.r*180/PI)%360,1,'°');
  const base=tH(o.x,o.z);if(!isDraft)h+=slider('lift','持ち上げ',-2,12,+(o.y-base).toFixed(2),.05,'m');
  if(isDraft)h+=`<div class="acts"><button data-act="back">← カタログ</button></div><p>${touch?'画面をタップ、または「つかう」で置きます。':'左クリックで置きます。R・ホイールで回転、右クリックでやめる。'}</p>`;
@@ -1751,7 +1754,8 @@ function makeSkirt2(Rm,opt){// opt:{hem (bind y), flare, pleats, folds, tight, c
  const S={m,g,opt,waist,rx0,rz0,prev:null,drop:top-opt.hem,hipR,capR:tOut?capR:null};Rm.skirt2=S;return S}
 const _sv=new V3(),_sc=new V3(),_hq=new THREE.Quaternion(),_sl=[new V3(),new V3(),new V3()],_sr=[new V3(),new V3(),new V3()];
 function updateSkirt2(Rm,dt){const S=Rm.skirt2;if(!S||!S.m.visible)return;const B=Rm.B,o=S.opt,seg=SK_SEG,rows=SK_R,P=S.g.attributes.position.array;
- avatarReal.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(avatarReal.matrixWorld).invert(),hm=new THREE.Matrix4().multiplyMatrices(inv,B.Hips.matrixWorld);
+ avatarReal.updateMatrixWorld(true);S.m.position.copy(Rm.model.position);S.m.rotation.set(Rm.model.rotation.x,0,0);S.m.updateMatrixWorld(true);// skirt is solved in a frame that leans with the body (flying / swimming)
+ const inv=new THREE.Matrix4().copy(S.m.matrixWorld).invert(),hm=new THREE.Matrix4().multiplyMatrices(inv,B.Hips.matrixWorld);
  // skeleton bind matrix: bone.matrixWorld * boneInverse maps bind -> current; use the bot mesh bind matrix chain
  const bm=Rm.bot.bindMatrix;const toCur=new THREE.Matrix4().multiplyMatrices(hm,new THREE.Matrix4());
  const wr=S.waist.map(p=>p.clone().applyMatrix4(B.Hips.matrixWorld).applyMatrix4(inv));
@@ -1977,7 +1981,18 @@ function animReal(dt,now){if(!useReal()){avatarReal.visible=false;return}const R
   const ui=FEM.ui*wI+.012*wW+.015*wR;rot('LeftUpLeg',-ui);rot('RightUpLeg',ui);rot('LeftLeg',FEM.so*wR);rot('RightLeg',-FEM.so*wR);
   const fc=ui-FEM.so*wR;rot('LeftFoot',fc);rot('RightFoot',-fc);
   const m1=fmin();if(m1<m0-1e-4){B.Hips.parent.getWorldScale(_fv9);B.Hips.position.y+=(m0-m1)/_fv9.y;B.Hips.updateMatrixWorld(true)}}
- const pitchT=fly?Math.min(.9,sp*.05):swim?1.15:0;Rm.model.rotation.x+=(pitchT-Rm.model.rotation.x)*Math.min(1,dt*5);Rm.model.position.y=swim?.6:0;
+ // flying pose: hovering = relaxed float with one knee bent and arms a little open; fast = leaning into the flight, arms swept back, legs trailing
+ Rm.flyW=(Rm.flyW||0)+((fly?1:0)-(Rm.flyW||0))*Math.min(1,dt*4);{const fw=Rm.flyW,B=Rm.B;if(fw>.01&&B){avatarReal.updateMatrixWorld(true);
+  const rot=(n,ang,axis)=>{const b=B[n];if(!b||!ang)return;b.updateWorldMatrix(true,false);b.getWorldQuaternion(_fq1);b.parent.getWorldQuaternion(_fq2);_fq3.setFromAxisAngle(axis,ang).multiply(_fq1);Rm.touch(b);b.quaternion.copy(_fq2.invert().multiply(_fq3));b.updateMatrixWorld(true)};
+  const rt=new THREE.Vector3(Math.cos(avYaw),0,-Math.sin(avYaw)),fd=new THREE.Vector3(Math.sin(avYaw),0,Math.cos(avYaw)),f=clamp(sp/7,0,1),h=1-f,t=now*.001,bb=Math.sin(t*1.7);
+  for(const n of['LeftUpLeg','RightUpLeg','LeftLeg','RightLeg','LeftFoot','RightFoot']){const b=B[n];if(b&&Rm.bq[n]){Rm.touch(b);b.quaternion.slerp(Rm.bq[n],fw*.85);b.updateMatrixWorld(true)}}
+  // arms: open a little (hover) / swept back along the body (fast)
+  rot('LeftArm',fw*(.42*h+.12*f),fd);rot('RightArm',-fw*(.42*h+.12*f),fd);rot('LeftArm',fw*(-.08*h-.75*f),rt);rot('RightArm',fw*(-.08*h-.75*f),rt);
+  rot('LeftForeArm',fw*.25*h,fd);rot('RightForeArm',-fw*.25*h,fd);rot('LeftHand',fw*.25*h,fd);rot('RightHand',-fw*.25*h,fd);
+  // legs: together, left knee bent, gentle drift
+  rot('LeftUpLeg',fw*(-.18*h+.08*f+.04*bb),rt);rot('RightUpLeg',fw*(.05*h+.12*f-.03*bb),rt);rot('LeftLeg',fw*(.75*h+.3*f+.06*bb),rt);rot('RightLeg',fw*(.12*h+.1*f),rt);
+  rot('LeftFoot',fw*(.35+.25*f),rt);rot('RightFoot',fw*(.3+.3*f),rt);rot('Spine1',fw*(-.06*h+.08*f),rt)}}
+ const pitchT=fly?Math.min(1.15,sp*.075):swim?1.15:0;Rm.model.rotation.x+=(pitchT-Rm.model.rotation.x)*Math.min(1,dt*5);Rm.model.position.y=swim?.6:0;
  updateSkirt2(Rm,dt);
  {const mpu=Rm.hmpu||.1,run=Rm.w.Run||0,tgt=fly?Math.min(.4,sp*.03):swim?0:Math.min(.38,sp*.05);Rm.hwA=(Rm.hwA||0)+(tgt-(Rm.hwA||0))*Math.min(1,dt*3.5);const a=Rm.hwA/mpu,bob=Math.sin(now*.0125)*.012*run/mpu;HWIND.w.value.set(0,a*.35+bob,-a-.06*run/mpu,.03);HWIND.r.value=.32/mpu;HWIND.f.value=(.006+.01*run)*Math.min(1,Rm.hwA/.05)/mpu;HWIND.t.value=now*.001}
  if(Rm.cape)Rm.cape.rotation.x=.08+Math.min(.9,sp*.09)+(fly?.4:0)+Math.sin(now*.003+sp)*.04*(1+sp*.2);
@@ -2284,13 +2299,13 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
  const ey=P.y+EYE;eyeY=ey>eyeY?Math.min(ey,eyeY+Math.max(dt*7,(ey-eyeY)*dt*14)):ey;if(Math.abs(ey-eyeY)>1)eyeY=ey;
  animAvatar(dt,now);animReal(dt,now);updateProps(dt);updateRealPlants(dt);updateCamera(dt);if(useReal()){avatarReal.visible=avatar.visible;avatar.visible=false}else avatarReal.visible=false;
  if(state==='play'&&flow){hour=(hour+dt/120)%24;$('#hour').value=hour}
- updateSky(false);
+ updateSky(false);{const k=indoorK();INK+=(k-INK)*Math.min(1,dt*3);hemi.intensity=HEMI0*(1-night*.7*(1-INK))}
  underwater=camera.position.y<WATER_Y;$('#uw').style.display=underwater?'block':'none';
  if(underwater){scene.fog.color.set(0x14506a);scene.fog.near=0;scene.fog.far=22}else{scene.fog.near=140;scene.fog.far=1500}
  sun.position.set(P.x,P.y,P.z).addScaledVector(el0(),320);sun.target.position.set(P.x,P.y,P.z);
  {const cy=(now/1000)%24;SIGG.emissiveIntensity=cy<10?3:0;SIGY.emissiveIntensity=cy>=10&&cy<13?3:0;SIGR.emissiveIntensity=cy>=13?3:0;const pg=cy>=13.5&&cy<22&&!(cy>20&&cy%0.5<.25);PEDG.emissiveIntensity=pg?3:0;PEDR.emissiveIntensity=pg?0:3;VENDM.emissiveIntensity=.3+night*1.2}
  WATERM.normalMap.offset.set(now*.000012,now*.000008);
- if((lightT-=dt)<=0){lightT=.4;const cp=camera.position;const near=LIGHTS.map(v=>[v,v.distanceToSquared(cp)]).sort((a,b)=>a[1]-b[1]).slice(0,pool.length);pool.forEach((l,i)=>{if(near[i]){l.position.copy(near[i][0]);l.userData.k=near[i][0].k??1;l.visible=true}else l.visible=false})}
+ if((lightT-=dt)<=0){lightT=.4;const cp=camera.position;const near=LIGHTS.map(v=>[v,v.distanceToSquared(cp)]).sort((a,b)=>a[1]-b[1]).slice(0,pool.length);pool.forEach((l,i)=>{if(near[i]){l.position.copy(near[i][0]);l.userData.k=near[i][0].k??1;l.color.set(near[i][0].col||'#ffd9a0');l.visible=true}else l.visible=false})}
  pool.forEach(l=>l.intensity=night*22*(l.userData.k??1));
  if(lanternOn){const LM=useReal()?REAL.lant:lanternMesh,vis=useReal()?avatarReal.visible:avatar.visible;if(vis&&LM){LM.updateWorldMatrix(true,false);LM.getWorldPosition(_lp);_lp.y-=.15}else{_lp.set(P.x-Math.sin(yaw)*.5,eyeY-.3,P.z-Math.cos(yaw)*.5)}lanternLight.position.copy(_lp);lanternLight.intensity=4+night*26;if(lanternGlass)lanternGlass.emissiveIntensity=1.5+night*4;if(REAL&&REAL.lantGlass)REAL.lantGlass.emissiveIntensity=1.5+night*4}else lanternLight.intensity=0;
  let h=null;

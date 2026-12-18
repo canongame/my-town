@@ -826,6 +826,15 @@ function genSubway(o){const R=nr(),dep=o.p.dep,Wd=2.4,ns=Math.ceil(dep/.17),tr=.
  B(R,x0,.3,Wd+.6,ST,x0/2,-.3,0);flightX(R,ST,xB,1,0,Wd,-dep,0,ns,tr,false);B(R,3,.3,Wd+.6,ST,xB-1.5,-dep-.3,0);
  for(const sz of[-1,1]){B(R,x0-xE,dep+.3,.3,WL,(x0+xE)/2,-dep-.3,sz*(Wd/2+.15));cylBetween(R,MT,[xB,-dep+.9,sz*(Wd/2-.05)],[0,.9,sz*(Wd/2-.05)],.03)}
  const xc=Math.max(xE,xB+run*Math.max(0,dep-2.5)/dep);if(xc>xE){B(R,xc-xE,.3,Wd+.6,PV,(xc+xE)/2,-.3,0);B(R,xc-xE,.02,Wd,M('plaster','#efede8'),(xc+xE)/2,-.32,0,0)}
+ if((o.o.st|0)===1){// brick entrance building with a square opening, tiled inside, name board on top
+  const BR=M('brick',o.c3||'#c9c7a4'),TL=M('marble','#e9e7df'),CP=M('concrete','#8d8f8e'),hx0=xc-.4,hx1=x0+.1,hl=hx1-hx0,hm=(hx0+hx1)/2,bh=3.4,bw=Wd+1.6,oh=2.55;
+  for(const sz of[-1,1]){B(R,hl,bh,.8,BR,hm,0,sz*(bw/2-.4));B(R,hl-.1,oh,.02,TL,hm-.05,0,sz*(Wd/2+.01),0)}B(R,.6,bh,bw,BR,hx0+.3,0,0);B(R,.5,bh-oh,Wd,BR,hx1-.25,oh,0);
+  B(R,hl+.3,.25,bw+.3,CP,hm,bh,0);B(R,hl-.6,.12,Wd,M('plaster','#efede8'),hm-.1,oh-.12,0,0);for(let x=hx0+1;x<hx1-.4;x+=1.6){B(R,.9,.06,.14,LMB,x,oh-.2,0,0);if(x<hx0+2.7)R.lights.push([x,oh-.4,0])}
+  B(R,.3,.02,Wd,M('paint','#f2c230'),hx1-.35,.005,0,0);B(R,.6,.012,Wd,M('paver','#cfc9bb'),hx1+.25,.005,0,0);
+  // name board on the roof edge: a dark band with 地下鉄 and the station name below
+  for(const sz of[-1,1])B(R,.08,1.1,.08,MT,hx1-.45,bh+.25,sz*.95,0);B(R,.12,1.0,2.4,M('paint','#ffffff'),hx1-.4,bh+.55,0,0);plane(R,textMat('地下鉄','#2b3a55','#ffffff',2.3,.3),2.3,.3,hx1-.33,bh+1.37,0,PI/2);plane(R,textMat(o.tx||'みなと駅','#ffffff','#222222',2.3,.62),2.3,.62,hx1-.33,bh+.88,0,PI/2);
+  for(const sz of[-1,1]){B(R,.05,1.5,.75,M('paint','#2a5caa'),hx1+.03,.7,sz*(Wd/2+.85),0);plane(R,textMat('周辺のご案内\n時刻表','#f4f6fa','#2a5caa',.68,1.4),.68,1.4,hx1+.06,1.45,sz*(Wd/2+.85),PI/2)}
+  R.lights.push([xB-1.5,-dep+2.4,0]);B(R,.8,.04,.8,LMB,xB-1.5,-dep+2.62,0,0);if(xc>xE)B(R,.8,.04,.4,LMB,(xc+xE)/2,-.36,0,0);return R}
  const hx0=xc,hx1=x0,hl=hx1-hx0,hm=(hx0+hx1)/2;for(const sz of[-1,1]){B(R,hl,2.4,.05,GL,hm,0,sz*(Wd/2+.25),1);for(const xx of[hx0,hx1])Cy(R,.07,.07,2.6,RF,xx,0,sz*(Wd/2+.25),8)}B(R,.05,2.4,Wd+.5,GL,hx0,0,0,1);
  B(R,hl+.6,.15,Wd+1,RF,hm,2.6,0,0);B(R,.12,.5,Wd+.4,DK,hx1+.25,2.05,0,0);plane(R,textMat(o.tx||'地下鉄','#2a5caa','#ffffff',Wd+.2,.42),Wd+.2,.42,hx1+.32,2.3,0,PI/2);
  R.lights.push([xB-1.5,-dep+2.4,0],[hm,2.3,0]);B(R,.8,.04,.8,LMB,xB-1.5,-dep+2.62,0,0);if(xc>xE)B(R,.8,.04,.4,LMB,(xc+xE)/2,-.36,0,0);B(R,.8,.04,.8,LMB,hm,2.56,0,0);return R}
@@ -1015,7 +1024,7 @@ const S={
  office:{n:'オフィスビル',k:'家・ビル',g:o=>genBldg(o,'bldg'),p:{w:['横幅',6,30,14,.5],d:['奥行き',6,24,12,.5],h:['1階の高さ',3,4.5,3.6,.1],fl:['階数',2,12,8,1],wn:WNP,lt:LTP,sw:SWP},o:{win:['窓',['ふつう','ガラス張り']],balc:['ベランダ',['なし','あり']],...STO},m:WALLM,cl:['壁','屋上','窓枠'],d:{m:'concrete',c:'#8d969e',c2:'#9d9a94',c3:'#33363a',o:{win:1}}},
  tower:{n:'円形のタワービル',k:'家・ビル',g:genTower,p:{r:['半径',5,16,8,.5],fl:['階数',3,30,12,1],h:['1階の高さ',3,4.2,3.4,.1],lt:LTP},o:{lon:STO.lon},cl:['床・柱','ガラス','窓枠'],d:{m:'concrete',c:'#d8d6d0',c2:'#8fb7cf',c3:'#5d646b',o:{}}},
  station:{n:'駅舎',k:'駅',g:genStation,p:{w:['横幅',12,40,22,.5],d:['奥行き',8,20,12,.5],h:['高さ',5,12,7,.1]},o:{gate:['改札',['あり','なし']],roof:['屋根',['かまぼこ','平ら']]},m:['plaster','brick','concrete','stone','siding'],cl:['壁','屋根','窓わく'],d:{m:'plaster',c:'#efe9dd',c2:'#5b6b7a',c3:'#3d4a58',tx:'みなと駅',o:{}}},
- subway:{n:'地下鉄の入口',k:'駅',g:genSubway,p:{dep:['深さ',3,8,4.5,.1]},cl:['屋根','地下の壁'],d:{m:'metal',c:'#3d4a58',c2:'#d9d4c8',tx:'地下鉄',o:{}}},
+ subway:{n:'地下鉄の入口',k:'駅',g:genSubway,p:{dep:['深さ',3,8,4.5,.1]},o:{st:['見た目',['ガラスの屋根','レンガの建物']]},cl:['屋根','地下の壁','レンガ'],d:{m:'metal',c:'#3d4a58',c2:'#d9d4c8',c3:'#c9c7a4',tx:'みなと駅',o:{}}},
  ugroom:{n:'地下通路・地下の部屋',k:'駅',g:genUgRoom,p:{w:['横幅',2,30,4,.5],d:['奥行き',2,30,8,.5],h:['天井の高さ',2.4,6,3,.1],dep:['深さ',2.7,10,3.5,.1]},o:{wf:['前の壁',['あり','なし']],wb:['後ろの壁',['あり','なし']],wr:['右の壁',['あり','なし']],wl:['左の壁',['あり','なし']],ce:['天井',['あり','なし']]},cl:['壁','床','上の地面'],d:{m:'marble',c:'#e4e0d6',c2:'#b9b4aa',c3:'#a9a49b',o:{}}},
  ugwall:{n:'地下の壁',k:'駅',g:genUgWall,p:{w:['横幅',.5,20,4,.1],h:['高さ',1,10,3.5,.1]},cl:['色'],d:{m:'marble',c:'#e4e0d6'}},
  ugceil:{n:'地下の天井',k:'駅',g:genUgCeil,p:{w:['横幅',1,20,4,.5],d:['奥行き',1,20,4,.5]},cl:['上の地面の色'],d:{m:'paver',c:'#a9a49b'}},
@@ -1028,6 +1037,7 @@ const S={
  track:{n:'線路',k:'駅',g:genTrack,p:{L:['長さ',4,100,30,1]},o:{n:['本数',['1本','2本']]},cl:['色'],d:{m:'stone',c:'#8a857c'}},
  train:{n:'電車',k:'駅',g:genTrain,p:{cars:['両数',1,6,3,1],dist:['走るきょり',10,300,80,5]},o:{mv:['うごき',['止まったまま','行ったり来たり']]},cl:['車体','ライン'],d:{m:'paint',c:'#dfe3e6',c2:'#2e8b57',tx:'普通 みなと',o:{mv:1}}},
  wc:{n:'公衆トイレ',k:'駅',g:genWC,p:{w:['横幅',6,12,7,.5],d:['奥行き',4,8,5,.5]},m:['plaster','brick','concrete','siding'],cl:['壁','しきり'],d:{m:'plaster',c:'#e9e4da',c2:'#8fb3c9',o:{}}},
+ cave:{n:'トンネル（洞窟）',k:'地形',g:genCave,p:{L:['長さ',1,60,6,.1],w:['幅',2,6,2.8,.1]},o:{lt:['あかり',['あり','なし']]},cl:['壁','床'],d:{m:'rock',c:'#8a7f72',c2:'#6f665c',o:{}}},
  toilet:{n:'トイレ（便器）',k:'家具',g:genToilet,p:{},cl:['色'],d:{m:'marble',c:'#f6f6f4'}},
  wsink:{n:'洗面台',k:'家具',g:genWSink,p:{},o:{st:['形',['収納つき','ペデスタル']]},cl:['色'],d:{m:'marble',c:'#f6f6f4',o:{}}},
  escal:{n:'エスカレーター',k:'家具',noclip:1,g:genEsc,p:{rise:['高さ',1,6,3,.1]},o:{fit:['高さの決め方',['建物の階に合わせる','スライダーで決める']]},cl:['本体','手すり'],d:{m:'metal',c:'#9aa0a6',c2:'#1d1f22',o:{}}},
@@ -1210,6 +1220,7 @@ const dryHere=(x,z)=>HOLES.list.length>0&&inHole(x,z);
 const tHh=(x,z)=>HOLES.list.length&&inHole(x,z)?-1e3:tH(x,z);
 function updHoles(){const L=[];if(typeof objs!=='undefined')for(const o of objs){const b=o.R&&o.R.bldg;if(b&&b.base&&L.length<64)L.push({x:o.x,z:o.z,c:Math.cos(o.r),s:Math.sin(o.r),hw:b.w/2-.03,hd:b.d/2-.03});if(o.R&&o.R.hole)for(const q of o.R.hole)if(L.length<64){const c=Math.cos(o.r),s2=Math.sin(o.r);L.push({x:o.x+q.x*c+q.z*s2,z:o.z-q.x*s2+q.z*c,c,s:s2,hw:q.hw,hd:q.hd})}}
  HOLES.list=L;HOLES.n.value=L.length;L.forEach((h,i)=>{HOLES.o.value[i].set(h.x,h.z,h.c,h.s);HOLES.s.value[i].set(h.hw,h.hd)})}
+const TOBC=tMat.onBeforeCompile;const CAVETOP=new THREE.MeshStandardMaterial({roughness:.96,metalness:0});CAVETOP.onBeforeCompile=TOBC;CAVETOP.customProgramCacheKey=()=>'cavetop';
 holeify(tMat);
 const terrain=new THREE.Mesh(tGeo,tMat);terrain.receiveShadow=true;terrain.castShadow=true;scene.add(terrain);
 const water=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000).rotateX(-PI/2),WATERM);water.position.y=WATER_Y;water.renderOrder=2;scene.add(water);
@@ -1361,7 +1372,7 @@ function pushOut(){for(const A of[COLS,DYN])for(const b of A){if(b.top<=P.y+STEP
  const lx=dx*b.c-dz*b.s,lz=dx*b.s+dz*b.c,qx=clamp(lx,-b.hw,b.hw),qz=clamp(lz,-b.hd,b.hd),ex=lx-qx,ez=lz-qz,d2=ex*ex+ez*ez;let px,pz;
  if(d2>1e-9){if(d2>=PR*PR)continue;const d=Math.sqrt(d2),k=(PR-d)/d;px=ex*k;pz=ez*k}else{const ox=b.hw-Math.abs(lx),oz=b.hd-Math.abs(lz);if(ox<oz){px=(ox+PR)*Math.sign(lx||1);pz=0}else{px=0;pz=(oz+PR)*Math.sign(lz||1)}}
  P.x+=px*b.c+pz*b.s;P.z+=-px*b.s+pz*b.c}}
-function groundAt(){let g=tHh(P.x,P.z);for(const A of[COLS,DYN])for(const b of A){if(b.top>P.y+STEP+.001||b.top<=g)continue;if(overlap(b,PR*.7))g=b.top}return g}
+function groundAt(){let g=tHh(P.x,P.z);if(g<-500){const cs=caveSurf(P.x,P.z,P.y);if(cs!==null&&P.y>cs-.6)g=cs}for(const A of[COLS,DYN])for(const b of A){if(b.top>P.y+STEP+.001||b.top<=g)continue;if(overlap(b,PR*.7))g=b.top}return g}
 function ceilAt(){let c=1e9;for(const A of[COLS,DYN])for(const b of A){if(b.bot<=P.y+.3||b.bot>=c)continue;if(overlap(b,PR*.7))c=b.bot}return c}
 let lastSpace=0,fallT=0,vaultCD=0;
 function winWorld(o,wn){const c=Math.cos(o.r),s2=Math.sin(o.r);let lx,lz,nx,nz,ax,az;if(wn.a==='r'){lx=wn.cx;lz=wn.cz;ax=Math.cos(wn.ang);az=-Math.sin(wn.ang);nx=Math.sin(wn.ang);nz=Math.cos(wn.ang)}else if(wn.a==='x'){lx=wn.c;lz=wn.p;nx=0;nz=wn.n;ax=1;az=0}else{lx=wn.p;lz=wn.c;nx=wn.n;nz=0;ax=0;az=1}
@@ -1397,7 +1408,7 @@ function physics(dt){
  const run=(!fly&&keys.sh)||(fly&&keys.ct)||joy.run,swim=!fly&&P.y<WATER_Y-1.1&&!dryHere(P.x,P.z);
  const sp=fly?(run?26:12):swim?(P.g?(run?4.2:3):2.6):run?8:4.6,fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);
  const kk=joy.id!==null&&!fly?Math.max(k,0)*(joy.run?1:1):k,tx=len?(fx*f+rx*s)/len*kk*sp:0,tz=len?(fz*f+rz*s)/len*kk*sp:0,a=Math.min(1,dt*(P.g||fly||swim?11:3));P.vx+=(tx-P.vx)*a;P.vz+=(tz-P.vz)*a;
- const n=Math.ceil(Math.hypot(P.vx,P.vz)*dt/.12)||1;for(let i=0;i<n;i++){P.x+=P.vx*dt/n;P.z+=P.vz*dt/n;pushOut();pushOut()}
+ const n=Math.ceil(Math.hypot(P.vx,P.vz)*dt/.12)||1,earth=(x,z)=>{const t=tHh(x,z);if(t<-500)return caveBelow(x,z,P.y);return P.y+1<t};for(let i=0;i<n;i++){const ox=P.x,oz=P.z;P.x+=P.vx*dt/n;if(earth(P.x,P.z))P.x=ox;P.z+=P.vz*dt/n;if(earth(P.x,P.z))P.z=oz;pushOut();pushOut();if(earth(P.x,P.z)){P.x=ox;P.z=oz}}
  windowVault(dt);P.x=clamp(P.x,-260,260);P.z=clamp(P.z,-260,260);
  let g=groundAt();climbing=null;
  climbCD=Math.max(0,climbCD-dt);if(!fly&&!swim&&!climbCD){const ld=ladderAt();if(ld)climb(ld,dt,tx,tz,sp);else climbMode=null}
@@ -1437,7 +1448,8 @@ function plantAt(h,force){const x=h.point.x,z=h.point.z,spc=PS[draftP.t].sp*draf
 let scatterT=0;
 function useHold(h,dt){if(!h)return;const x=h.point.x,z=h.point.z;
  if(tool==='paint'){if(paintType===8)tintAt(x,z,brushR,gCol,dt*brushS*6);else paintAt(x,z,brushR,paintType,dt*brushS*6)}
- else if(tool==='terrain'){sculptAt(x,z,brushR,tmode,dt*brushS*(tmode==='flat'||tmode==='smooth'?2:2.4*(1+brushR/8)),flatT);regroundAround(x,z,brushR)}
+ else if(tool==='terrain'&&tmode==='cave'){caveT-=dt;if(caveT<=0){caveT=.45;digCave(h)}}
+ else if(tool==='terrain'){tEdit++;sculptAt(x,z,brushR,tmode,dt*brushS*(tmode==='flat'||tmode==='smooth'?2:2.4*(1+brushR/8)),flatT);regroundAround(x,z,brushR)}
  else if(tool==='plant'&&scatter){scatterT-=dt;if(scatterT<=0){scatterT=.07;for(let i=0;i<2;i++){const a=Math.random()*2*PI,r=Math.sqrt(Math.random())*brushR;const q={point:new THREE.Vector3(x+Math.cos(a)*r,0,z+Math.sin(a)*r),terrain:1};q.point.y=tH(q.point.x,q.point.z);if(q.point.y>WATER_Y-.05||draftP.t==='reed')plantAt(q,false)}}}
  saveDirty=true}
 function actDown(v){const h=aim(v);lastHit=h;
@@ -1484,7 +1496,7 @@ function renderPanel0(){let t='',h='';const pn=$('#panel');if(tool==='none'){pn.
  else if(tool==='window'){t='まど';h=winPanel()}
  else if(tool==='plan'){t='まどり';h='<p>間取りを作りたい家・ビル・お店などを'+(touch?'タップ':'クリック')+'してください。真上から見た図が開くので、指で線を描くと部屋の壁になります。</p>'}
  else if(tool==='paint'){t='じめんを塗る';h='<h4>地面の種類</h4>'+chips('pt','pt',[0,1,2,3,4,5,6,7,8],paintType,['芝生','土','砂','石畳','レンガ','タイル','砂利','雪','色だけ塗る'])+(paintType===8?'<h4>色</h4><div class="sw">'+GCOL.map(c=>`<button data-gc="${c}" class="${c===gCol?'on':''}" style="background:${c}" aria-label="${c}"></button>`).join('')+`<button data-gc="" class="${gCol===''?'on':''}" style="background:linear-gradient(135deg,#7cae5a 50%,#c9b38a 50%)" aria-label="もとの色"></button></div><input type="color" data-gcin="1" value="${gCol||'#b04a3a'}"><p>えらんだ色で地面を塗ります。右はしのボタンは「もとの色にもどす」です。</p>`:'')+slider('br','筆の大きさ',.5,12,brushR,.1,'m')+slider('bs','強さ',.1,1,brushS,.05,'')+'<p>押しているあいだ塗れます。道や広場、花壇の土などに。</p>'}
- else if(tool==='terrain'){t='ちけい';h='<h4>やりかた</h4>'+chips('tm','tm',['up','down','flat','smooth'],tmode,['盛る','掘る','平らに','なめらかに'])+slider('br','範囲',1,30,brushR,.5,'m')+slider('bs','強さ',.1,3,brushS,.05,'')+'<p>海面より低く掘ると水が入り、池や川になります（深さ40mまで）。盛ると高さ195mまで、飛べる高さいっぱいの山にできます。範囲を大きく・強さを上げると速く盛れます。「平らに」は押し始めた高さにそろえます。</p>'}
+ else if(tool==='terrain'){t='ちけい';h='<h4>やりかた</h4>'+chips('tm','tm',['up','down','flat','smooth','cave'],tmode,['盛る','掘る','平らに','なめらかに','横に掘る'])+slider('br','範囲',1,30,brushR,.5,'m')+slider('bs','強さ',.1,3,brushS,.05,'')+(tmode==='cave'?'<p><b>横に掘る</b>：掘った穴の壁や崖の側面を押すと、その奥へトンネル（洞窟）が掘れます。押し続けるとどんどん奥へ。トンネルの中から横の壁を押すと、枝分かれした道が掘れます。</p>':'')+'<p>海面より低く掘ると水が入り、池や川になります（深さ40mまで）。盛ると高さ195mまで、飛べる高さいっぱいの山にできます。範囲を大きく・強さを上げると速く盛れます。「平らに」は押し始めた高さにそろえます。</p>'}
  else if(tool==='avatar'){t='きせかえ';h=avatarHTML()}
  else{t='けす';h=`<p>消したい建物・家具・植物を${touch?'タップ':'クリック'}します。まちがえたら「もどす」で元にもどせます。</p>`}
  ptitle.textContent=t;pbody.innerHTML=h;updateTip()}
@@ -2808,6 +2820,39 @@ addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updat
 document.addEventListener('visibilitychange',()=>{if(document.hidden){save();saveAV()}});addEventListener('pagehide',()=>{save();saveAV()});
 setInterval(()=>{if(saveDirty)save()},5000);
 setInterval(()=>{for(const f of objs)if(f.mesh&&S[f.t]&&S[f.t].k==='家具')clipFurn(f)},2000);setInterval(()=>{try{relinkEsc()}catch(e){console.warn(e)}},700);
+
+/* ================= caves: dig sideways into hills and pit walls ================= */
+let caveT=0,tEdit=0,caveSig='';
+function caveBelow(x,z,y){if(typeof objs==='undefined')return false;for(const o of objs){if(o.t!=='cave'||!o.R)continue;const[a,b]=toLoc(o,x,z);if(Math.abs(a)<=o.p.L/2&&Math.abs(b)<=o.p.w/2+.35&&y<o.y-.35)return true}return false}
+function caveSurf(x,z,y){if(typeof objs==='undefined')return null;for(const o of objs){if(o.t!=='cave'||!o.R)continue;const[a,b]=toLoc(o,x,z);if(Math.abs(a)<=o.p.L/2&&Math.abs(b)<=o.p.w/2+.35){const t=tH(x,z),rt=o.y+2+o.p.w/2+.2;if(t>rt&&(y===undefined||y>rt-.1))return t}}return null}
+function caveIn(o,x,z,pad=.05){const[a,b]=toLoc(o,x,z);return Math.abs(a)<o.p.L/2+pad&&Math.abs(b)<o.p.w/2+pad}
+function digCave(h){if(!h)return;const p=h.point,cp=camera.position;let dx=p.x-cp.x,dz=p.z-cp.z;const dl=Math.hypot(dx,dz)||1;dx/=dl;dz/=dl;const caves=objs.filter(o=>o.t==='cave');
+ // keep going at the far end of a tunnel
+ for(const o of caves){const[ex,ez]=toW(o,o.p.L/2,0);if(Math.hypot(p.x-ex,p.z-ez)<2.4&&p.y>o.y-.5&&p.y<o.y+4){if(o.p.L>=60){toast('これ以上は長くできません。中から横を掘って曲げてください');return}pushUndo();const c=Math.cos(o.r),s2=Math.sin(o.r);o.p.L=+(o.p.L+1.2).toFixed(2);o.x+=c*.6;o.z-=s2*.6;buildObj(o);place3(o);caveSig='';snd(300);saveDirty=true;return}}
+ let yf;const inside=caves.find(o=>caveIn(o,p.x,p.z,.6)&&p.y>o.y-.5&&p.y<o.y+4);
+ if(inside){yf=inside.y}else{const fy=Math.min(tH(p.x-dx,p.z-dz),tH(p.x-dx*2,p.z-dz*2),tH(p.x-dx*3,p.z-dz*3));if(fy>p.y-.3){toast('崖や掘った穴の「側面」を押してください');return}yf=Math.min(p.y-.1,Math.max(fy,tH(p.x-dx*.6,p.z-dz*.6)));if(tH(p.x+dx*2.5,p.z+dz*2.5)<yf+2.4){toast('奥の土が足りません。もっと高い崖や深い穴の側面を押してください');return}}
+ if(yf<WATER_Y-.5&&!dryHere(p.x,p.z)){toast('水の中は掘れません');return}
+ const L=1.8,cx=p.x+dx*(L/2-.6),cz=p.z+dz*(L/2-.6);pushUndo();const o=addObj({t:'cave',x:cx,y:yf,z:cz,r:Math.atan2(-dz,dx),p:{L,w:2.8},o:{lt:0},c:'#8a7f72',c2:'#6f665c',g:0,m:'rock'});o.g=0;caveSig='';snd(300);saveDirty=true;toast('トンネルを掘りはじめました。押し続けると奥へ進みます')}
+function genCave(o){const R=nr(),{L,w}=o.p,hw=2.0,ar=w/2+.15,RK=M('rock',o.c,true),FL=M('rock',o.c2||o.c),me=typeof objs!=='undefined'?objs.indexOf(o):-1;R.cave=1;R.extra=[];R.hole=[{x:0,z:0,hw:L/2,hd:w/2+.35}];
+ const others=(typeof objs!=='undefined'?objs:[]).filter(q=>q!==o&&q.t==='cave'&&q.p&&Math.abs(q.y-o.y)<2.6),inOther=(lx,lz)=>{const[wx,wz]=toW(o,lx,lz);return others.some(q=>caveIn(q,wx,wz))};
+ B(R,L,.3,w+.7,FL,0,-.3,0);const n=Math.max(1,Math.round(L/.5)),sl=L/n;
+ for(let i=0;i<n;i++){const x=-L/2+(i+.5)*sl;for(const sz of[-1,1])if(!inOther(x,sz*(w/2+.6)))B(R,sl+.02,hw,.3,RK,x,0,sz*(w/2+.15));
+  const g=new THREE.CylinderGeometry(ar,ar,sl+.02,14,1,true,0,PI);g.rotateZ(PI/2);g.translate(x,hw,0);R.parts.push([g,RK]);R.cols.push([x,hw+ar-.05,0,sl/2,.12,w/2])}
+ const endWall=(xe,sg)=>{B(R,.3,hw,w+.6,RK,xe+sg*.15,0,0);const S2=new THREE.Shape();S2.absarc(0,0,ar,0,PI,false);const g=new THREE.ShapeGeometry(S2,14);g.rotateY(PI/2);g.translate(xe+sg*.02,hw,0);R.parts.push([g,RK]);R.cols.push([xe+sg*.15,(hw+ar)/2,0,.15,(hw+ar)/2,w/2+.3])};
+ if(!inOther(L/2+.5,0))endWall(L/2,1);
+ if(!inOther(-L/2-.5,0)){const[fx,fz]=toW(o,-L/2-.6,0);if(tHh(fx,fz)-o.y<hw){// open mouth: fill between the arch and the ground above
+   const pos=[],m=16,zs=w/2+.35;for(let i=0;i<m;i++){const z0=-zs+2*zs*i/m,z1=-zs+2*zs*(i+1)/m,ay=z=>Math.abs(z)<ar?hw+Math.sqrt(ar*ar-z*z):0,sy=z=>{const[wx,wz]=toW(o,-L/2,z);return tH(wx,wz)-o.y};const a0=ay(z0),a1=ay(z1),s0=Math.max(sy(z0),a0),s1=Math.max(sy(z1),a1);pos.push(-L/2,a0,z0,-L/2,a1,z1,-L/2,s1,z1,-L/2,a0,z0,-L/2,s1,z1,-L/2,s0,z0)}
+   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();R.parts.push([g,RK])}else endWall(-L/2,-1)}
+ if((o.o.lt|0)===0){for(let x=-L/2+1.5;x<L/2;x+=6){R.lights.push([x,hw+.6,0]);Sp(R,.1,LAMPM,x,hw+ar-.25,0,1,1,1,8,6)}}
+ // ground over the tunnel, drawn like the real ground
+ if(typeof Hm!=='undefined'){const nx=Math.max(2,Math.ceil(L/.5))+1,zs=w/2+.35,nz=Math.max(2,Math.ceil(2*zs/.5))+1,P2=[],S1=[],S2b=[],TC=[],idx=[],earlier=(typeof objs!=='undefined'?objs:[]).filter((q,i)=>q.t==='cave'&&q!==o&&i<me&&q.p);
+  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const lx=-L/2+L*i/(nx-1),lz=-zs+2*zs*j/(nz-1),[wx,wz]=toW(o,lx,lz),gi=clamp(Math.round(wx+HALF),0,SIZE),gj=clamp(Math.round(wz+HALF),0,SIZE),k=gj*N+gi;P2.push(wx,tH(wx,wz),wz);for(let c=0;c<4;c++){S1.push(SPL[k*4+c]);S2b.push(SPL2[k*4+c]);TC.push(TCOL[k*4+c])}}
+  const roofY=o.y+hw+ar+.05;for(let j=0;j<nz-1;j++)for(let i=0;i<nx-1;i++){const a=j*nx+i,b=a+1,c=a+nx,d=c+1,mx=(P2[a*3]+P2[d*3])/2,mz=(P2[a*3+2]+P2[d*3+2])/2;if(earlier.some(q=>caveIn(q,mx,mz,0)))continue;if(Math.max(P2[a*3+1],P2[b*3+1],P2[c*3+1],P2[d*3+1])<roofY)continue;idx.push(a,c,b,b,c,d)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P2,3));g.setAttribute('splat',new THREE.Float32BufferAttribute(S1,4));g.setAttribute('splat2',new THREE.Float32BufferAttribute(S2b,4));g.setAttribute('tcol',new THREE.Float32BufferAttribute(TC,4));g.setIndex(idx);g.computeVertexNormals();
+  const me2=new THREE.Mesh(g,CAVETOP);me2.receiveShadow=true;me2.castShadow=false;me2.matrixAutoUpdate=false;const mtx=new THREE.Matrix4().compose(new THREE.Vector3(o.x,o.y,o.z),new THREE.Quaternion().setFromAxisAngle(UP,o.r),new THREE.Vector3(1,1,1)).invert();me2.matrix.copy(mtx);R.extra.push(me2)}
+ return R}
+function caveTick(){const C=objs.filter(o=>o.t==='cave');if(!C.length)return;const sig=C.map(o=>[o.x,o.y,o.z,o.r,o.p.L,o.p.w].map(v=>(+v).toFixed(2)).join()).join('|')+'#'+tEdit;if(sig===caveSig)return;caveSig=sig;for(const o of C){buildObj(o)}updHoles();grassForce=true}
+setInterval(()=>{try{caveTick()}catch(e){console.warn(e)}},800);
 
 /* ================= elevators and escalators ================= */
 let MOVT=0,elevUI=null,elevCur=null;

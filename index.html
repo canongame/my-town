@@ -826,7 +826,7 @@ function genSubway(o){const R=nr(),dep=o.p.dep,Wd=2.4,ns=Math.ceil(dep/.17),tr=.
  B(R,x0,.3,Wd+.6,ST,x0/2,-.3,0);flightX(R,ST,xB,1,0,Wd,-dep,0,ns,tr,false);B(R,3,.3,Wd+.6,ST,xB-1.5,-dep-.3,0);
  const xc=Math.max(xE,xB+run*Math.max(0,dep-2.5)/dep);R.floors=[{x0:xE,x1:x0,z0:-(Wd/2+.3),z1:Wd/2+.3,y:-dep}];R.extra=[];R.patch=1;const rtop=xc>xE?Math.max(-.6,minGround(o,xE,xc,-(Wd/2+.3),Wd/2+.3)-.12):0;
  for(const sz of[-1,1]){B(R,x0-xc,dep+.3,.3,WL,(x0+xc)/2,-dep-.3,sz*(Wd/2+.15));if(xc>xE)B(R,xc-xE,dep+.3+rtop,.3,WL,(xc+xE)/2,-dep-.3,sz*(Wd/2+.15));cylBetween(R,MT,[xB,-dep+.9,sz*(Wd/2-.05)],[0,.9,sz*(Wd/2-.05)],.03)}
- {let open=false;if(o.x!==undefined){const[wx,wz]=toW(o,xE-.6,0);open=!!spaceAt(o,wx,wz,o.y-dep)}if(!open)B(R,.3,dep+.3+rtop,Wd+.6,WL,xE-.15,-dep-.3,0)}
+ {let open=false;if(o.x!==undefined){const[wx,wz]=toW(o,xE-.6,0);open=!!spaceAt(o,wx,wz,o.y-dep)||isVoid(wx,o.y-dep+.6,wz)}if(!open)B(R,.3,dep+.3+rtop,Wd+.6,WL,xE-.15,-dep-.3,0)}
  if(xc>xE){const rt=Math.max(-.6,minGround(o,xE,xc,-(Wd/2+.3),Wd/2+.3)-.12);R.roofs=[{x0:xE,x1:xc,z0:-(Wd/2+.3),z1:Wd/2+.3,y:rt}];R.patch=1;R.extra.push(terrainPatch(o,xE,xc,-(Wd/2+.3),Wd/2+.3,rt));B(R,xc-xE,.3,Wd+.6,PV,(xc+xE)/2,rt-.3,0);B(R,xc-xE,.02,Wd,M('plaster','#efede8'),(xc+xE)/2,rt-.32,0,0)}
  if((o.o.st|0)===1){// brick entrance building with a square opening, tiled inside, name board on top
   const BR=M('brick',o.c3||'#c9c7a4'),TL=M('marble','#e9e7df'),CP=M('concrete','#8d8f8e'),hx0=xc-.4,hx1=x0+.1,hl=hx1-hx0,hm=(hx0+hx1)/2,bh=3.4,bw=Wd+1.6,oh=2.55;
@@ -842,7 +842,7 @@ function genSubway(o){const R=nr(),dep=o.p.dep,Wd=2.4,ns=Math.ceil(dep/.17),tr=.
  R.lights.push([xB-1.5,-dep+2.4,0],[hm,2.3,0]);B(R,.8,.04,.8,LMB,xB-1.5,-dep+2.62,0,0);if(xc>xE)B(R,.8,.04,.4,LMB,(xc+xE)/2,-.36,0,0);B(R,.8,.04,.8,LMB,hm,2.56,0,0);return R}
 function genUgRoom(o){const R=nr(),{w,d,dep}=o.p,rt=minGround(o,-w/2,w/2,-d/2,d/2)-.12,h=Math.max(2,Math.min(o.p.h,dep+rt-.25)),WL=M('marble',o.c),FL=M('paver',o.c2),PV=M('paver',o.c3),LMB=lampMat(1,o.lc);R.hole=[{x:0,z:0,hw:w/2,hd:d/2}];const rc={x0:-w/2,x1:w/2,z0:-d/2,z1:d/2};R.floors=[{...rc,y:-dep}];if((o.o.ce|0)===0){R.roofs=[{...rc,y:rt}];R.patch=1;R.extra=[terrainPatch(o,-w/2,w/2,-d/2,d/2,rt)]}
  B(R,w,.3,d,FL,0,-dep-.3,0);if((o.o.ce|0)===0){B(R,w,Math.max(.1,dep+rt-h),d,PV,0,-dep+h,0);B(R,w,.02,d,M('plaster','#efede8'),0,-dep+h-.02,0,0)}
- const sd=[['wf',0,d/2-.15,w,.3],['wb',0,-d/2+.15,w,.3],['wr',w/2-.15,0,.3,d],['wl',-w/2+.15,0,.3,d]];for(const[k,x,z,lx,lz]of sd)if((o.o[k]|0)===0){const along=lx>lz,L=along?lx:lz,n=Math.max(1,Math.round(L/.5)),sl=L/n;for(let i=0;i<n;i++){const u=-L/2+(i+.5)*sl,px=along?u:x+Math.sign(x)*.5,pz=along?z+Math.sign(z)*.5:u;if(o.x!==undefined){const[wx,wz]=toW(o,px,pz);if(spaceAt(o,wx,wz,o.y-dep))continue}B(R,along?sl+.01:lx,dep+rt,along?lz:sl+.01,WL,along?u:x,-dep,along?z:u)}}R.patch=1;
+ const sd=[['wf',0,d/2-.15,w,.3],['wb',0,-d/2+.15,w,.3],['wr',w/2-.15,0,.3,d],['wl',-w/2+.15,0,.3,d]];for(const[k,x,z,lx,lz]of sd)if((o.o[k]|0)===0){const along=lx>lz,L=along?lx:lz,n=Math.max(1,Math.round(L/.5)),sl=L/n;for(let i=0;i<n;i++){const u=-L/2+(i+.5)*sl,px=along?u:x+Math.sign(x)*.5,pz=along?z+Math.sign(z)*.5:u;if(o.x!==undefined){const[wx,wz]=toW(o,px,pz);if(spaceAt(o,wx,wz,o.y-dep)||isVoid(wx,o.y-dep+.6,wz))continue}B(R,along?sl+.01:lx,dep+rt,along?lz:sl+.01,WL,along?u:x,-dep,along?z:u)}}R.patch=1;
  const n=Math.max(1,Math.min(3,Math.round(Math.max(w,d)/6)));for(let i=0;i<n;i++){const f=(i+.5)/n-.5,x=w>=d?f*w:0,z=w>=d?0:f*d;R.lights.push([x,-dep+h-.4,z]);B(R,1.1,.04,.3,LMB,x,-dep+h-.07,z,0)}return R}
 function genUgWall(o){const R=nr();B(R,o.p.w,o.p.h,.3,M('marble',o.c),0,-o.p.h,0);return R}
 function genUgCeil(o){const R=nr(),rt=minGround(o,-o.p.w/2,o.p.w/2,-o.p.d/2,o.p.d/2)-.12;R.roofs=[{x0:-o.p.w/2,x1:o.p.w/2,z0:-o.p.d/2,z1:o.p.d/2,y:rt}];R.patch=1;R.extra=[terrainPatch(o,-o.p.w/2,o.p.w/2,-o.p.d/2,o.p.d/2,rt)];B(R,o.p.w,.3,o.p.d,M('paver',o.c),0,rt-.3,0);B(R,o.p.w,.02,o.p.d,M('plaster','#efede8'),0,rt-.32,0,0);return R}
@@ -1027,10 +1027,10 @@ const S={
  tower:{n:'円形のタワービル',k:'家・ビル',g:genTower,p:{r:['半径',5,16,8,.5],fl:['階数',3,30,12,1],h:['1階の高さ',3,4.2,3.4,.1],lt:LTP},o:{lon:STO.lon},cl:['床・柱','ガラス','窓枠'],d:{m:'concrete',c:'#d8d6d0',c2:'#8fb7cf',c3:'#5d646b',o:{}}},
  station:{n:'駅舎',k:'駅',g:genStation,p:{w:['横幅',12,40,22,.5],d:['奥行き',8,20,12,.5],h:['高さ',5,12,7,.1]},o:{gate:['改札',['あり','なし']],roof:['屋根',['かまぼこ','平ら']]},m:['plaster','brick','concrete','stone','siding'],cl:['壁','屋根','窓わく'],d:{m:'plaster',c:'#efe9dd',c2:'#5b6b7a',c3:'#3d4a58',tx:'みなと駅',o:{}}},
  subway:{n:'地下鉄の入口',k:'駅',ug:1,g:genSubway,p:{dep:['深さ',3,8,4.5,.1]},o:{st:['見た目',['ガラスの屋根','レンガの建物']]},cl:['屋根','地下の壁','レンガ'],d:{m:'metal',c:'#3d4a58',c2:'#d9d4c8',c3:'#c9c7a4',tx:'みなと駅',o:{}}},
- ugroom:{n:'地下通路・地下の部屋',k:'駅',ug:1,g:genUgRoom,p:{w:['横幅',2,30,4,.5],d:['奥行き',2,30,8,.5],h:['天井の高さ',2.4,6,3,.1],dep:['深さ',2.7,10,3.5,.1]},o:{wf:['前の壁',['あり','なし']],wb:['後ろの壁',['あり','なし']],wr:['右の壁',['あり','なし']],wl:['左の壁',['あり','なし']],ce:['天井',['あり','なし']]},cl:['壁','床','上の地面'],d:{m:'marble',c:'#e4e0d6',c2:'#b9b4aa',c3:'#a9a49b',o:{}}},
- ugwall:{n:'地下の壁',k:'駅',ug:1,g:genUgWall,p:{w:['横幅',.5,20,4,.1],h:['高さ',1,10,3.5,.1]},cl:['色'],d:{m:'marble',c:'#e4e0d6'}},
- ugceil:{n:'地下の天井',k:'駅',ug:1,g:genUgCeil,p:{w:['横幅',1,20,4,.5],d:['奥行き',1,20,4,.5]},cl:['上の地面の色'],d:{m:'paver',c:'#a9a49b'}},
- ugfloor:{n:'地下の床',k:'駅',ug:1,g:genUgFloor,p:{w:['横幅',1,20,4,.5],d:['奥行き',1,20,4,.5],dep:['深さ',2.5,10,3.5,.1]},cl:['色'],d:{m:'paver',c:'#b9b4aa'}},
+ ugroom:{n:'地下通路・地下の部屋',k:'地下',ug:1,g:genUgRoom,p:{w:['横幅',2,30,4,.5],d:['奥行き',2,30,8,.5],h:['天井の高さ',2.4,6,3,.1],dep:['深さ',2.7,10,3.5,.1]},o:{wf:['前の壁',['あり','なし']],wb:['後ろの壁',['あり','なし']],wr:['右の壁',['あり','なし']],wl:['左の壁',['あり','なし']],ce:['天井',['あり','なし']]},cl:['壁','床','上の地面'],d:{m:'marble',c:'#e4e0d6',c2:'#b9b4aa',c3:'#a9a49b',o:{}}},
+ ugwall:{n:'地下の壁',k:'地下',ug:1,g:genUgWall,p:{w:['横幅',.5,20,4,.1],h:['高さ',1,10,3.5,.1]},cl:['色'],d:{m:'marble',c:'#e4e0d6'}},
+ ugceil:{n:'地下の天井',k:'地下',ug:1,g:genUgCeil,p:{w:['横幅',1,20,4,.5],d:['奥行き',1,20,4,.5]},cl:['上の地面の色'],d:{m:'paver',c:'#a9a49b'}},
+ ugfloor:{n:'地下の床',k:'地下',ug:1,g:genUgFloor,p:{w:['横幅',1,20,4,.5],d:['奥行き',1,20,4,.5],dep:['深さ',2.5,10,3.5,.1]},cl:['色'],d:{m:'paver',c:'#b9b4aa'}},
  gate:{n:'改札',k:'駅',g:genGate,p:{n:['通路の数',1,8,4,1]},cl:['色'],d:{m:'paint',c:'#d8dcdf'}},
  ticketm:{n:'券売機',k:'駅',g:genTicketM,p:{n:['台数',1,5,3,1]},cl:['色'],d:{m:'paint',c:'#e8ebee'}},
  board:{n:'発車標',k:'駅',g:genBoard,p:{},o:{st:['つけかた',['つり下げ','スタンド']]},cl:['色'],d:{m:'paint',c:'#25282d',tx:'普通  10:24  みなと'}},
@@ -1040,6 +1040,9 @@ const S={
  train:{n:'電車',k:'駅',g:genTrain,p:{cars:['両数',1,6,3,1],dist:['走るきょり',10,300,80,5]},o:{mv:['うごき',['止まったまま','行ったり来たり']]},cl:['車体','ライン'],d:{m:'paint',c:'#dfe3e6',c2:'#2e8b57',tx:'普通 みなと',o:{mv:1}}},
  wc:{n:'公衆トイレ',k:'駅',g:genWC,p:{w:['横幅',6,12,7,.5],d:['奥行き',4,8,5,.5]},m:['plaster','brick','concrete','siding'],cl:['壁','しきり'],d:{m:'plaster',c:'#e9e4da',c2:'#8fb3c9',o:{}}},
  cave:{n:'トンネル（洞窟）',k:'地形',ug:1,g:genCave,p:{L:['長さ',1,60,6,.1],w:['幅',2,6,2.8,.1]},o:{lt:['あかり',['あり','なし']]},cl:['壁','床'],d:{m:'rock',c:'#8a7f72',c2:'#6f665c',o:{}}},
+ vfloor:{n:'床パネル',k:'地下',g:o=>{const R=nr();B(R,o.p.w,.08,o.p.d,M(o.m,o.c),0,0,0);return R},p:{w:['横幅',.5,12,2,.5],d:['奥行き',.5,12,2,.5]},m:['paver','marble','wood','concrete','tile','stone'],cl:['色'],d:{m:'paver',c:'#b9b4aa'}},
+ vwall:{n:'壁パネル',k:'地下',g:o=>{const R=nr();B(R,o.p.w,o.p.h,.15,M(o.m,o.c),0,0,0);return R},p:{w:['横幅',.5,12,2,.5],h:['高さ',.5,6,2.5,.1]},m:['marble','plaster','concrete','brick','stone','wood','tile'],cl:['色'],d:{m:'marble',c:'#e4e0d6'}},
+ vceil:{n:'天井パネル',k:'地下',g:o=>{const R=nr(),h=o.p.h;B(R,o.p.w,.1,o.p.d,M(o.m,o.c),0,h,0);if((o.o.lt|0)===0){const LMB=lampMat(1,o.lc);B(R,Math.min(1.2,o.p.w*.6),.04,.3,LMB,0,h-.04,0,0);R.lights.push([0,h-.4,0])}return R},p:{w:['横幅',.5,12,2,.5],d:['奥行き',.5,12,2,.5],h:['天井の高さ',1.5,6,2.5,.1]},o:{lt:['あかり',['あり','なし']]},m:['plaster','marble','concrete','wood'],cl:['色'],d:{m:'plaster',c:'#efede8',o:{}}},
  toilet:{n:'トイレ（便器）',k:'家具',g:genToilet,p:{},cl:['色'],d:{m:'marble',c:'#f6f6f4'}},
  wsink:{n:'洗面台',k:'家具',g:genWSink,p:{},o:{st:['形',['収納つき','ペデスタル']]},cl:['色'],d:{m:'marble',c:'#f6f6f4',o:{}}},
  escal:{n:'エスカレーター',k:'家具',noclip:1,g:genEsc,p:{rise:['高さ',1,6,3,.1]},o:{fit:['高さの決め方',['建物の階に合わせる','スライダーで決める']]},cl:['本体','手すり'],d:{m:'metal',c:'#9aa0a6',c2:'#1d1f22',o:{}}},
@@ -1128,7 +1131,7 @@ const S={
  prism:{n:'三角',k:'かたち',g:genPrism,p:{w:['横幅',.2,16,2,.1],h:['高さ',.1,8,1,.05],d:['奥行き',.2,16,2,.1]},m:ALLM,cl:['色'],d:{m:'tile',c:'#9c3b2e'}},
 };
 document.fonts&&document.fonts.ready.then(()=>{if(typeof objs!=='undefined')objs.filter(o=>o.tx).forEach(buildObj)});
-const CATS=['家・ビル','お店・公共','和風','道路・交通','駅','公園','外まわり','家具','リアル','かたち'];
+const CATS=['家・ビル','お店・公共','和風','道路・交通','駅','地下','公園','外まわり','家具','リアル','かたち'];
 function newObj(t){const s=S[t],o={t,x:0,y:0,z:0,r:0,p:{},o:{},m:s.d.m,m2:s.d.m2,c:s.d.c,c2:s.d.c2,c3:s.d.c3,g:1};for(const k in s.p)o.p[k]=s.p[k][3];for(const k in s.o||{})o.o[k]=0;Object.assign(o.o,s.d.o||{});if('tx'in s.d)o.tx=s.d.tx;return o}
 const cloneData=o=>JSON.parse(JSON.stringify({t:o.t,x:o.x,y:o.y,z:o.z,r:o.r,p:o.p,o:o.o,m:o.m,m2:o.m2,c:o.c,c2:o.c2,c3:o.c3,sc:o.sc,lc:o.lc,g:o.g,tx:o.tx,wo:o.wo&&o.wo.length?o.wo:undefined,wl2:o.wl2,wl2wn:o.wl2wn,iw:o.iw,iwc:o.iwc,iwd:o.iwd}));
 
@@ -1187,30 +1190,36 @@ function genPlant(pl){if(pl.t==='big')pl={...pl,t:'tree',s:pl.s*1.8};else if(pl.
 
 /* ================= terrain & water ================= */
 const ASSET_DIR='models/';const SIZE=256,N=SIZE+1,HALF=SIZE/2,WATER_Y=-.35;
+const VOID=new Set(),VK=(i,j,k)=>((i+512)*2048+(j+1024))*1024+(k+512),isVoid=(x,y,z)=>VOID.size>0&&VOID.has(VK(Math.floor(x),Math.floor(y*2),Math.floor(z)));
 const DRY=new Uint8Array(N*N),DRYTEX=new THREE.DataTexture(DRY,N,N,THREE.RedFormat,THREE.UnsignedByteType);DRYTEX.magFilter=DRYTEX.minFilter=THREE.LinearFilter;DRYTEX.unpackAlignment=1;DRYTEX.needsUpdate=true;
-const Hm=new Float32Array(N*N),SPL=new Float32Array(N*N*4),SPL2=new Float32Array(N*N*4),TCOL=new Float32Array(N*N*4);
-const tGeo=new THREE.PlaneGeometry(SIZE,SIZE,SIZE,SIZE);tGeo.rotateX(-PI/2);tGeo.setAttribute('splat',new THREE.BufferAttribute(SPL,4));tGeo.setAttribute('splat2',new THREE.BufferAttribute(SPL2,4));tGeo.setAttribute('tcol',new THREE.BufferAttribute(TCOL,4));
+const Hm=new Float32Array(N*N),SPL=new Float32Array(N*N*4),SPL2=new Float32Array(N*N*4),SPL3=new Float32Array(N*N*4),TCOL=new Float32Array(N*N*4);
+const tGeo=new THREE.PlaneGeometry(SIZE,SIZE,SIZE,SIZE);tGeo.rotateX(-PI/2);tGeo.setAttribute('splat',new THREE.BufferAttribute(SPL,4));tGeo.setAttribute('splat2',new THREE.BufferAttribute(SPL2,4));tGeo.setAttribute('splat3',new THREE.BufferAttribute(SPL3,4));tGeo.setAttribute('tcol',new THREE.BufferAttribute(TCOL,4));
 const tMat=new THREE.MeshStandardMaterial({roughness:.96,metalness:0});
 const flatN=()=>{const c=document.createElement('canvas');c.width=c.height=2;const g=c.getContext('2d');g.fillStyle='rgb(128,128,255)';g.fillRect(0,0,2,2);const t=new THREE.Texture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.needsUpdate=true;return t};
 const TN={grass:flatN(),soil:flatN(),sand:flatN(),pave:flatN(),rock:flatN()};
 tMat.onBeforeCompile=sh=>{sh.uniforms.uDry={value:DRYTEX};sh.uniforms.tGn={value:TN.grass};sh.uniforms.tDn={value:TN.soil};sh.uniforms.tSn={value:TN.sand};sh.uniforms.tPn={value:TN.pave};sh.uniforms.tRn={value:TN.rock};sh.uniforms.tR={value:TX.rock};sh.uniforms.tG={value:TX.grass};sh.uniforms.tD={value:TX.soil};sh.uniforms.tS={value:TX.sand};sh.uniforms.tP={value:TX.pave};
- sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 splat;\nattribute vec4 splat2;\nattribute vec4 tcol;\nvarying vec4 vSplat;\nvarying vec4 vSplat2;\nvarying vec4 vTcol;\nvarying vec2 vWuv;\nvarying vec3 vTn;\nvarying float vWy;').replace('#include <begin_vertex>','#include <begin_vertex>\nvSplat=splat;\nvSplat2=splat2;\nvTcol=tcol;\nvWuv=(modelMatrix*vec4(position,1.)).xz;\nvTn=normal;\nvWy=position.y;');
- sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D tG,tD,tS,tP,tR,tGn,tDn,tSn,tPn,tRn,uDry;\nvarying vec4 vSplat;\nvarying vec4 vSplat2;\nvarying vec4 vTcol;\nfloat gh2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nvarying vec2 vWuv;\nvarying vec3 vTn;\nvarying float vWy;').replace('#include <map_fragment>',`
+ sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 splat;\nattribute vec4 splat2;\nattribute vec4 splat3;\nattribute vec4 tcol;\nvarying vec4 vSplat;\nvarying vec4 vSplat2;\nvarying vec4 vSplat3;\nvarying vec4 vTcol;\nvarying vec2 vWuv;\nvarying vec3 vTn;\nvarying float vWy;').replace('#include <begin_vertex>','#include <begin_vertex>\nvSplat=splat;\nvSplat2=splat2;\nvSplat3=splat3;\nvTcol=tcol;\nvWuv=(modelMatrix*vec4(position,1.)).xz;\nvTn=normal;\nvWy=position.y;');
+ sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D tG,tD,tS,tP,tR,tGn,tDn,tSn,tPn,tRn,uDry;\nvarying vec4 vSplat;\nvarying vec4 vSplat2;\nvarying vec4 vSplat3;\nvarying vec4 vTcol;\nfloat gh2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nvarying vec2 vWuv;\nvarying vec3 vTn;\nvarying float vWy;').replace('#include <map_fragment>',`
   vec2 u4=vWuv/4.;vec3 g=mix(texture2D(tG,u4).rgb,texture2D(tG,u4*.21+.37).rgb,.4);vec3 dd=mix(texture2D(tD,u4).rgb,texture2D(tD,u4*.27+.1).rgb,.3);vec3 ss=texture2D(tS,u4).rgb;vec3 pp=texture2D(tP,vWuv/3.).rgb;
-  vec4 w=max(vSplat,vec4(0.)),w2=max(vSplat2,vec4(0.));float wsum=max(.001,dot(w,vec4(1.))+dot(w2,vec4(1.)));w/=wsum;w2/=wsum;float mac=texture2D(tG,vWuv/97.).g;g*=mix(vec3(.86,.9,.8),vec3(1.12,1.08,.92),smoothstep(.25,.55,mac));vec3 base=g*w.x+dd*w.y+ss*w.z+pp*w.w;
+  vec4 w=max(vSplat,vec4(0.)),w2=max(vSplat2,vec4(0.)),w3=max(vSplat3,vec4(0.));float wsum=max(.001,dot(w,vec4(1.))+dot(w2,vec4(1.))+dot(w3,vec4(1.)));w/=wsum;w2/=wsum;w3/=wsum;float mac=texture2D(tG,vWuv/97.).g;g*=mix(vec3(.86,.9,.8),vec3(1.12,1.08,.92),smoothstep(.25,.55,mac));vec3 base=g*w.x+dd*w.y+ss*w.z+pp*w.w;
   if(w2.x+w2.y+w2.z+w2.w>.002){
    vec2 bq=vWuv*vec2(2.2,4.4);float br=floor(bq.y);bq.x+=mod(br,2.)*.5;vec2 bf=fract(bq),bi=floor(bq);float bm=step(.06,bf.x)*step(.08,bf.y);vec3 bc=mix(vec3(.72,.7,.66),vec3(.6,.22,.14)*(.78+.4*gh2(bi))*(.9+.2*texture2D(tD,vWuv/2.).r),bm);
    vec2 tq=vWuv*2.;vec2 tf=fract(tq),ti=floor(tq);float tm=step(.03,tf.x)*step(.03,tf.y)*step(tf.x,.97)*step(tf.y,.97);vec3 tc=mix(vec3(.55,.55,.53),vec3(.86,.85,.82)*(.94+.1*gh2(ti))*(.95+.1*texture2D(tS,vWuv/2.).r),tm);
    vec3 gv=texture2D(tR,vWuv/1.3).rgb;float gl=dot(gv,vec3(.33));gv=vec3(gl)*vec3(1.08,1.04,1.)*(.85+.3*gh2(floor(vWuv*14.)));
    float sn=texture2D(tG,vWuv/9.).g;vec3 sc=vec3(.93,.95,1.)*(.9+.1*sn)+(gh2(floor(vWuv*60.))>.985?.08:0.);
    base+=bc*w2.x+tc*w2.y+gv*w2.z+sc*w2.w;}
+  if(w3.x+w3.y+w3.z>.002){
+   vec2 fq=vWuv/3.*8.;float fr=floor(fq.y);fq.x+=mod(fr,2.)*.5;vec2 ff=fract(fq),fi=floor(fq);float fm=step(.05,ff.x)*step(.05,ff.y);vec3 fc=mix(vec3(.24,.23,.21),vec3(.80,.77,.71)*(.78+.32*gh2(fi))*(.9+.2*texture2D(tS,vWuv/3.).r),fm);
+   vec3 ac=vec3(.25,.255,.262)*(.82+.32*texture2D(tS,vWuv/1.7).r)+(gh2(floor(vWuv*40.))>.93?.05:0.);
+   float pl=floor(vWuv.y/.16);vec2 pq=vec2(vWuv.x/1.8+gh2(vec2(pl,3.))*7.,vWuv.y/.16);float pg=step(.06,fract(pq.y))*step(.015,fract(pq.x));vec3 wd=mix(vec3(.16,.11,.07),vec3(.58,.40,.25)*(.8+.35*gh2(vec2(pl,floor(pq.x))))*(.85+.3*texture2D(tD,vec2(vWuv.x*.12,vWuv.y*2.)).r),pg);
+   base+=fc*w3.x+ac*w3.y+wd*w3.z;}
   if(vTcol.a>.01){float lu=dot(base,vec3(.299,.587,.114));base=mix(base,clamp(vTcol.rgb*(.8+.75*(lu-.33)),0.,1.),vTcol.a);}
-  float rk=smoothstep(.82,.62,normalize(vTn).y)*(1.-w.w-w2.x-w2.y-w2.w);vec3 rc=texture2D(tR,vWuv/5.).rgb;base=mix(base,rc,rk);
+  float rk=smoothstep(.82,.62,normalize(vTn).y)*(1.-w.w-w2.x-w2.y-w2.w-w3.x-w3.y-w3.z);vec3 rc=texture2D(tR,vWuv/5.).rgb;base=mix(base,rc,rk);
   float uw=smoothstep(-.2,-1.6,vWy)*(1.-step(.5,texture2D(uDry,(vWuv+vec2(${(HALF+.5).toFixed(1)}))/${N.toFixed(1)}).r));base=mix(base,base*vec3(.45,.78,.82),uw);diffuseColor.rgb*=base;`).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
   {vec2 q4=vWuv/4.;vec4 ww=max(vSplat,vec4(0.));ww/=max(.001,dot(ww,vec4(1.)));
-   vec4 ww2=max(vSplat2,vec4(0.));float ws2=max(.001,dot(max(vSplat,vec4(0.)),vec4(1.))+dot(ww2,vec4(1.)));ww=max(vSplat,vec4(0.))/ws2;ww2/=ws2;
-   vec3 tn=(texture2D(tGn,q4).xyz*2.-1.)*ww.x+(texture2D(tDn,q4).xyz*2.-1.)*ww.y+(texture2D(tSn,q4).xyz*2.-1.)*ww.z+(texture2D(tPn,vWuv/3.).xyz*2.-1.)*ww.w+vec3(0.,0.,1.)*(ww2.x+ww2.y+ww2.z+ww2.w);
-   float rk2=smoothstep(.82,.62,normalize(vTn).y)*(1.-ww.w-ww2.x-ww2.y-ww2.w);tn=mix(tn,texture2D(tRn,vWuv/5.).xyz*2.-1.,rk2);tn.xy*=.85;
+   vec4 ww2=max(vSplat2,vec4(0.)),ww3=max(vSplat3,vec4(0.));float ws2=max(.001,dot(max(vSplat,vec4(0.)),vec4(1.))+dot(ww2,vec4(1.))+dot(ww3,vec4(1.)));ww=max(vSplat,vec4(0.))/ws2;ww2/=ws2;ww3/=ws2;
+   vec3 tn=(texture2D(tGn,q4).xyz*2.-1.)*ww.x+(texture2D(tDn,q4).xyz*2.-1.)*ww.y+(texture2D(tSn,q4).xyz*2.-1.)*ww.z+(texture2D(tPn,vWuv/3.).xyz*2.-1.)*ww.w+vec3(0.,0.,1.)*(ww2.x+ww2.y+ww2.z+ww2.w+ww3.x+ww3.y+ww3.z);
+   float rk2=smoothstep(.82,.62,normalize(vTn).y)*(1.-ww.w-ww2.x-ww2.y-ww2.w-ww3.x-ww3.y-ww3.z);tn=mix(tn,texture2D(tRn,vWuv/5.).xyz*2.-1.,rk2);tn.xy*=.85;
    vec3 Nw=normalize(vTn),Tw=normalize(vec3(1.,0.,0.)-Nw*Nw.x),Bw=cross(Tw,Nw);vec3 wn=normalize(Tw*tn.x+Bw*tn.y+Nw*max(tn.z,.25));normal=normalize((viewMatrix*vec4(wn,0.)).xyz);}`)};
 // basements: the ground (and water) is cut away inside their footprint
 const HOLES={o:{value:Array.from({length:64},()=>new THREE.Vector4())},s:{value:Array.from({length:64},()=>new THREE.Vector2())},n:{value:0},list:[]};
@@ -1220,29 +1229,29 @@ function holeify(m){const prev=m.onBeforeCompile;m.onBeforeCompile=(sh,r)=>{if(p
  const pk=m.customProgramCacheKey&&m.customProgramCacheKey!==THREE.Material.prototype.customProgramCacheKey?m.customProgramCacheKey.bind(m):()=>'';m.customProgramCacheKey=()=>'hole'+pk()}
 function inHole(x,z){for(const h of HOLES.list){const dx=x-h.x,dz=z-h.z,lx=h.c*dx-h.s*dz,lz=h.s*dx+h.c*dz;if(Math.abs(lx)<h.hw&&Math.abs(lz)<h.hd)return true}return false}
 const dryAt=(x,z)=>{const fx=clamp(x+HALF,0,SIZE),fz=clamp(z+HALF,0,SIZE),i=Math.min(SIZE-1,Math.floor(fx)),j=Math.min(SIZE-1,Math.floor(fz)),u=fx-i,v=fz-j,a=DRY[j*N+i],b=DRY[j*N+i+1],c=DRY[(j+1)*N+i],d=DRY[(j+1)*N+i+1];return((a*(1-u)+b*u)*(1-v)+(c*(1-u)+d*u)*v)>127};
-const dryHere=(x,z)=>(HOLES.list.length>0&&inHole(x,z))||dryAt(x,z);
+const dryHere=(x,z)=>(HOLES.list.length>0&&inHole(x,z))||dryAt(x,z)||(VOID.size>0&&isVoid(x,P.y+.5,z));
 const tHh=(x,z)=>HOLES.list.length&&inHole(x,z)?-1e3:tH(x,z);
 function updHoles(){const L=[];if(typeof objs!=='undefined')for(const o of objs){const b=o.R&&o.R.bldg;if(b&&b.base&&L.length<64)L.push({x:o.x,z:o.z,c:Math.cos(o.r),s:Math.sin(o.r),hw:b.w/2-.03,hd:b.d/2-.03});if(o.R&&o.R.hole)for(const q of o.R.hole)if(L.length<64){const c=Math.cos(o.r),s2=Math.sin(o.r);L.push({x:o.x+q.x*c+q.z*s2,z:o.z-q.x*s2+q.z*c,c,s:s2,hw:q.hw,hd:q.hd})}}
  HOLES.list=L;HOLES.n.value=L.length;L.forEach((h,i)=>{HOLES.o.value[i].set(h.x,h.z,h.c,h.s);HOLES.s.value[i].set(h.hw,h.hd)})}
 const TOBC=tMat.onBeforeCompile;const CAVETOP=new THREE.MeshStandardMaterial({roughness:.96,metalness:0});CAVETOP.onBeforeCompile=TOBC;CAVETOP.customProgramCacheKey=()=>'cavetop';CAVETOP.polygonOffset=true;CAVETOP.polygonOffsetFactor=1;CAVETOP.polygonOffsetUnits=4;
-holeify(tMat);
+holeify(tMat);voidify(tMat);voidify(CAVETOP);
 const terrain=new THREE.Mesh(tGeo,tMat);terrain.receiveShadow=true;terrain.castShadow=true;scene.add(terrain);
 const water=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000).rotateX(-PI/2),WATERM);water.position.y=WATER_Y;water.renderOrder=2;scene.add(water);
-WATERM.normalMap.repeat.set(4000/7,4000/7);holeify(WATERM);{const prev=WATERM.onBeforeCompile;WATERM.onBeforeCompile=(sh,r)=>{prev.call(WATERM,sh,r);sh.uniforms.uDry={value:DRYTEX};sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uDry;').replace('void main() {','void main() {\n if(texture2D(uDry,(vHw+vec2('+(HALF+.5).toFixed(1)+'))/'+N.toFixed(1)+').r>.5)discard;')};}
+WATERM.normalMap.repeat.set(4000/7,4000/7);holeify(WATERM);voidify(WATERM);{const prev=WATERM.onBeforeCompile;WATERM.onBeforeCompile=(sh,r)=>{prev.call(WATERM,sh,r);sh.uniforms.uDry={value:DRYTEX};sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uDry;').replace('void main() {','void main() {\n if(texture2D(uDry,(vHw+vec2('+(HALF+.5).toFixed(1)+'))/'+N.toFixed(1)+').r>.5)discard;')};}
 function tH(x,z){const fx=x+HALF,fz=z+HALF;if(fx<0||fz<0||fx>SIZE||fz>SIZE)return -4;const i=Math.min(SIZE-1,Math.floor(fx)),j=Math.min(SIZE-1,Math.floor(fz)),u=fx-i,v=fz-j,k=j*N+i;
  return Hm[k]*(1-u)*(1-v)+Hm[k+1]*u*(1-v)+Hm[k+N]*(1-u)*v+Hm[k+N+1]*u*v}
 let tDirty=true;
-function syncTerrain(){const p=tGeo.attributes.position;for(let k=0;k<N*N;k++)p.setY(k,Hm[k]);p.needsUpdate=true;tGeo.computeVertexNormals();tGeo.attributes.splat.needsUpdate=true;tGeo.attributes.splat2.needsUpdate=true;tGeo.attributes.tcol.needsUpdate=true;tGeo.computeBoundingSphere();tDirty=false}
+function syncTerrain(){const p=tGeo.attributes.position;for(let k=0;k<N*N;k++)p.setY(k,Hm[k]);p.needsUpdate=true;tGeo.computeVertexNormals();tGeo.attributes.splat.needsUpdate=true;tGeo.attributes.splat2.needsUpdate=true;tGeo.attributes.splat3.needsUpdate=true;tGeo.attributes.tcol.needsUpdate=true;tGeo.computeBoundingSphere();tDirty=false}
 function islandH(x,z){const a=Math.atan2(z,x),d=Math.hypot(x,z),r=d*(1+.07*Math.sin(a*3+1)+.04*Math.sin(a*7));let h;
  if(r<88){h=.35+(pn(x/14,z/14,64,64,5)-.5)*.3;
   const hl=THREE.MathUtils.smoothstep(r,52,64)*(1-THREE.MathUtils.smoothstep(r,78,88));h+=hl*Math.max(0,fb(x/120+.5,z/120+.5,3,4,9)-.42)*9;
   const mz=Math.hypot(x+10,z+72),mt=Math.exp(-(mz*mz)/260)*13+Math.exp(-(mz*mz)/60)*4;h+=mt*(.8+fb(x/40+.5,z/40+.5,4,4,12)*.4)*(1-THREE.MathUtils.smoothstep(r,80,88))}
  else if(r<104){const t=(r-88)/16;h=.35-(t*t*(3-2*t))*2.7}else h=-2.35-(r-104)*.08;return[Math.max(-4,h),r]}
 function islandInit(){for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=i-HALF,z=j-HALF,[h,r]=islandH(x,z),k=j*N+i;Hm[k]=h;
- const sd=clamp((r-84)/4,0,1);SPL[k*4]=1-sd;SPL[k*4+1]=0;SPL[k*4+2]=sd;SPL[k*4+3]=0}SPL2.fill(0);TCOL.fill(0);DRY.fill(0);DRYTEX.needsUpdate=true;tDirty=true}
+ const sd=clamp((r-84)/4,0,1);SPL[k*4]=1-sd;SPL[k*4+1]=0;SPL[k*4+2]=sd;SPL[k*4+3]=0}SPL2.fill(0);SPL3.fill(0);TCOL.fill(0);DRY.fill(0);DRYTEX.needsUpdate=true;if(VOID.size){VOID.clear();setTimeout(rebuildVoids,0)}tDirty=true}
 function brush(cx,cz,r,fn){const i0=Math.max(0,Math.floor(cx+HALF-r)),i1=Math.min(SIZE,Math.ceil(cx+HALF+r)),j0=Math.max(0,Math.floor(cz+HALF-r)),j1=Math.min(SIZE,Math.ceil(cz+HALF+r));
  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const d=Math.hypot(i-HALF-cx,j-HALF-cz);if(d>r)continue;const w=(1-(d/r)**2)**2;fn(j*N+i,w,i,j)}tDirty=true}
-function paintAt(x,z,r,type,amt){brush(x,z,r,(k,w)=>{const a=Math.min(1,w*amt);for(let c=0;c<4;c++){SPL[k*4+c]+=((c===type?1:0)-SPL[k*4+c])*a;SPL2[k*4+c]+=((c+4===type?1:0)-SPL2[k*4+c])*a}})}
+function paintAt(x,z,r,type,amt){brush(x,z,r,(k,w)=>{const a=Math.min(1,w*amt);for(let c=0;c<4;c++){SPL[k*4+c]+=((c===type?1:0)-SPL[k*4+c])*a;SPL2[k*4+c]+=((c+4===type?1:0)-SPL2[k*4+c])*a;SPL3[k*4+c]+=((c+9===type?1:0)-SPL3[k*4+c])*a}})}
 // ground colour: tint what is painted there (strength 0 = natural colour)
 function tintAt(x,z,r,col,amt){const c=new THREE.Color(col);brush(x,z,r,(k,w)=>{const a=Math.min(1,w*amt);if(col){if(TCOL[k*4+3]<.02){TCOL[k*4]=c.r;TCOL[k*4+1]=c.g;TCOL[k*4+2]=c.b}TCOL[k*4]+=(c.r-TCOL[k*4])*a;TCOL[k*4+1]+=(c.g-TCOL[k*4+1])*a;TCOL[k*4+2]+=(c.b-TCOL[k*4+2])*a;TCOL[k*4+3]+=(1-TCOL[k*4+3])*a}else TCOL[k*4+3]+=(0-TCOL[k*4+3])*a})}
 function sculptAt(x,z,r,mode,amt,target){brush(x,z,r,(k,w,i,j)=>{if(mode==='up')Hm[k]+=w*amt;else if(mode==='down')Hm[k]-=w*amt;else if(mode==='flat')Hm[k]+=(target-Hm[k])*Math.min(1,w*amt*3);
@@ -1278,7 +1287,9 @@ function worldCols(o,R){const c=Math.cos(o.r),s=Math.sin(o.r);o.wc=R.cols.map(([
 function disposeTM(o){if(o._tm){o._tm.forEach(m=>{m.map&&m.map.dispose();m.dispose()});o._tm=[]}}
 function buildObj(o){if(o.mesh){scene.remove(o.mesh);disposeGroup(o.mesh)}disposeTM(o);CUR=o;let R;try{R=lookReal(o)||S[o.t].g(o)}finally{CUR=null}o.R=R;o.mesh=buildGroup(R);if(R.model)o.mesh.add(R.model);if(R.extra)for(const m of R.extra)o.mesh.add(m);o.elevS=null;o.mesh.traverse(m=>m.userData.obj=o);place3(o);scene.add(o.mesh);colsDirty=true;
  if(R.escSpawn){const L=R.escSpawn;o.o.esc=0;for(const sp of L){const[wx,wz]=toW(o,0,sp.z);addObj({t:'escal',x:wx,y:o.y+sp.y0,z:wz,r:o.r+(sp.dir>0?0:PI)})}escSig='';relinkEsc()}}
-function place3(o){if(S[o.t]&&S[o.t].ug&&o.t!=='cave'&&typeof Hm!=='undefined'){const g=tH(o.x,o.z);if(Math.abs(g-o.y)>.01){o.y=g;buildObj(o);return}}o.mesh.position.set(o.x,o.y,o.z);o.mesh.rotation.y=o.r;worldCols(o,o.R);colsDirty=true;if(o.R&&((o.R.bldg&&o.R.bldg.base)||o.R.hole||HOLES.list.length)){updHoles();grassForce=true}
+function place3(o){if(S[o.t]&&S[o.t].ug&&o.t!=='cave'&&typeof Hm!=='undefined'){const g=tH(o.x,o.z);if(Math.abs(g-o.y)>.01){o.y=g;buildObj(o);return}
+  if(o.t==='ugroom'&&typeof objs!=='undefined'&&objs.includes(o)){const fy=o.y-o.p.dep;let best=null;for(const[a,b]of[[o.p.w/2+.6,0],[-o.p.w/2-.6,0],[0,o.p.d/2+.6],[0,-o.p.d/2-.6]]){const[wx,wz]=toW(o,a,b);for(const q of objs){if(q===o||!q.R||!q.R.floors)continue;for(const f of q.R.floors){const qf=q.y+f.y;if(Math.abs(qf-fy)<4&&inRect(q,f,wx,wz,.05)&&(!best||Math.abs(qf-fy)<Math.abs(best-fy)))best=qf}}}
+   if(best!==null&&Math.abs(best-fy)>.03){const nd=+(o.y-best).toFixed(2);if(nd>=2.7&&nd<=10){o.p.dep=nd;buildObj(o);return}}}}o.mesh.position.set(o.x,o.y,o.z);o.mesh.rotation.y=o.r;worldCols(o,o.R);colsDirty=true;if(o.R&&((o.R.bldg&&o.R.bldg.base)||o.R.hole||HOLES.list.length)){updHoles();grassForce=true}
  if(S[o.t]&&S[o.t].k==='家具')clipFurn(o);else if(o.R&&o.R.bldg&&typeof objs!=='undefined')for(const f of objs)if(f!==o&&f.mesh&&S[f.t].k==='家具')clipFurn(f)}
 // tall furniture stops at the ceiling of the floor it stands on (the piece keeps its height; only the part above is hidden)
 const _fb=new THREE.Box3();
@@ -1297,26 +1308,26 @@ function removeObj(o){scene.remove(o.mesh);disposeGroup(o.mesh);disposeTM(o);obj
 function addPlant(d){const pl={t:d.t,x:d.x,y:d.y,z:d.z,r:d.r||0,s:d.s||1,c:d.c||PS[d.t].c,sd:d.sd||(Math.random()*1e9|0),g:d.g??1};if(d.tc)pl.tc=d.tc;plants.push(pl);buildPlant(pl);saveDirty=true;return pl}
 function removePlant(p){rpDirty=true;scene.remove(p.mesh);disposeGroup(p.mesh);plants=plants.filter(x=>x!==p);colsDirty=true;saveDirty=true}
 function clearAll(){rpDirty=true;objs.forEach(o=>{scene.remove(o.mesh);disposeGroup(o.mesh)});plants.forEach(p=>{scene.remove(p.mesh);disposeGroup(p.mesh)});objs=[];plants=[];colsDirty=true}
-function regroundAround(x,z,r){for(const p of plants)if(p.g&&Math.hypot(p.x-x,p.z-z)<r+.5){p.y=tH(p.x,p.z);placeP(p)}for(const o of objs)if(o.g&&!(S[o.t]&&S[o.t].ug)&&Math.hypot(o.x-x,o.z-z)<r+.5){o.y=tH(o.x,o.z);place3(o)}}
+function regroundAround(x,z,r){for(const p of plants)if(p.g&&Math.hypot(p.x-x,p.z-z)<r+.5){p.y=tH(p.x,p.z);placeP(p)}for(const o of objs)if(o.g&&!(S[o.t]&&S[o.t].ug)&&!isVoid(o.x,o.y+.25,o.z)&&Math.hypot(o.x-x,o.z-z)<r+.5){o.y=tH(o.x,o.z);place3(o)}}
 
 /* ================= save / undo ================= */
 const KEY='my-town-save-v2',KEY1='my-town-save-v1';
 const b64=u8=>{let s='';for(let i=0;i<u8.length;i+=8192)s+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));return btoa(s)};
 const unb64=b=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
 const r2=v=>Math.round(v*100)/100;
-function snapshot(){return{dr:DRY.slice(),h:Hm.slice(),s:SPL.slice(),s2:Uint8Array.from(SPL2,v=>Math.round(clamp(v,0,1)*255)),tc:Uint8Array.from(TCOL,v=>Math.round(clamp(v,0,1)*255)),o:objs.map(cloneData),p:plants.map(p=>({t:p.t,x:p.x,y:p.y,z:p.z,r:p.r,s:p.s,c:p.c,sd:p.sd,g:p.g,tc:p.tc}))}}
-function restore(sn){Hm.set(sn.h);if(sn.dr){DRY.set(sn.dr);DRYTEX.needsUpdate=true}SPL.set(sn.s);if(sn.s2)for(let k=0;k<SPL2.length;k++)SPL2[k]=sn.s2[k]/255;if(sn.tc)for(let k=0;k<TCOL.length;k++)TCOL[k]=sn.tc[k]/255;tDirty=true;clearAll();sn.o.forEach(addObj);sn.p.forEach(addPlant);sel=null;selP=null;renderPanel()}
+function snapshot(){return{vx:Array.from(VOID),dr:DRY.slice(),h:Hm.slice(),s:SPL.slice(),s2:Uint8Array.from(SPL2,v=>Math.round(clamp(v,0,1)*255)),s3:Uint8Array.from(SPL3,v=>Math.round(clamp(v,0,1)*255)),tc:Uint8Array.from(TCOL,v=>Math.round(clamp(v,0,1)*255)),o:objs.map(cloneData),p:plants.map(p=>({t:p.t,x:p.x,y:p.y,z:p.z,r:p.r,s:p.s,c:p.c,sd:p.sd,g:p.g,tc:p.tc}))}}
+function restore(sn){Hm.set(sn.h);if(sn.vx){VOID.clear();for(const k of sn.vx)VOID.add(k);rebuildVoids()}if(sn.dr){DRY.set(sn.dr);DRYTEX.needsUpdate=true}SPL.set(sn.s);if(sn.s2)for(let k=0;k<SPL2.length;k++)SPL2[k]=sn.s2[k]/255;if(sn.s3)for(let k=0;k<SPL3.length;k++)SPL3[k]=sn.s3[k]/255;if(sn.tc)for(let k=0;k<TCOL.length;k++)TCOL[k]=sn.tc[k]/255;tDirty=true;clearAll();sn.o.forEach(addObj);sn.p.forEach(addPlant);sel=null;selP=null;renderPanel()}
 const undoS=[];function pushUndo(){undoS.push(snapshot());if(undoS.length>15)undoS.shift();saveDirty=true}
 function undo(){const sn=undoS.pop();if(!sn){toast('もどせる操作がありません');return}restore(sn);toast('ひとつ前にもどしました')}
 function serialize(){const hi=new Int16Array(N*N);for(let k=0;k<N*N;k++)hi[k]=Math.round(Hm[k]*100);const si=new Uint8Array(N*N*4);for(let k=0;k<si.length;k++)si[k]=Math.round(clamp(SPL[k],0,1)*255);
  const o=objs.map(cloneData).map(d=>{d.x=r2(d.x);d.y=r2(d.y);d.z=r2(d.z);d.r=r2(d.r);return d});
  const ex=a=>{for(let k=0;k<a.length;k++)if(a[k]>.004)return true;return false},q8=a=>{const u=new Uint8Array(a.length);for(let k=0;k<a.length;k++)u[k]=Math.round(clamp(a[k],0,1)*255);return b64(u)};
- return{v:2,n:N,hs:100,h:b64(new Uint8Array(hi.buffer)),s:b64(si),s2:ex(SPL2)?q8(SPL2):undefined,tc:ex(TCOL)?q8(TCOL):undefined,dr:DRY.some(v=>v)?b64(DRY):undefined,o,p:plants.map(p=>p.tc?[p.t,r2(p.x),r2(p.y),r2(p.z),r2(p.r),r2(p.s),p.c,p.sd,p.g,p.tc]:[p.t,r2(p.x),r2(p.y),r2(p.z),r2(p.r),r2(p.s),p.c,p.sd,p.g]),pl:[r2(P.x),r2(P.y),r2(P.z),r2(yaw),r2(pitch),fly?1:0],hr:hour}}
+ return{v:2,n:N,hs:100,h:b64(new Uint8Array(hi.buffer)),s:b64(si),s2:ex(SPL2)?q8(SPL2):undefined,s3:ex(SPL3)?q8(SPL3):undefined,tc:ex(TCOL)?q8(TCOL):undefined,dr:DRY.some(v=>v)?b64(DRY):undefined,vx:VOID.size?Array.from(VOID):undefined,o,p:plants.map(p=>p.tc?[p.t,r2(p.x),r2(p.y),r2(p.z),r2(p.r),r2(p.s),p.c,p.sd,p.g,p.tc]:[p.t,r2(p.x),r2(p.y),r2(p.z),r2(p.r),r2(p.s),p.c,p.sd,p.g]),pl:[r2(P.x),r2(P.y),r2(P.z),r2(yaw),r2(pitch),fly?1:0],hr:hour}}
 function save(){let js;try{js=JSON.stringify(serialize())}catch(e){return}const ts=Date.now();let ok=false;try{localStorage.setItem(KEY,js);localStorage.setItem(KEY+'-ts',ts);ok=true}catch(e){try{localStorage.removeItem(KEY1);localStorage.removeItem(KEY)}catch(e2){}}saveDirty=false;KV.put('town',{ts,d:js}).catch(()=>{if(!ok)saveWarn()})}
 function load(){try{let d=JSON.parse(localStorage.getItem(KEY)||'null'),mig=false;if(!d){d=JSON.parse(localStorage.getItem(KEY1)||'null');mig=true}if(!d||!d.h)return false;return applyData(d,mig)}catch(e){console.warn(e);return false}}
 function applyData(d,mig){try{
  const n0=d.n||129,hsc=d.hs||200,hi=new Int16Array(unb64(d.h).buffer),si=unb64(d.s);
- SPL2.fill(0);TCOL.fill(0);DRY.fill(0);if(d.dr&&n0===N)DRY.set(unb64(d.dr));DRYTEX.needsUpdate=true;if(n0===N){for(let k=0;k<N*N;k++)Hm[k]=hi[k]/hsc;for(let k=0;k<si.length;k++)SPL[k]=si[k]/255;if(d.s2){const a=unb64(d.s2);for(let k=0;k<a.length;k++)SPL2[k]=a[k]/255}if(d.tc){const a=unb64(d.tc);for(let k=0;k<a.length;k++)TCOL[k]=a[k]/255}}
+ VOID.clear();if(d.vx)for(const k of d.vx)VOID.add(k);setTimeout(rebuildVoids,0);SPL2.fill(0);SPL3.fill(0);TCOL.fill(0);DRY.fill(0);if(d.dr&&n0===N)DRY.set(unb64(d.dr));DRYTEX.needsUpdate=true;if(n0===N){for(let k=0;k<N*N;k++)Hm[k]=hi[k]/hsc;for(let k=0;k<si.length;k++)SPL[k]=si[k]/255;if(d.s2){const a=unb64(d.s2);for(let k=0;k<a.length;k++)SPL2[k]=a[k]/255}if(d.s3){const a=unb64(d.s3);for(let k=0;k<a.length;k++)SPL3[k]=a[k]/255}if(d.tc){const a=unb64(d.tc);for(let k=0;k<a.length;k++)TCOL[k]=a[k]/255}}
  else{islandInit();const h0=(n0-1)/2,off=HALF-h0;for(let j=0;j<n0;j++)for(let i=0;i<n0;i++){const x=i-h0,z=j-h0,a=Math.atan2(z,x),r=Math.hypot(x,z)*(1+.07*Math.sin(a*3+1)+.04*Math.sin(a*7)),w=1-THREE.MathUtils.smoothstep(r,42,50);if(w<=0)continue;
   const k0=j*n0+i,k=(j+off)*N+(i+off);Hm[k]+=(hi[k0]/hsc-Hm[k])*w;for(let c=0;c<4;c++)SPL[k*4+c]+=(si[k0*4+c]/255-SPL[k*4+c])*w}}
  tDirty=true;
@@ -1376,8 +1387,9 @@ function pushOut(){for(const A of[COLS,DYN])for(const b of A){if(b.top<=P.y+STEP
  const lx=dx*b.c-dz*b.s,lz=dx*b.s+dz*b.c,qx=clamp(lx,-b.hw,b.hw),qz=clamp(lz,-b.hd,b.hd),ex=lx-qx,ez=lz-qz,d2=ex*ex+ez*ez;let px,pz;
  if(d2>1e-9){if(d2>=PR*PR)continue;const d=Math.sqrt(d2),k=(PR-d)/d;px=ex*k;pz=ez*k}else{const ox=b.hw-Math.abs(lx),oz=b.hd-Math.abs(lz);if(ox<oz){px=(ox+PR)*Math.sign(lx||1);pz=0}else{px=0;pz=(oz+PR)*Math.sign(lz||1)}}
  P.x+=px*b.c+pz*b.s;P.z+=-px*b.s+pz*b.c}}
-function groundAt(){let g=tHh(P.x,P.z);if(g<-500){const cs=caveSurf(P.x,P.z,P.y);if(cs!==null&&P.y>cs-.6)g=cs}for(const A of[COLS,DYN])for(const b of A){if(b.top>P.y+STEP+.001||b.top<=g)continue;if(overlap(b,PR*.7))g=b.top}return g}
-function ceilAt(){let c=1e9;for(const A of[COLS,DYN])for(const b of A){if(b.bot<=P.y+.3||b.bot>=c)continue;if(overlap(b,PR*.7))c=b.bot}return c}
+function voidFloor(x,y,z){let j=Math.floor(y*2);const i=Math.floor(x),k=Math.floor(z);if(!VOID.has(VK(i,j,k)))return null;while(VOID.has(VK(i,j-1,k)))j--;return j*.5}
+function groundAt(){let g=tHh(P.x,P.z);if(VOID.size){const vf=voidFloor(P.x,P.y+.25,P.z);if(vf!==null){g=(g>vf&&g<=P.y+STEP&&!isVoid(P.x,g-.05,P.z))?g:vf}else if(g>-500&&isVoid(P.x,g-.05,P.z)){const f2=voidFloor(P.x,g-.05,P.z);if(f2!==null)g=f2}}if(g<-500){const cs=caveSurf(P.x,P.z,P.y);if(cs!==null&&P.y>cs-.6)g=cs}for(const A of[COLS,DYN])for(const b of A){if(b.top>P.y+STEP+.001||b.top<=g)continue;if(overlap(b,PR*.7))g=b.top}return g}
+function ceilAt(){let c=1e9;if(VOID.size&&isVoid(P.x,P.y+.25,P.z)){const i=Math.floor(P.x),k=Math.floor(P.z);let j=Math.floor((P.y+.25)*2);while(VOID.has(VK(i,j+1,k)))j++;if(vSolid(i,j+1,k))c=(j+1)*.5}for(const A of[COLS,DYN])for(const b of A){if(b.bot<=P.y+.3||b.bot>=c)continue;if(overlap(b,PR*.7))c=b.bot}return c}
 let lastSpace=0,fallT=0,vaultCD=0;
 function winWorld(o,wn){const c=Math.cos(o.r),s2=Math.sin(o.r);let lx,lz,nx,nz,ax,az;if(wn.a==='r'){lx=wn.cx;lz=wn.cz;ax=Math.cos(wn.ang);az=-Math.sin(wn.ang);nx=Math.sin(wn.ang);nz=Math.cos(wn.ang)}else if(wn.a==='x'){lx=wn.c;lz=wn.p;nx=0;nz=wn.n;ax=1;az=0}else{lx=wn.p;lz=wn.c;nx=wn.n;nz=0;ax=0;az=1}
  const tr=(x,z)=>[x*c+z*s2,-x*s2+z*c],[cx,cz]=tr(lx,lz),[Nx,Nz]=tr(nx,nz),[Ax,Az]=tr(ax,az);return{cx:o.x+cx,cz:o.z+cz,nx:Nx,nz:Nz,ax:Ax,az:Az,y0:o.y+wn.y0,y1:o.y+wn.y1}}
@@ -1412,8 +1424,8 @@ function physics(dt){
  const run=(!fly&&keys.sh)||(fly&&keys.ct)||joy.run,swim=!fly&&P.y<WATER_Y-1.1&&!dryHere(P.x,P.z);
  const sp=fly?(run?26:12):swim?(P.g?(run?4.2:3):2.6):run?8:4.6,fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);
  const kk=joy.id!==null&&!fly?Math.max(k,0)*(joy.run?1:1):k,tx=len?(fx*f+rx*s)/len*kk*sp:0,tz=len?(fz*f+rz*s)/len*kk*sp:0,a=Math.min(1,dt*(P.g||fly||swim?11:3));P.vx+=(tx-P.vx)*a;P.vz+=(tz-P.vz)*a;
- if(!fly&&!climbing){const t0=tHh(P.x,P.z);if(t0>-500&&t0>P.y+1){P.y=t0;P.vy=0}else if(t0<-500&&caveBelow(P.x,P.z,P.y)){const ss=objs.find(q=>q.R&&q.R.floors&&q.R.floors.some(f=>inRect(q,f,P.x,P.z)));if(ss){const f=ss.R.floors.find(f=>inRect(ss,f,P.x,P.z));P.y=ss.y+f.y;P.vy=0}}}
- const n=Math.ceil(Math.hypot(P.vx,P.vz)*dt/.12)||1,earth=(x,z)=>{const t=tHh(x,z);if(t<-500)return caveBelow(x,z,P.y);return P.y+1<t};for(let i=0;i<n;i++){const ox=P.x,oz=P.z;P.x+=P.vx*dt/n;if(earth(P.x,P.z))P.x=ox;P.z+=P.vz*dt/n;if(earth(P.x,P.z))P.z=oz;pushOut();pushOut();if(earth(P.x,P.z)){P.x=ox;P.z=oz}}
+ if(!fly&&!climbing){const t0=tHh(P.x,P.z);if(t0>-500&&t0>P.y+1&&!isVoid(P.x,P.y+.25,P.z)){P.y=t0;P.vy=0}else if(t0<-500&&caveBelow(P.x,P.z,P.y)){const ss=objs.find(q=>q.R&&q.R.floors&&q.R.floors.some(f=>inRect(q,f,P.x,P.z)));if(ss){const f=ss.R.floors.find(f=>inRect(ss,f,P.x,P.z));P.y=ss.y+f.y;P.vy=0}}}
+ const n=Math.ceil(Math.hypot(P.vx,P.vz)*dt/.12)||1,earth=(x,z)=>{const t=tHh(x,z);if(t<-500)return caveBelow(x,z,P.y);if(P.y+1>=t)return false;if(VOID.size&&isVoid(x,P.y+.25,z)&&(isVoid(x,P.y+1.25,z)||P.y+1.25>t))return false;return true};for(let i=0;i<n;i++){const ox=P.x,oz=P.z;P.x+=P.vx*dt/n;if(earth(P.x,P.z))P.x=ox;P.z+=P.vz*dt/n;if(earth(P.x,P.z))P.z=oz;pushOut();pushOut();if(earth(P.x,P.z)){P.x=ox;P.z=oz}}
  windowVault(dt);P.x=clamp(P.x,-260,260);P.z=clamp(P.z,-260,260);
  let g=groundAt();climbing=null;
  climbCD=Math.max(0,climbCD-dt);if(!fly&&!swim&&!climbCD){const ld=ladderAt();if(ld)climb(ld,dt,tx,tz,sp);else climbMode=null}
@@ -1428,7 +1440,7 @@ function physics(dt){
 
 /* ================= aiming & tools ================= */
 const ray=new THREE.Raycaster();ray.far=90;const ndc=new THREE.Vector2();let mouseNDC=null;
-function terrainRay(o,d,far){let prev=0;for(let t=.3;t<far;t+=.25){const x=o.x+d.x*t,y=o.y+d.y*t,z=o.z+d.z*t;if(y<tHh(x,z)){let a=prev,b=t;for(let i=0;i<8;i++){const m=(a+b)/2;if(o.y+d.y*m<tHh(o.x+d.x*m,o.z+d.z*m))b=m;else a=m}return b}prev=t}return null}
+function terrainRay(o,d,far){const sol=(x,y,z)=>y<tHh(x,z)&&!isVoid(x,y,z);let prev=0;for(let t=.3;t<far;t+=.2){const x=o.x+d.x*t,y=o.y+d.y*t,z=o.z+d.z*t;if(sol(x,y,z)){let a=prev,b=t;for(let i=0;i<8;i++){const m=(a+b)/2;if(sol(o.x+d.x*m,o.y+d.y*m,o.z+d.z*m))b=m;else a=m}return b}prev=t}return null}
 function aim(v){ray.setFromCamera(v,camera);const o=ray.ray.origin,d=ray.ray.direction;const hs=ray.intersectObjects(pick,false);let best=hs[0]?{t:hs[0].distance,point:hs[0].point.clone(),obj:hs[0].object.userData.obj,plant:hs[0].object.userData.plant,nrm:hs[0].face?hs[0].face.normal.clone().transformDirection(hs[0].object.matrixWorld):UP.clone()}:null;
  const tt=terrainRay(o,d,best?best.t:ray.far);if(tt!==null&&(!best||tt<best.t))best={t:tt,point:o.clone().addScaledVector(d,tt),terrain:1,nrm:UP.clone()};return best}
 let gCol='#b04a3a',digDry=false;const GCOL=['#b04a3a','#d98c3a','#e8d27a','#6c9a4a','#4a7ab0','#8a6ab0','#e9e6df','#55524c'];let tool='select',draft=null,moving=null,sel=null,selP=null,draftP={t:'tree',s:1,c:PS.tree.c,r:0},draftPMesh=null,paintType=3,tmode='up',brushR=3,brushS=.6,scatter=true,snap=true,buildCat='家・ビル',holding=false,flatT=0,lastHit=null;
@@ -1453,7 +1465,7 @@ function plantAt(h,force){const x=h.point.x,z=h.point.z,spc=PS[draftP.t].sp*draf
 let scatterT=0;
 function useHold(h,dt){if(!h)return;const x=h.point.x,z=h.point.z;
  if(tool==='paint'){if(paintType===8)tintAt(x,z,brushR,gCol,dt*brushS*6);else paintAt(x,z,brushR,paintType,dt*brushS*6)}
- else if(tool==='terrain'&&tmode==='cave'){caveT-=dt;if(caveT<=0){caveT=.45;digCave(h)}}
+ else if(tool==='terrain'&&tmode==='cave'){caveT-=dt;if(caveT<=0){caveT=.28;carveAt(h)}}
  else if(tool==='terrain'){tEdit++;sculptAt(x,z,brushR,tmode,dt*brushS*(tmode==='flat'||tmode==='smooth'?2:2.4*(1+brushR/8)),flatT);if(tmode==='down'){brush(x,z,brushR,(k,w)=>{if(w>.12)DRY[k]=digDry?255:0});DRYTEX.needsUpdate=true}regroundAround(x,z,brushR)}
  else if(tool==='plant'&&scatter){scatterT-=dt;if(scatterT<=0){scatterT=.07;for(let i=0;i<2;i++){const a=Math.random()*2*PI,r=Math.sqrt(Math.random())*brushR;const q={point:new THREE.Vector3(x+Math.cos(a)*r,0,z+Math.sin(a)*r),terrain:1};q.point.y=tH(q.point.x,q.point.z);if(q.point.y>WATER_Y-.05||draftP.t==='reed')plantAt(q,false)}}}
  saveDirty=true}
@@ -1466,7 +1478,7 @@ function actDown(v){const h=aim(v);lastHit=h;
  if(tool==='erase'){pushUndo();if(h.obj){removeObj(h.obj);snd(300)}else if(h.plant){removePlant(h.plant);snd(300)}else{undoS.pop();toast('消せる物がありません')}return}
  if(tool==='plant'){pushUndo();if(!scatter){plantAt(h,true);snd(700)}else{holding=true;scatterT=0}return}
  if(tool==='paint'||tool==='terrain'){pushUndo();holding=true;flatT=h.point.y}}
-function actUp(){holding=false}
+function actUp(){holding=false;caveT=0}
 
 /* ================= UI: panel ================= */
 const pbody=$('#pbody'),ptitle=$('#ptitle');
@@ -1500,8 +1512,8 @@ function renderPanel0(){let t='',h='';const pn=$('#panel');if(tool==='none'){pn.
  else if(tool==='plant'){t='うえる';h=plantEditor(draftP,true)}
  else if(tool==='window'){t='まど';h=winPanel()}
  else if(tool==='plan'){t='まどり';h='<p>間取りを作りたい家・ビル・お店などを'+(touch?'タップ':'クリック')+'してください。真上から見た図が開くので、指で線を描くと部屋の壁になります。</p>'}
- else if(tool==='paint'){t='じめんを塗る';h='<h4>地面の種類</h4>'+chips('pt','pt',[0,1,2,3,4,5,6,7,8],paintType,['芝生','土','砂','石畳','レンガ','タイル','砂利','雪','色だけ塗る'])+(paintType===8?'<h4>色</h4><div class="sw">'+GCOL.map(c=>`<button data-gc="${c}" class="${c===gCol?'on':''}" style="background:${c}" aria-label="${c}"></button>`).join('')+`<button data-gc="" class="${gCol===''?'on':''}" style="background:linear-gradient(135deg,#7cae5a 50%,#c9b38a 50%)" aria-label="もとの色"></button></div><input type="color" data-gcin="1" value="${gCol||'#b04a3a'}"><p>えらんだ色で地面を塗ります。右はしのボタンは「もとの色にもどす」です。</p>`:'')+slider('br','筆の大きさ',.5,12,brushR,.1,'m')+slider('bs','強さ',.1,1,brushS,.05,'')+'<p>押しているあいだ塗れます。道や広場、花壇の土などに。</p>'}
- else if(tool==='terrain'){t='ちけい';h='<h4>やりかた</h4>'+chips('tm','tm',['up','down','flat','smooth','cave'],tmode,['盛る','掘る','平らに','なめらかに','横に掘る'])+(tmode==='down'?'<h4>掘ったところの水</h4>'+chips('wd','wd',[0,1],digDry?1:0,['水が出る','水を入れない'])+'<p>「水を入れない」で掘ると、海より深くしても水が入らず、からっぽの穴になります（地下道づくりに）。水の入った池を「水を入れない」でなぞると水が抜けます。</p>':'')+slider('br','範囲',1,30,brushR,.5,'m')+slider('bs','強さ',.1,3,brushS,.05,'')+(tmode==='cave'?'<p><b>横に掘る</b>：掘った穴の壁や崖の側面を押すと、その奥へトンネル（洞窟）が掘れます。押し続けるとどんどん奥へ。トンネルの中から横の壁を押すと、枝分かれした道が掘れます。</p>':'')+'<p>海面より低く掘ると水が入り、池や川になります（深さ40mまで）。盛ると高さ195mまで、飛べる高さいっぱいの山にできます。範囲を大きく・強さを上げると速く盛れます。「平らに」は押し始めた高さにそろえます。</p>'}
+ else if(tool==='paint'){t='じめんを塗る';h='<h4>地面の種類</h4>'+chips('pt','pt',[0,1,2,3,9,4,5,6,10,11,7,8],paintType,['芝生','土','砂','石畳','石畳（四角）','レンガ','タイル','砂利','アスファルト','ウッドデッキ','雪','色だけ塗る'])+(paintType===8?'<h4>色</h4><div class="sw">'+GCOL.map(c=>`<button data-gc="${c}" class="${c===gCol?'on':''}" style="background:${c}" aria-label="${c}"></button>`).join('')+`<button data-gc="" class="${gCol===''?'on':''}" style="background:linear-gradient(135deg,#7cae5a 50%,#c9b38a 50%)" aria-label="もとの色"></button></div><input type="color" data-gcin="1" value="${gCol||'#b04a3a'}"><p>えらんだ色で地面を塗ります。右はしのボタンは「もとの色にもどす」です。</p>`:'')+slider('br','筆の大きさ',.5,12,brushR,.1,'m')+slider('bs','強さ',.1,1,brushS,.05,'')+'<p>押しているあいだ塗れます。道や広場、花壇の土などに。</p>'}
+ else if(tool==='terrain'){t='ちけい';h='<h4>やりかた</h4>'+chips('tm','tm',['up','down','flat','smooth','cave'],tmode,['盛る','掘る','平らに','なめらかに','横に掘る'])+(tmode==='down'?'<h4>掘ったところの水</h4>'+chips('wd','wd',[0,1],digDry?1:0,['水が出る','水を入れない'])+'<p>「水を入れない」で掘ると、海より深くしても水が入らず、からっぽの穴になります（地下道づくりに）。水の入った池を「水を入れない」でなぞると水が抜けます。</p>':'')+slider('br','範囲',1,30,brushR,.5,'m')+slider('bs','強さ',.1,3,brushS,.05,'')+(tmode==='cave'?slider('vx','掘る大きさ',1,4,voxS,1,'m')+'<p><b>横に掘る</b>：押したところから奥へ、四角く土をけずります。押し続けると、どんどん掘れます。崖や穴の側面、地下の壁などを押してください。下を向いて押すと下へ、上を向くと上へも掘れます。掘ったところには「地下」の床・壁・天井パネルを置いて仕上げられます。</p>':'')+'<p>海面より低く掘ると水が入り、池や川になります（深さ40mまで）。盛ると高さ195mまで、飛べる高さいっぱいの山にできます。範囲を大きく・強さを上げると速く盛れます。「平らに」は押し始めた高さにそろえます。</p>'}
  else if(tool==='avatar'){t='きせかえ';h=avatarHTML()}
  else{t='けす';h=`<p>消したい建物・家具・植物を${touch?'タップ':'クリック'}します。まちがえたら「もどす」で元にもどせます。</p>`}
  ptitle.textContent=t;pbody.innerHTML=h;updateTip()}
@@ -1512,7 +1524,7 @@ pbody.addEventListener('pointerdown',()=>{if(sel||selP)editUndoArmed=true});
 function armUndo(){if(editUndoArmed){pushUndo();editUndoArmed=false}}
 pbody.addEventListener('input',e=>{const el=e.target;
  if(el.dataset.k){const k=el.dataset.k,v=+el.value,out=el.nextElementSibling,st=+el.step;out.textContent=fmt(v,st)+(out.textContent.match(/[a-z°倍]+$/i)||[''])[0];
-  if(k==='br'){brushR=v;return}if(k==='bs'){brushS=v;return}
+  if(k==='br'){brushR=v;return}if(k==='vx'){voxS=Math.round(v);return}if(k==='bs'){brushS=v;return}
   if(k==='ps'||k==='prdeg'){const p=tool==='plant'?draftP:selP;if(!p)return;armUndo();if(k==='ps')p.s=v;else p.r=v*PI/180;if(p!==draftP){if(k==='ps')buildPlant(p);else placeP(p);saveDirty=true}return}
   if(k.startsWith('wn.')||k.startsWith('nw.')){winSlider(k,v);return}
   const o=target();if(!o)return;armUndo();
@@ -2711,7 +2723,7 @@ function updateCamera(dt){const fy=eyeY-EYE,hg=(AV.ht||1)*touF(),hy=useReal()&&R
  _cc.copy(_cp).addScaledVector(_cd,-camD*(portrait?1.15:1));if(!portrait){_cc.x+=Math.cos(yaw)*.5*(1-zf);_cc.z-=Math.sin(yaw)*.5*(1-zf)}_cc.y+=.2*(1-zf);
  const dir=_cc.sub(_cp),len=dir.length();dir.normalize();let Lm=len;crc.far=len+.3;const pad=indoor?.1:.3,sp2=indoor?.12:.28;
  for(const[ox,oy]of[[0,0],[sp2,0],[-sp2,0],[0,sp2],[0,-sp2*.8]]){_co.set(_cp.x+Math.cos(yaw)*ox,_cp.y+oy,_cp.z-Math.sin(yaw)*ox);crc.set(_co,dir);const hs=crc.intersectObjects(camPick,false);if(hs[0])Lm=Math.min(Lm,Math.max(.12,hs[0].distance-pad))}
- const Lo=Lm,under=t=>_cp.y+dir.y*t<tHh(_cp.x+dir.x*t,_cp.z+dir.z*t)+.3;
+ const Lo=Lm,under=t=>{const x=_cp.x+dir.x*t,y=_cp.y+dir.y*t,z=_cp.z+dir.z*t;return y<tHh(x,z)+.3&&!(isVoid(x,y,z)&&isVoid(x,y-.2,z)&&isVoid(x,y+.2,z))};
  for(let t=.2;t<Lm+.2;t+=.2){if(under(t)){let a=t-.2,b=t;for(let k=0;k<10;k++){const m=(a+b)/2;if(under(m))b=m;else a=m}Lm=Math.min(Lm,Math.max(.15,a-.15));break}}
  // walls/objects: snap in at once; terrain: glide smoothly (no frame-to-frame jumps)
  if(Lo<camLen-.9)camLen=Lo;camLen+=(Lm-camLen)*Math.min(1,dt*(Lm<camLen?9:2.5));camera.position.copy(_cp).addScaledVector(dir,camLen);camera.rotation.set(pitch,yaw,0);avatar.visible=camLen>.22}
@@ -2732,11 +2744,11 @@ if(window.GRASS_CARDS)new THREE.TextureLoader().load(ASSET_DIR+'tex/grass_cards.
 const OCC=new Uint8Array(SIZE*SIZE);let occDirty=true;
 function buildOcc(){OCC.fill(0);for(const b of COLS){const ex=Math.abs(b.hw*b.c)+Math.abs(b.hd*b.s),ez=Math.abs(b.hw*b.s)+Math.abs(b.hd*b.c);if(b.bot>tH(b.cx,b.cz)+.7)continue;
  for(let z=Math.floor(b.cz-ez+HALF);z<=Math.floor(b.cz+ez+HALF);z++)for(let x=Math.floor(b.cx-ex+HALF);x<=Math.floor(b.cx+ex+HALF);x++)if(x>=0&&z>=0&&x<SIZE&&z<SIZE)OCC[z*SIZE+x]=1}occDirty=false;grassForce=true}
-function grassW(x,z){const fx=x+HALF,fz=z+HALF;if(fx<0||fz<0||fx>=SIZE||fz>=SIZE)return 0;const i=Math.floor(fx),j=Math.floor(fz),u=fx-i,v=fz-j,k=j*N+i,g=q=>{const s=SPL[q*4]+SPL[q*4+1]+SPL[q*4+2]+SPL[q*4+3]+SPL2[q*4]+SPL2[q*4+1]+SPL2[q*4+2]+SPL2[q*4+3];return s>0?SPL[q*4]/s:0};
+function grassW(x,z){const fx=x+HALF,fz=z+HALF;if(fx<0||fz<0||fx>=SIZE||fz>=SIZE)return 0;const i=Math.floor(fx),j=Math.floor(fz),u=fx-i,v=fz-j,k=j*N+i,g=q=>{const s=SPL[q*4]+SPL[q*4+1]+SPL[q*4+2]+SPL[q*4+3]+SPL2[q*4]+SPL2[q*4+1]+SPL2[q*4+2]+SPL2[q*4+3]+SPL3[q*4]+SPL3[q*4+1]+SPL3[q*4+2];return s>0?SPL[q*4]/s:0};
  return g(k)*(1-u)*(1-v)+g(k+1)*u*(1-v)+g(k+N)*(1-u)*v+g(k+N+1)*u*v}
 const _gm=new THREE.Matrix4(),_gq=new THREE.Quaternion(),_gs=new THREE.Vector3(),_gt=new THREE.Vector3(),_gcol=new THREE.Color(),GA=new THREE.Color('#2f5e16'),GB=new THREE.Color('#7aa834'),GY=new THREE.Color('#b0a24c');
 function updateGrass(cx,cz){const[R,k]=grassCfg;let n=0,nf=0;if(R>0){for(let iz=Math.floor(cz-R);iz<=Math.ceil(cz+R);iz++)for(let ix=Math.floor(cx-R);ix<=Math.ceil(cx+R);ix++){const fx=ix+HALF,fz=iz+HALF;if(fx<0||fz<0||fx>=SIZE||fz>=SIZE||OCC[fz*SIZE+fx])continue;
- const kq=CARDS?Math.max(2,Math.round(k*.4)):k;for(let q=0;q<kq&&n<GMAX;q++){const x=ix+h3(ix*31+q,iz*17,101),z=iz+h3(ix*13,iz*29+q,103),d=Math.hypot(x-cx,z-cz);if(d>R)continue;const w=grassW(x,z);if(w<.45)continue;if(HOLES.list.length&&inHole(x,z))continue;const y=tH(x,z);if(y<WATER_Y+.08)continue;
+ const kq=CARDS?Math.max(2,Math.round(k*.4)):k;for(let q=0;q<kq&&n<GMAX;q++){const x=ix+h3(ix*31+q,iz*17,101),z=iz+h3(ix*13,iz*29+q,103),d=Math.hypot(x-cx,z-cz);if(d>R)continue;const w=grassW(x,z);if(w<.45)continue;if(HOLES.list.length&&inHole(x,z))continue;const y=tH(x,z);if(VOID.size&&isVoid(x,y-.05,z))continue;if(y<WATER_Y+.08)continue;
   const hh=(.2+h3(ix,iz*7+q,105)*.34)*Math.min(1,(w-.4)*2.5)*Math.min(1,(R-d)/(R*.3));if(hh<.04)continue;
   _gq.setFromAxisAngle(UP,h3(ix*3+q,iz,107)*6.283);if(CARDS){const cw=(.55+h3(q,ix,iz)*.45)*Math.min(1,(w-.4)*2.5);_gs.set(cw,cw*.3*(.8+h3(ix,q,iz)*.5)*Math.min(1,(R-d)/(R*.3)+.2),cw);cardG.attributes.aVar.setX(n,(h3(ix*7,iz*5,q+400)*4)|0);_gcol.setRGB(.82,.86,.8).lerp(new THREE.Color(1,1,.96),h3(ix,iz,q+200))}else{_gs.set(.8+h3(q,ix,iz)*.6,hh,1);_gcol.copy(GA).lerp(GB,h3(ix,iz,q+200));if(h3(iz,ix,q+300)>.85)_gcol.lerp(GY,.5)}_gt.set(x,y-.01,z);_gm.compose(_gt,_gq,_gs);grass.setMatrixAt(n,_gm);
   grass.setColorAt(n,_gcol);n++;
@@ -2826,8 +2838,47 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){save();sav
 setInterval(()=>{if(saveDirty)save()},5000);
 setInterval(()=>{for(const f of objs)if(f.mesh&&S[f.t]&&S[f.t].k==='家具')clipFurn(f)},2000);setInterval(()=>{try{relinkEsc()}catch(e){console.warn(e)}},700);
 
+/* ================= dug-out spaces (sideways digging): 1m x 0.5m x 1m cells of empty space inside the ground ================= */
+let voidVer=0;
+const VB={b0:{value:Array.from({length:96},()=>new THREE.Vector3())},b1:{value:Array.from({length:96},()=>new THREE.Vector3())},n:{value:0}};
+function voidify(m,tag){const prev=m.onBeforeCompile;m.onBeforeCompile=(sh,r)=>{if(prev)prev.call(m,sh,r);sh.uniforms.uVb0=VB.b0;sh.uniforms.uVb1=VB.b1;sh.uniforms.uVn=VB.n;
+ sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vVw;').replace('#include <begin_vertex>','#include <begin_vertex>\nvVw=(modelMatrix*vec4(position,1.)).xyz;');
+ sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vVw;uniform vec3 uVb0[96];uniform vec3 uVb1[96];uniform int uVn;').replace('void main() {','void main() {\n for(int i=0;i<96;i++){if(i>=uVn)break;if(all(greaterThan(vVw,uVb0[i]))&&all(lessThan(vVw,uVb1[i])))discard;}')};
+ const pk=m.customProgramCacheKey&&m.customProgramCacheKey!==THREE.Material.prototype.customProgramCacheKey?m.customProgramCacheKey.bind(m):()=>'';m.customProgramCacheKey=()=>'void'+pk()}
+// is this cell solid ground? (below the ground surface and not dug out)
+const vSolid=(i,j,k)=>!VOID.has(VK(i,j,k))&&(j+.5)*.5<tH(i+.5,k+.5)+.25;
+let VMESH=null;
+function rebuildVoids(){voidVer++;
+ // merge cells into boxes for cutting the ground surface in the shader
+ const runs=new Map();for(const key of VOID){const k=key%1024-512,j=Math.floor(key/1024)%2048-1024,i=Math.floor(key/(1024*2048))-512;const rk=j+','+k;if(!runs.has(rk))runs.set(rk,[]);runs.get(rk).push(i)}
+ let boxes=[];for(const[rk,is]of runs){const[j,k]=rk.split(',').map(Number);is.sort((a,b)=>a-b);let a=is[0],b=a;for(let q=1;q<=is.length;q++){if(q<is.length&&is[q]===b+1){b=is[q];continue}boxes.push([a,b,j,j,k,k]);if(q<is.length){a=b=is[q]}}}
+ const mergeOn=(ax)=>{const m=new Map();for(const bx of boxes){const key=ax==='k'?[bx[0],bx[1],bx[2],bx[3]].join():[bx[0],bx[1],bx[4],bx[5]].join();if(!m.has(key))m.set(key,[]);m.get(key).push(bx)}const out=[];for(const L of m.values()){L.sort((p,q)=>ax==='k'?p[4]-q[4]:p[2]-q[2]);let c=L[0].slice();for(let q=1;q<L.length;q++){const n=L[q];if(ax==='k'&&n[4]===c[5]+1)c[5]=n[5];else if(ax==='j'&&n[2]===c[3]+1)c[3]=n[3];else{out.push(c);c=n.slice()}}out.push(c)}boxes=out};
+ mergeOn('k');mergeOn('j');VB.n.value=Math.min(96,boxes.length);boxes.slice(0,96).forEach((bx,q)=>{VB.b0.value[q].set(bx[0]-.002,bx[2]*.5-.002,bx[4]-.002);VB.b1.value[q].set(bx[1]+1.002,(bx[3]+1)*.5+.002,bx[5]+1.002)});
+ // faces of the hole where it meets the ground
+ const pos=[],nrm=[],uv=[],q4=(a,b,c,d,n,u)=>{const e1=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],e2=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],cr=[e1[1]*e2[2]-e1[2]*e2[1],e1[2]*e2[0]-e1[0]*e2[2],e1[0]*e2[1]-e1[1]*e2[0]];if(cr[0]*n[0]+cr[1]*n[1]+cr[2]*n[2]<0){const t=b;b=d;d=t}pos.push(...a,...b,...c,...a,...c,...d);for(let t=0;t<6;t++)nrm.push(...n);for(const P2 of[a,b,c,a,c,d])uv.push(...u(P2))};
+ for(const key of VOID){const k=key%1024-512,j=Math.floor(key/1024)%2048-1024,i=Math.floor(key/(1024*2048))-512,x0=i,x1=i+1,y0=j*.5,y1=y0+.5,z0=k,z1=k+1,uxz=P2=>[P2[0]/2,P2[2]/2],uxy=P2=>[P2[0]/2,P2[1]/2],uzy=P2=>[P2[2]/2,P2[1]/2];
+  if(vSolid(i,j-1,k))q4([x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1],[0,1,0],uxz);
+  if(vSolid(i,j+1,k))q4([x0,y1,z0],[x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[0,-1,0],uxz);
+  if(vSolid(i-1,j,k))q4([x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],[1,0,0],uzy);
+  if(vSolid(i+1,j,k))q4([x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1],[-1,0,0],uzy);
+  if(vSolid(i,j,k-1))q4([x0,y0,z0],[x0,y1,z0],[x1,y1,z0],[x1,y0,z0],[0,0,1],uxy);
+  if(vSolid(i,j,k+1))q4([x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],[0,0,-1],uxy)}
+ if(VMESH){scene.remove(VMESH);VMESH.geometry.dispose();VMESH=null}
+ if(pos.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nrm,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+  VMESH=new THREE.Mesh(g,M('rock','#8d7c68'));VMESH.receiveShadow=true;scene.add(VMESH)}
+ grassForce=true;if(typeof caveSig!=='undefined')caveSig=''}
+// dig a box of empty space where you press, going into the wall (or floor/ceiling)
+let voxS=2;
+function carveAt(h){if(!h)return;const cp=camera.position,d=h.point.clone().sub(cp).normalize(),S=voxS,c=h.point.clone().addScaledVector(d,S/2-.2);
+ let y0=c.y-S/2;if(Math.abs(d.y)<.6&&P.g&&Math.abs(c.y-(P.y+S/2))<S*.9)y0=P.y;if(y0<-38){toast('これより深くは掘れません');return}
+ const j0=Math.round(y0*2),hz=Math.hypot(d.x,d.z),fx=hz>.3?d.x/hz:0,fz=hz>.3?d.z/hz:0;let n=0;const p0=h.point,R2=S/2+.75;
+ for(let i=Math.floor(c.x-R2);i<=Math.ceil(c.x+R2);i++)for(let k=Math.floor(c.z-R2);k<=Math.ceil(c.z+R2);k++){const ex=i+.5-c.x,ez=k+.5-c.z;let ok;
+  if(hz>.3){const al=ex*fx+ez*fz,la=-ex*fz+ez*fx;ok=Math.abs(al)<=S/2+.01&&Math.abs(la)<=S/2+.01}else ok=Math.abs(ex)<=S/2&&Math.abs(ez)<=S/2;if(!ok)continue;
+  for(let j=j0;j<j0+S*2;j++){if(!vSolid(i,j,k))continue;VOID.add(VK(i,j,k));n++}}
+ if(!n)return;rebuildVoids();saveDirty=true;snd(260+Math.random()*60)}
+
 /* ================= caves: dig sideways into hills and pit walls ================= */
-let caveT=0,tEdit=0,caveSig='';
+let caveT=0,tEdit=0,caveSig='',caveHeld=false;
 // underground pieces keep the ground over them: 'roofs' are where the real ground lies on top, 'floors' are where earth is underneath
 const inRect=(o,f,x,z,pad=0)=>{const[a,b]=toLoc(o,x,z);return a>=f.x0-pad&&a<=f.x1+pad&&b>=f.z0-pad&&b<=f.z1+pad};
 function caveBelow(x,z,y){if(typeof objs==='undefined')return false;for(const o of objs){const F=o.R&&o.R.floors;if(!F)continue;for(const f of F)if(y<o.y+f.y-.35&&inRect(o,f,x,z))return true}return false}
@@ -2835,10 +2886,10 @@ function caveSurf(x,z,y){if(typeof objs==='undefined')return null;for(const o of
 // lowest ground over a rectangle (local), relative to the object, so roofs can tuck under it
 function minGround(o,x0,x1,z0,z1){if(typeof Hm==='undefined'||o.x===undefined)return 0;let m=1e9;for(let i=0;i<=6;i++)for(let j=0;j<=6;j++){const[wx,wz]=toW(o,x0+(x1-x0)*i/6,z0+(z1-z0)*j/6);m=Math.min(m,tH(wx,wz)-o.y)}return Math.min(0,m)}
 // a piece of ground drawn exactly like the terrain, over the top of an underground piece (behind the real ground where both exist)
-function terrainPatch(o,x0,x1,z0,z1,roofY){const nx=Math.max(2,Math.ceil((x1-x0)/.5))+1,nz=Math.max(2,Math.ceil((z1-z0)/.5))+1,P2=[],S1=[],S2b=[],TC=[],idx=[],me=typeof objs!=='undefined'?objs.indexOf(o):-1,earlier=(typeof objs!=='undefined'?objs:[]).filter((q,i)=>q!==o&&(me<0||i<me)&&q.R&&q.R.roofs);
- for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const lx=x0+(x1-x0)*i/(nx-1),lz=z0+(z1-z0)*j/(nz-1),[wx,wz]=toW(o,lx,lz),gi=clamp(Math.round(wx+HALF),0,SIZE),gj=clamp(Math.round(wz+HALF),0,SIZE),k=gj*N+gi;P2.push(wx,tH(wx,wz),wz);for(let c=0;c<4;c++){S1.push(SPL[k*4+c]);S2b.push(SPL2[k*4+c]);TC.push(TCOL[k*4+c])}}
+function terrainPatch(o,x0,x1,z0,z1,roofY){const nx=Math.max(2,Math.ceil((x1-x0)/.5))+1,nz=Math.max(2,Math.ceil((z1-z0)/.5))+1,P2=[],S1=[],S2b=[],S3=[],TC=[],idx=[],me=typeof objs!=='undefined'?objs.indexOf(o):-1,earlier=(typeof objs!=='undefined'?objs:[]).filter((q,i)=>q!==o&&(me<0||i<me)&&q.R&&q.R.roofs);
+ for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const lx=x0+(x1-x0)*i/(nx-1),lz=z0+(z1-z0)*j/(nz-1),[wx,wz]=toW(o,lx,lz),gi=clamp(Math.round(wx+HALF),0,SIZE),gj=clamp(Math.round(wz+HALF),0,SIZE),k=gj*N+gi;P2.push(wx,tH(wx,wz),wz);for(let c=0;c<4;c++){S1.push(SPL[k*4+c]);S2b.push(SPL2[k*4+c]);S3.push(SPL3[k*4+c]);TC.push(TCOL[k*4+c])}}
  const rY=o.y+roofY-.02;for(let j=0;j<nz-1;j++)for(let i=0;i<nx-1;i++){const a=j*nx+i,b=a+1,c=a+nx,d=c+1,mx=(P2[a*3]+P2[d*3])/2,mz=(P2[a*3+2]+P2[d*3+2])/2;if(earlier.some(q=>q.R.roofs.some(f=>inRect(q,f,mx,mz))))continue;if(Math.max(P2[a*3+1],P2[b*3+1],P2[c*3+1],P2[d*3+1])<rY)continue;idx.push(a,c,b,b,c,d)}
- const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P2,3));g.setAttribute('splat',new THREE.Float32BufferAttribute(S1,4));g.setAttribute('splat2',new THREE.Float32BufferAttribute(S2b,4));g.setAttribute('tcol',new THREE.Float32BufferAttribute(TC,4));g.setIndex(idx);g.computeVertexNormals();
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P2,3));g.setAttribute('splat',new THREE.Float32BufferAttribute(S1,4));g.setAttribute('splat2',new THREE.Float32BufferAttribute(S2b,4));g.setAttribute('splat3',new THREE.Float32BufferAttribute(S3,4));g.setAttribute('tcol',new THREE.Float32BufferAttribute(TC,4));g.setIndex(idx);g.computeVertexNormals();
  const m=new THREE.Mesh(g,CAVETOP);m.receiveShadow=true;m.castShadow=false;m.matrixAutoUpdate=false;m.matrix.copy(new THREE.Matrix4().compose(new THREE.Vector3(o.x,o.y,o.z),new THREE.Quaternion().setFromAxisAngle(UP,o.r),new THREE.Vector3(1,1,1)).invert());m.userData.patch=1;return m}
 function spaceAt(me,x,z,fy){if(typeof objs==='undefined')return null;for(const q of objs){if(q===me||!q.R||!q.R.floors)continue;for(const f of q.R.floors)if(Math.abs(q.y+f.y-fy)<1.6&&inRect(q,f,x,z,.02))return q}return null}
 function caveIn(o,x,z,pad=.05){const[a,b]=toLoc(o,x,z);return Math.abs(a)<o.p.L/2+pad&&Math.abs(b)<o.p.w/2+pad}
@@ -2853,7 +2904,7 @@ function digCave(h){if(!h)return;const p=h.point,cp=camera.position;let dx=p.x-c
  if(yf<WATER_Y-.5&&!dryHere(sx,sz)){toast('水の中は掘れません。「掘る」の「水を入れない」で穴の水を抜いてから掘ってください');return}
  const L=1.8,cx=sx+dx*L/2,cz=sz+dz*L/2;pushUndo();const o=addObj({t:'cave',x:cx,y:yf,z:cz,r:Math.atan2(-dz,dx),p:{L,w:2.8},o:{lt:0},c:'#8a7f72',c2:'#6f665c',g:0,m:'rock'});o.g=0;caveSig='';snd(300);saveDirty=true;toast('トンネルを掘りはじめました。押し続けると奥へ進みます')}
 function genCave(o){const R=nr(),{L,w}=o.p,hw=2.0,ar=w/2+.15,RK=M('rock',o.c,true),FL=M('rock',o.c2||o.c),me=typeof objs!=='undefined'?objs.indexOf(o):-1;R.cave=1;R.extra=[];R.hole=[{x:0,z:0,hw:L/2,hd:w/2+.35}];
- const inOther=(lx,lz)=>{const[wx,wz]=toW(o,lx,lz);return!!spaceAt(o,wx,wz,o.y)};
+ const inOther=(lx,lz)=>{const[wx,wz]=toW(o,lx,lz);return!!spaceAt(o,wx,wz,o.y)||isVoid(wx,o.y+.6,wz)};
  B(R,L,.3,w+.7,FL,0,-.3,0);const n=Math.max(1,Math.round(L/.5)),sl=L/n;
  for(let i=0;i<n;i++){const x=-L/2+(i+.5)*sl;for(const sz of[-1,1])if(!inOther(x,sz*(w/2+.6)))B(R,sl+.02,hw,.3,RK,x,0,sz*(w/2+.15));
   const g=new THREE.CylinderGeometry(ar,ar,sl+.02,14,1,true,0,PI);g.rotateZ(PI/2);g.translate(x,hw,0);R.parts.push([g,RK]);R.cols.push([x,hw+ar-.05,0,sl/2,.12,w/2])}
@@ -2866,7 +2917,7 @@ function genCave(o){const R=nr(),{L,w}=o.p,hw=2.0,ar=w/2+.15,RK=M('rock',o.c,tru
  R.roofs=[{x0:-L/2,x1:L/2,z0:-(w/2+.35),z1:w/2+.35,y:hw+ar}];R.floors=[{x0:-L/2,x1:L/2,z0:-(w/2+.35),z1:w/2+.35,y:0}];R.patch=1;
  if(typeof Hm!=='undefined')R.extra.push(terrainPatch(o,-L/2,L/2,-(w/2+.35),w/2+.35,hw+ar+.05));
  return R}
-function caveTick(){const C=objs.filter(o=>o.R&&o.R.patch);if(!C.length)return;const sig=C.map(o=>[o.x,o.y,o.z,o.r,o.p.L,o.p.w].map(v=>(+v).toFixed(2)).join()).join('|')+'#'+tEdit;if(sig===caveSig)return;caveSig=sig;for(const o of C){buildObj(o)}updHoles();grassForce=true}
+function caveTick(){const C=objs.filter(o=>o.R&&o.R.patch);if(!C.length)return;const sig=C.map(o=>[o.x,o.y,o.z,o.r,o.p.L,o.p.w].map(v=>(+v).toFixed(2)).join()).join('|')+'#'+tEdit+'#'+voidVer;if(sig===caveSig)return;caveSig=sig;for(const o of C){buildObj(o)}updHoles();grassForce=true}
 setInterval(()=>{try{caveTick()}catch(e){console.warn(e)}},800);
 
 /* ================= elevators and escalators ================= */

@@ -1050,7 +1050,7 @@ const S={
  tower:{n:'円形のタワービル',k:'家・ビル',g:genTower,p:{r:['半径',5,16,8,.5],fl:['階数',3,30,12,1],h:['1階の高さ',3,4.2,3.4,.1],lt:LTP},o:{lon:STO.lon},cl:['床・柱','ガラス','窓枠'],d:{m:'concrete',c:'#d8d6d0',c2:'#8fb7cf',c3:'#5d646b',o:{}}},
  station:{n:'駅舎',k:'駅',g:genStation,p:{w:['横幅',12,40,22,.5],d:['奥行き',8,20,12,.5],h:['高さ',5,12,7,.1]},o:{gate:['改札',['あり','なし']],roof:['屋根',['かまぼこ','平ら']]},m:['plaster','brick','concrete','stone','siding'],cl:['壁','屋根','窓わく'],d:{m:'plaster',c:'#efe9dd',c2:'#5b6b7a',c3:'#3d4a58',tx:'みなと駅',o:{}}},
  subway:{n:'地下鉄の入口',k:'駅',ug:1,g:genSubway,p:{dep:['深さ',3,8,4.5,.1],pw:['掘る通路の幅',2,6,3,1],ph:['掘る通路の高さ',2.5,4.5,3,.5]},o:{st:['見た目',['ガラスの屋根','レンガの建物']]},cl:['屋根','地下の壁','レンガ','地下の床','地下の天井'],d:{m:'metal',c:'#3d4a58',c2:'#d9d4c8',c3:'#c9c7a4',c4:'#b9b4aa',c5:'#efede8',tx:'みなと駅',o:{}}},
- ugpass:{n:'掘った地下道',k:'地下道',g:genUgPass,p:{L:['長さ',1,80,6,1],w:['幅',1,6,3,1],h:['天井の高さ',2,5,3,.5],D:['階段の高さ（0で平ら）',0,8,0,.5]},o:{sg:['階段の向き',['下へおりる','上へのぼる']]},cl:['壁','床','天井'],d:{m:'paver',c:'#d9d4c8',c2:'#b9b4aa',c3:'#efede8',o:{sg:0}}},
+ ugpass:{n:'掘った地下道',k:'地下道',g:genUgPass,p:{L:['長さ',1,80,6,1],w:['幅',1,6,3,1],h:['天井の高さ',2,5,3,.5],D:['階段の高さ（0で平ら）',0,20,0,.5],sl:['階段の長さ（0で自動）',0,40,0,.5]},o:{sg:['階段の向き',['下へおりる','上へのぼる']]},cl:['壁','床','天井'],d:{m:'paver',c:'#d9d4c8',c2:'#b9b4aa',c3:'#efede8',o:{sg:0}}},
  ugstairs:{n:'地下の階段',k:'地下',g:genUgStairs,p:{D:['高さ',1,8,3,.5],w:['幅',1,6,3,.5]},m:['paver','marble','stone','concrete','wood'],cl:['色'],d:{m:'paver',c:'#b9b4aa'}},
  ugroom:{n:'地下通路・地下の部屋',k:'地下',ug:1,g:genUgRoom,p:{w:['横幅',2,30,4,.5],d:['奥行き',2,30,8,.5],h:['天井の高さ',2.4,6,3,.1],dep:['深さ',2.7,10,3.5,.1]},o:{wf:['前の壁',['あり','なし']],wb:['後ろの壁',['あり','なし']],wr:['右の壁',['あり','なし']],wl:['左の壁',['あり','なし']],ce:['天井',['あり','なし']]},cl:['壁','床','上の地面'],d:{m:'marble',c:'#e4e0d6',c2:'#b9b4aa',c3:'#a9a49b',o:{}}},
  ugwall:{n:'地下の壁',k:'地下',ug:1,g:genUgWall,p:{w:['横幅',.5,20,4,.1],h:['高さ',1,10,3.5,.1]},cl:['色'],d:{m:'marble',c:'#e4e0d6'}},
@@ -1341,12 +1341,13 @@ const KEY='my-town-save-v2',KEY1='my-town-save-v1';
 const b64=u8=>{let s='';for(let i=0;i<u8.length;i+=8192)s+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));return btoa(s)};
 const unb64=b=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
 const r2=v=>Math.round(v*100)/100;
-function snapshot(){return{vx:Array.from(VOID),vs:Array.from(VSTY),sty:JSON.parse(JSON.stringify(STY)),dr:DRY.slice(),h:Hm.slice(),s:SPL.slice(),s2:Uint8Array.from(SPL2,v=>Math.round(clamp(v,0,1)*255)),s3:Uint8Array.from(SPL3,v=>Math.round(clamp(v,0,1)*255)),tc:Uint8Array.from(TCOL,v=>Math.round(clamp(v,0,1)*255)),o:objs.map(cloneData),p:plants.map(p=>({t:p.t,x:p.x,y:p.y,z:p.z,r:p.r,s:p.s,c:p.c,sd:p.sd,g:p.g,tc:p.tc}))}}
-function restore(sn){Hm.set(sn.h);if(sn.vx){VOID.clear();VSTY.clear();for(const k of sn.vx)VOID.add(k);if(sn.vs)for(const[k,v]of sn.vs)VSTY.set(k,v);if(sn.sty)STY=sn.sty;rebuildVoids()}if(sn.dr){DRY.set(sn.dr);DRYTEX.needsUpdate=true}SPL.set(sn.s);if(sn.s2)for(let k=0;k<SPL2.length;k++)SPL2[k]=sn.s2[k]/255;if(sn.s3)for(let k=0;k<SPL3.length;k++)SPL3[k]=sn.s3[k]/255;if(sn.tc)for(let k=0;k<TCOL.length;k++)TCOL[k]=sn.tc[k]/255;tDirty=true;clearAll();sn.o.forEach(addObj);sn.p.forEach(addPlant);sel=null;selP=null;renderPanel()}
+function movAll(){let m=null;try{m=moving}catch(e){}return m&&m._orig?objs.concat([Object.assign({},m,m._orig)]):objs}
+function snapshot(){return{vx:Array.from(VOID),vs:Array.from(VSTY),sty:JSON.parse(JSON.stringify(STY)),dr:DRY.slice(),h:Hm.slice(),s:SPL.slice(),s2:Uint8Array.from(SPL2,v=>Math.round(clamp(v,0,1)*255)),s3:Uint8Array.from(SPL3,v=>Math.round(clamp(v,0,1)*255)),tc:Uint8Array.from(TCOL,v=>Math.round(clamp(v,0,1)*255)),o:movAll().map(cloneData),p:plants.map(p=>({t:p.t,x:p.x,y:p.y,z:p.z,r:p.r,s:p.s,c:p.c,sd:p.sd,g:p.g,tc:p.tc}))}}
+function restore(sn){try{if(moving){moving=null;draft=null;mark.visible=false}}catch(e){}Hm.set(sn.h);if(sn.vx){VOID.clear();VSTY.clear();for(const k of sn.vx)VOID.add(k);if(sn.vs)for(const[k,v]of sn.vs)VSTY.set(k,v);if(sn.sty)STY=sn.sty;rebuildVoids()}if(sn.dr){DRY.set(sn.dr);DRYTEX.needsUpdate=true}SPL.set(sn.s);if(sn.s2)for(let k=0;k<SPL2.length;k++)SPL2[k]=sn.s2[k]/255;if(sn.s3)for(let k=0;k<SPL3.length;k++)SPL3[k]=sn.s3[k]/255;if(sn.tc)for(let k=0;k<TCOL.length;k++)TCOL[k]=sn.tc[k]/255;tDirty=true;clearAll();sn.o.forEach(addObj);sn.p.forEach(addPlant);sel=null;selP=null;renderPanel()}
 const undoS=[];function pushUndo(){undoS.push(snapshot());if(undoS.length>15)undoS.shift();saveDirty=true}
 function undo(){const sn=undoS.pop();if(!sn){toast('もどせる操作がありません');return}restore(sn);toast('ひとつ前にもどしました')}
 function serialize(){const hi=new Int16Array(N*N);for(let k=0;k<N*N;k++)hi[k]=Math.round(Hm[k]*100);const si=new Uint8Array(N*N*4);for(let k=0;k<si.length;k++)si[k]=Math.round(clamp(SPL[k],0,1)*255);
- const o=objs.map(cloneData).map(d=>{d.x=r2(d.x);d.y=r2(d.y);d.z=r2(d.z);d.r=r2(d.r);return d});
+ const o=movAll().map(cloneData).map(d=>{d.x=r2(d.x);d.y=r2(d.y);d.z=r2(d.z);d.r=r2(d.r);return d});
  const ex=a=>{for(let k=0;k<a.length;k++)if(a[k]>.004)return true;return false},q8=a=>{const u=new Uint8Array(a.length);for(let k=0;k<a.length;k++)u[k]=Math.round(clamp(a[k],0,1)*255);return b64(u)};
  return{v:2,n:N,hs:100,h:b64(new Uint8Array(hi.buffer)),s:b64(si),s2:ex(SPL2)?q8(SPL2):undefined,s3:ex(SPL3)?q8(SPL3):undefined,tc:ex(TCOL)?q8(TCOL):undefined,dr:DRY.some(v=>v)?b64(DRY):undefined,vx:VOID.size?Array.from(VOID):undefined,vs:VSTY.size?Array.from(VSTY):undefined,sty:STY.length>1?STY:undefined,o,p:plants.map(p=>p.tc?[p.t,r2(p.x),r2(p.y),r2(p.z),r2(p.r),r2(p.s),p.c,p.sd,p.g,p.tc]:[p.t,r2(p.x),r2(p.y),r2(p.z),r2(p.r),r2(p.s),p.c,p.sd,p.g]),pl:[r2(P.x),r2(P.y),r2(P.z),r2(yaw),r2(pitch),fly?1:0],hr:hour}}
 function save(){let js;try{js=JSON.stringify(serialize())}catch(e){return}const ts=Date.now();let ok=false;try{localStorage.setItem(KEY,js);localStorage.setItem(KEY+'-ts',ts);ok=true}catch(e){try{localStorage.removeItem(KEY1);localStorage.removeItem(KEY)}catch(e2){}}saveDirty=false;KV.put('town',{ts,d:js}).catch(()=>{if(!ok)saveWarn()})}
@@ -1480,8 +1481,9 @@ function makeDraft(t){if(draft&&draft.mesh&&draft!==moving){scene.remove(draft.m
 function ghostPlace(h){if(!draft)return;if(!h){draft.mesh.visible=false;mark.visible=false;guideL.visible=false;return}let x=h.point.x,z=h.point.z;if(snap){x=Math.round(x*2)/2;z=Math.round(z*2)/2}
  const under=h.terrain&&(isVoid(h.point.x,h.point.y+.05,h.point.z)||h.point.y<tH(h.point.x,h.point.z)-.6);
  const gd=guides?smartGuide(draft,x,z):null;if(gd){x=gd.x;z=gd.z;if(gd.r!==undefined){draft.r=gd.r}}
+ if(draft.t==='ugpass'){x=Math.round(h.point.x);z=Math.round(h.point.z);draft.x=x;draft.z=z;draft.y=moving&&moving._orig?moving._orig.y:draft.y;draft.g=0;draft.mesh.visible=true;draft.mesh.position.set(x,draft.y,z);draft.mesh.rotation.y=draft.r;mark.visible=true;mark.position.set(x,draft.y+.04,z);return}
  draft.x=x;draft.z=z;draft.y=h.terrain&&!under?tH(x,z):h.point.y;draft.yb=draft.y;draft.g=h.terrain&&!under?1:0;draft.mesh.visible=true;draft.mesh.position.set(x,draft.y,z);draft.mesh.rotation.y=draft.r;mark.visible=true;mark.position.set(x,draft.y+.04,z);drawGuides(draft,gd)}
-function placeDraft(){if(!draft||!draft.mesh.visible)return;pushUndo();setTimeout(()=>{if(!draft)guideL.visible=false},0);if(moving){const o=moving;moving=null;o.mesh.visible=true;place3(o);objs.push(o);draft=null;sel=o;setTool('select');toast('移動しました');return}
+function placeDraft(){if(!draft||!draft.mesh.visible)return;if(!moving)pushUndo();setTimeout(()=>{if(!draft)guideL.visible=false},0);if(moving){const o=moving;moving=null;o.mesh.visible=true;place3(o);objs.push(o);draft=null;sel=o;setTool('select');toast('移動しました');return}
  const o=addObj(cloneData(draft));snd(520);toast(S[o.t].n+'を置きました')}
 function cancelMove(){if(!moving)return;const o=moving;Object.assign(o,o._orig);delete o._orig;place3(o);objs.push(o);moving=null;draft=null;colsDirty=true}
 function rotateDraft(dir){const st=snap?PI/12:PI/36;if(draft){draft.r=((draft.r+dir*st)%(2*PI)+2*PI)%(2*PI);if(draft.mesh)draft.mesh.rotation.y=draft.r;refreshSliders()}else if(tool==='plant'){draftP.r+=dir*st}else if(sel){pushUndo();sel.r=((sel.r+dir*st)%(2*PI)+2*PI)%(2*PI);place3(sel);refreshSliders()}}
@@ -1733,11 +1735,12 @@ function fineHTML(){const st=[.01,.05,.1,.5,1],rs=[1,5,15,45,90];return`<h4>細�
 function fineMove(o,dir){const fw=new THREE.Vector3();camera.getWorldDirection(fw);fw.y=0;fw.normalize();const c=Math.cos(o.r),s2=Math.sin(o.r),axes=[[c,-s2],[-c,s2],[s2,c],[-s2,-c]];let bf=axes[0],bd=-9;for(const a of axes){const d=a[0]*fw.x+a[1]*fw.z;if(d>bd){bd=d;bf=a}}const rt=[-bf[1],bf[0]],sgn=[...[0]];
  let v=dir==='f'?bf:dir==='b'?[-bf[0],-bf[1]]:dir==='r'?[-rt[0],-rt[1]]:dir==='l'?rt:null;return v}
 function doFine(k){const o=sel;if(!o)return;pushUndo();const c=Math.cos(o.r),s2=Math.sin(o.r);
- if(k==='up'||k==='dn'){o.y+=k==='up'?fineStep:-fineStep;o.g=0}
- else if(k==='rl'||k==='rr'){o.r=((o.r+(k==='rl'?1:-1)*fineRot*PI/180)%(2*PI)+2*PI)%(2*PI)}
+ const pas=o.t==='ugpass',stp=pas?Math.max(1,Math.round(fineStep)):fineStep;
+ if(k==='up'||k==='dn'){o.y+=(k==='up'?1:-1)*(pas?.5:fineStep);o.g=0}
+ else if(k==='rl'||k==='rr'){o.r=((o.r+(k==='rl'?1:-1)*(pas?90:fineRot)*PI/180)%(2*PI)+2*PI)%(2*PI)}
  else if(k==='sq'){o.r=Math.round(o.r/(PI/2))*(PI/2)%(2*PI)}
  else if(k[0]==='c'){const sz=objSize(o),dir=k==='cl'?[-1,0]:k==='cr'?[1,0]:k==='cf'?[0,1]:[0,-1],step=dir[0]?sz.w:sz.d,d2=cloneData(o);d2.x=o.x+(dir[0]*c+dir[1]*s2)*step;d2.z=o.z+(-dir[0]*s2+dir[1]*c)*step;const n=addObj(d2);n.g=o.g;sel=n;renderPanel();toast('となりに置きました');snd(520);return}
- else{const v=fineMove(o,k);if(!v){undoS.pop();return}o.x+=v[0]*fineStep;o.z+=v[1]*fineStep;if(o.g){o.y=tH(o.x,o.z);o.yb=o.y}}
+ else{const v=fineMove(o,k);if(!v){undoS.pop();return}o.x+=v[0]*stp;o.z+=v[1]*stp;if(o.g){o.y=tH(o.x,o.z);o.yb=o.y}}
  place3(o);saveDirty=true;refreshSliders&&refreshSliders();drawGuides(o,null);snd(600)}
 function setFold(f){$('#panel').classList.toggle('fold',f);$('#pfold').textContent=f?'⚙ 設定':'▾';$('#pfold').setAttribute('aria-label',f?'パネルを開く':'パネルをたたむ');document.body.classList.toggle('pfold',f)}
 $('#pfold').onclick=()=>setFold(!$('#panel').classList.contains('fold'));
@@ -2945,13 +2948,13 @@ let vLightT=0;function voidsRefresh(){if(!VOID.size)return;clearTimeout(vLightT)
 let voxS=2;
 function carveAt(h){if(!h)return;const cp=camera.position,d=h.point.clone().sub(cp).normalize(),S=voxS,c=h.point.clone().addScaledVector(d,S/2-.2);
  let y0=c.y-S/2;if(Math.abs(d.y)<.6&&P.g&&Math.abs(c.y-(P.y+S/2))<S*.9)y0=P.y;if(y0<-38){toast('これより深くは掘れません');return}
- const j0=Math.round(y0*2),hz=Math.hypot(d.x,d.z),fx=hz>.3?d.x/hz:0,fz=hz>.3?d.z/hz:0;let n=0;const R2=S/2+.75;
+ const fr=digUndo(),j0=Math.round(y0*2),hz=Math.hypot(d.x,d.z),fx=hz>.3?d.x/hz:0,fz=hz>.3?d.z/hz:0;let n=0;const R2=S/2+.75;
  for(let i=Math.floor(c.x-R2);i<=Math.ceil(c.x+R2);i++)for(let k=Math.floor(c.z-R2);k<=Math.ceil(c.z+R2);k++){const ex=i+.5-c.x,ez=k+.5-c.z;let ok;
   if(hz>.3){const al=ex*fx+ez*fz,la=-ex*fz+ez*fx;ok=Math.abs(al)<=S/2+.01&&Math.abs(la)<=S/2+.01}else ok=Math.abs(ex)<=S/2&&Math.abs(ez)<=S/2;if(!ok)continue;
   for(let j=j0;j<j0+S*2;j++){if(!vSolid(i,j,k))continue;VOID.add(VK(i,j,k));n++}}
- if(!n)return;rebuildVoids();saveDirty=true;snd(260+Math.random()*60)}
+ if(!n){if(fr){undoS.pop();lastDigT=-1e9};return}rebuildVoids();saveDirty=true;snd(260+Math.random()*60)}
 // subway passages: dug with the size and finish of the nearest subway entrance; can go down or up with stairs
-let subMode=0,subD=3;
+let subMode=0,subD=3,lastDigT=-1e9;const digUndo=()=>{const now=performance.now(),fresh=now-lastDigT>800;lastDigT=now;if(fresh)pushUndo();return fresh};
 function subStyle(o){const w=o.c2||'#d9d4c8',f=o.c4||'#b9b4aa',c=o.c5||'#efede8';let id=o.sid|0;if(!id||!STY[id]){id=STY.length;STY.push({w,f,c});o.sid=id}else if(STY[id].w!==w||STY[id].f!==f||STY[id].c!==c){STY[id]={w,f,c};if(VOID.size)setTimeout(rebuildVoids,0)}return id}
 function digSubway(h){if(!h)return 0;const sb=objs.filter(o=>o.t==='subway').sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z))[0];if(!sb){toast('先に「駅」から「地下鉄の入口」を建ててください');return 0}
  if(tH(P.x,P.z)-P.y<1.5){toast('地下鉄の入口から地下へ降りて、地下で掘ってください');return 0}
@@ -2959,31 +2962,31 @@ function digSubway(h){if(!h)return 0;const sb=objs.filter(o=>o.t==='subway').sor
  const la=v=>dx?v.z:v.x,al=v=>dx?v.x*dx:v.z*dz,lc=(W%2?Math.floor(la(P))+.5:Math.round(la(P))),a0=al(P)-.5,aH=Math.max(al(h.point),al(P)+.5),y0=Math.round(P.y*2)/2;
  const cut=(i,j,k)=>{const key=VK(i,j,k);if(!VOID.has(key)&&j*.5>cellTop(i,k)-.05)return;VOID.add(key);VSTY.set(key,sid)};
  const cellsAlong=(u0,u1,fn)=>{for(let u=Math.floor(u0);u<Math.ceil(u1);u++)for(let q=0;q<W;q++){const lat=lc-W/2+q,i=dx?(dx>0?u:-u-1):Math.floor(lat),k=dx?Math.floor(lat):(dz>0?u:-u-1);fn(i,k,u+.5)}};
- pushUndo();const q=dx>0?0:dz<0?1:dx<0?2:3,U0=Math.floor(a0),cols={c:sb.c2||'#d9d4c8',c2:sb.c4||'#b9b4aa',c3:sb.c5||'#efede8'};
+ const fresh=digUndo(),q=dx>0?0:dz<0?1:dx<0?2:3,U0=Math.floor(a0),cols={c:sb.c2||'#d9d4c8',c2:sb.c4||'#b9b4aa',c3:sb.c5||'#efede8'};
  const mk=(L,D,so,sg)=>{const ux=dx?U0*dx:lc,uz=dx?lc:U0*dz;return addObj({t:'ugpass',x:ux,y:y0,z:uz,r:q*PI/2,p:{L,w:W,h:H,D,so},o:{sg:sg>0?1:0},...cols,m:'paver',g:0})};
  if(subMode===0){const U1=Math.ceil(aH+1.5);const pg=passGeo,ex=objs.find(o=>{if(o.t!=='ugpass'||(o.p.D||0)>0)return false;const g=pg(o);return g.q===q&&g.W===W&&Math.abs(g.H-H)<.01&&g.y0===y0&&g.lc===lc&&U0>=g.u0&&U0<=g.u0+g.L&&o.c===cols.c&&o.c2===cols.c2&&o.c3===cols.c3});
-  if(ex){const g=pg(ex);if(U1>g.u0+g.L){ex.p.L=Math.min(80,U1-g.u0);buildObj(ex)}else undoS.pop()}else mk(Math.max(1,U1-U0),0,0,-1)}
- else{const sg=subMode===1?-1:1,D=subD,ns=Math.ceil(D/.17),run=ns*.3,s0=aH-.2;if(y0+sg*D<-38){toast('これより深くは掘れません');undoS.pop();return 0}
+  if(ex){const g=pg(ex);if(U1>g.u0+g.L){ex.p.L=Math.min(80,U1-g.u0);buildObj(ex)}else if(fresh){undoS.pop();lastDigT=-1e9}}else mk(Math.max(1,U1-U0),0,0,-1)}
+ else{const sg=subMode===1?-1:1,D=subD,ns=Math.ceil(D/.17),run=ns*.3,s0=aH-.2;if(y0+sg*D<-38){toast('これより深くは掘れません');if(fresh){undoS.pop();lastDigT=-1e9};return 0}
   mk(Math.ceil(s0+run+2)-U0,D,+(s0-U0).toFixed(2),sg)}
  passTick();rebuildLists();saveDirty=true;snd(240);return 1}
 // a dug passage is an object: its cells are worked out from where it is and its size, so it can be changed or removed later
 function passGeo(o){const q=((Math.round(o.r/(PI/2))%4)+4)%4,dx=[1,0,-1,0][q],dz=[0,-1,0,1][q],W=Math.max(1,Math.round(o.p.w)),H=+o.p.h||3,L=Math.max(1,Math.round(o.p.L)),D=+o.p.D||0,sg=(o.o&&o.o.sg)?1:-1,so=o.p.so!=null?+o.p.so:1;
- const al=dx?o.x*dx:o.z*dz,u0=Math.round(al),la=dx?o.z:o.x,lc=W%2?Math.floor(la)+.5:Math.round(la),y0=Math.round(o.y*2)/2,ns=Math.ceil(D/.17),run=ns*.3;return{q,dx,dz,W,H,L,D,sg,so,u0,lc,y0,ns,run}}
+ const al=dx?o.x*dx:o.z*dz,u0=Math.round(al),la=dx?o.z:o.x,lc=W%2?Math.floor(la)+.5:Math.round(la),y0=Math.round(o.y*2)/2,ns=Math.max(1,Math.ceil(D/.17)),run=Math.max(ns*.3,+o.p.sl||0),tr=run/ns,L2=D>0?Math.max(L,Math.ceil(so+run+1)):L;return{q,dx,dz,W,H,L:L2,D,sg,so,u0,lc,y0,ns,run,tr}}
 function passCells(o){const g=passGeo(o),out=[];for(let u=g.u0;u<g.u0+g.L;u++)for(let w=0;w<g.W;w++){const lat=g.lc-g.W/2+w,i=g.dx?(g.dx>0?u:-u-1):Math.floor(lat),k=g.dx?Math.floor(lat):(g.dz>0?u:-u-1);let bot=g.y0,top=g.y0+g.H;
   if(g.D>0){const d=u+.5-g.u0-g.so,f=g.y0+g.sg*g.D*clamp(d/g.run,0,1);if(d>g.run+.5){bot=f;top=f+g.H}else{top=Math.max(f,g.sg<0?g.y0:f)+g.H;bot=Math.min(f,g.y0)}}
   for(let j=Math.floor(bot*2);j<Math.ceil(top*2);j++)out.push([i,j,k])}return out}
 function passSid(o){const w=o.c||'#d9d4c8',f=o.c2||'#b9b4aa',c=o.c3||'#efede8';let id=STY.findIndex((t,n)=>n&&t&&t.w===w&&t.f===f&&t.c===c);if(id<1){id=STY.length;STY.push({w,f,c})}return id}
 var PASS=new Map(),PASSPICK=null;
-function passTick(){const cur=objs.filter(o=>o.t==='ugpass');let ch=false;const sigOf=o=>{const g=passGeo(o);return[g.q,g.W,g.H,g.L,g.D,g.sg,g.so,g.u0,g.lc,g.y0,o.c,o.c2,o.c3].join()};
- const info=new Map();for(const o of cur){const sg=sigOf(o),old=PASS.get(o);if(old&&old.sig===sg)info.set(o,old);else{info.set(o,{sig:sg,keys:passCells(o).map(([i,j,k])=>[VK(i,j,k),i,j,k]),sid:passSid(o),fresh:1});ch=true}}
+function passTick(){const cur=objs.filter(o=>o.t==='ugpass');let ch=false;const sigOf=o=>{const g=passGeo(o);return[g.q,g.W,g.H,g.L,g.D,g.run,g.sg,g.so,g.u0,g.lc,g.y0,o.c,o.c2,o.c3].join()};
+ const info=new Map();if(typeof moving!=='undefined'&&moving&&moving.t==='ugpass'&&PASS.has(moving))info.set(moving,PASS.get(moving));for(const o of cur){const sg=sigOf(o),old=PASS.get(o);if(old&&old.sig===sg)info.set(o,old);else{info.set(o,{sig:sg,keys:passCells(o).map(([i,j,k])=>[VK(i,j,k),i,j,k]),sid:passSid(o),fresh:1});ch=true}}
  const owned=new Set();for(const v of info.values())for(const c of v.keys)owned.add(c[0]);
  for(const[o,v]of PASS){if(info.get(o)===v)continue;for(const c of v.keys)if(!owned.has(c[0])){VOID.delete(c[0]);VSTY.delete(c[0])}ch=true}
  PASS.clear();for(const[o,v]of info){PASS.set(o,v);if(v.fresh){delete v.fresh;for(const[key,i,j,k]of v.keys){if(!VOID.has(key)&&j*.5>cellTop(i,k)-.05)continue;VOID.add(key);VSTY.set(key,v.sid)}}}
  if(ch){rebuildVoids();saveDirty=true}}
 setInterval(()=>{try{passTick()}catch(e){console.warn(e)}},300);
-function genUgPass(o){const R=nr(),g=passGeo(o),SM=M('paver',o.c2||'#b9b4aa'),MT=M('metal','#9aa0a6');o.r=g.q*PI/2;o.x=g.dx?g.u0*g.dx:g.lc;o.z=g.dx?g.lc:g.u0*g.dz;o.y=g.y0;
- if(g.D>0){if(g.sg<0){flightX(R,SM,g.so+g.run,-1,0,g.W-.1,-g.D,0,g.ns,.3,false);for(const sz of[-1,1])cylBetween(R,MT,[g.so,.9,sz*(g.W/2-.12)],[g.so+g.run,-g.D+.9,sz*(g.W/2-.12)],.03)}
-  else{flightX(R,SM,g.so,1,0,g.W-.1,0,g.D,g.ns,.3,false);for(const sz of[-1,1])cylBetween(R,MT,[g.so,.9,sz*(g.W/2-.12)],[g.so+g.run,g.D+.9,sz*(g.W/2-.12)],.03)}}
+function genUgPass(o){const R=nr(),g=passGeo(o),SM=M('paver',o.c2||'#b9b4aa'),MT=M('metal','#9aa0a6');o.r=g.q*PI/2;o.p.L=g.L;o.x=g.dx?g.u0*g.dx:g.lc;o.z=g.dx?g.lc:g.u0*g.dz;o.y=g.y0;
+ if(g.D>0){if(g.sg<0){flightX(R,SM,g.so+g.run,-1,0,g.W-.1,-g.D,0,g.ns,g.tr,false);for(const sz of[-1,1])cylBetween(R,MT,[g.so,.9,sz*(g.W/2-.12)],[g.so+g.run,-g.D+.9,sz*(g.W/2-.12)],.03)}
+  else{flightX(R,SM,g.so,1,0,g.W-.1,0,g.D,g.ns,g.tr,false);for(const sz of[-1,1])cylBetween(R,MT,[g.so,.9,sz*(g.W/2-.12)],[g.so+g.run,g.D+.9,sz*(g.W/2-.12)],.03)}}
  const lo=g.D>0&&g.sg<0?-g.D:0,hi=g.H+(g.D>0&&g.sg>0?g.D:0),geo=new THREE.BoxGeometry(g.L-.12,hi-lo-.12,g.W-.12);geo.translate(g.L/2,(lo+hi)/2,0);if(!PASSPICK)PASSPICK=new THREE.MeshBasicMaterial({side:THREE.BackSide,transparent:true,opacity:0,depthWrite:false,colorWrite:false});const sh=new THREE.Mesh(geo,PASSPICK);sh.userData.selOnly=1;R.extra=[sh];return R}
 // passages dug before they became objects: pick a connected piece to remove it
 function legacyPiece(key){const sid=VSTY.get(key);if(!sid)return null;const own=new Set();for(const v of PASS.values())for(const c of v.keys)own.add(c[0]);if(own.has(key))return null;

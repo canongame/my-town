@@ -825,7 +825,7 @@ function genTrain(o){const R=nr();R.extra=[];const nc=Math.round(o.p.cars),Lc=16
 function genSubway(o){if(o.sid&&typeof STY!=='undefined'&&STY[o.sid])subStyle(o);const R=nr(),dep=Math.max(3,o.y!==undefined?o.y-Math.round((o.y-o.p.dep)*2)/2:o.p.dep),Wd=2.4,ns=Math.ceil(dep/.17),tr=.3,run=ns*tr,x0=1.6,xB=-run,xE=xB-3,ST=M('stone','#9a958c'),WL=M('marble',o.c2),PV=M('paver','#a9a49b'),GL=GLASS,RF=M('metal',o.c),MT=M('metal','#9aa0a6'),DK=M('paint','#2b2f35'),LMB=lampMat(1,o.lc);
  R.hole=[{x:(x0+xE)/2,z:0,hw:(x0-xE)/2,hd:Wd/2+.3}];
  B(R,x0,.3,Wd+.6,ST,x0/2,-.3,0);flightX(R,ST,xB,1,0,Wd,-dep,0,ns,tr,false);B(R,3,.3,Wd+.6,ST,xB-1.5,-dep-.3,0);
- const xc=Math.max(xE,xB+run*Math.max(0,dep-2.5)/dep);R.floors=[{x0:xE,x1:x0,z0:-(Wd/2+.3),z1:Wd/2+.3,y:-dep}];R.extra=[];R.patch=1;const rtop=xc>xE?Math.max(-.6,minGround(o,xE,xc,-(Wd/2+.3),Wd/2+.3)-.12):0;
+ const xc0=Math.max(xE,xB+run*Math.max(0,dep-2.5)/dep),rt0=xc0>xE?Math.max(-.6,minGround(o,xE,xc0,-(Wd/2+.3),Wd/2+.3)-.12):0,xc=Math.max(xE,xB+run*Math.max(0,dep+rt0-.3-2.3)/dep);R.floors=[{x0:xE,x1:x0,z0:-(Wd/2+.3),z1:Wd/2+.3,y:-dep}];R.extra=[];R.patch=1;const rtop=xc>xE?Math.max(-.6,minGround(o,xE,xc,-(Wd/2+.3),Wd/2+.3)-.12):0;
  // side walls in short pieces, so a passage dug beside the subway opens them up
  const flAt=x=>x<xB?-dep:x>0?0:-dep+(x-xB)/run*dep,nP=Math.max(1,Math.round((x0-xE)/.5)),pl=(x0-xE)/nP;
  for(const sz of[-1,1]){for(let i=0;i<nP;i++){const xa=xE+i*pl,xm=xa+pl/2,top=xm<xc?rtop:0;if(o.x!==undefined){const[wx,wz]=toW(o,xm,sz*(Wd/2+.65));const fy=o.y+flAt(xm);if(isVoid(wx,fy+.6,wz)||isVoid(wx,fy+1.6,wz)||spaceAt(o,wx,wz,fy))continue}B(R,pl+.01,dep+.3+top,.3,WL,xm,-dep-.3,sz*(Wd/2+.15))}

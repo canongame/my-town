@@ -824,8 +824,10 @@ function genTrain(o){const R=nr();R.extra=[];const nc=Math.round(o.p.cars),Lc=16
 function genSubway(o){const R=nr(),dep=o.p.dep,Wd=2.4,ns=Math.ceil(dep/.17),tr=.3,run=ns*tr,x0=1.6,xB=-run,xE=xB-3,ST=M('stone','#9a958c'),WL=M('marble',o.c2),PV=M('paver','#a9a49b'),GL=GLASS,RF=M('metal',o.c),MT=M('metal','#9aa0a6'),DK=M('paint','#2b2f35'),LMB=lampMat(1,o.lc);
  R.hole=[{x:(x0+xE)/2,z:0,hw:(x0-xE)/2,hd:Wd/2+.3}];
  B(R,x0,.3,Wd+.6,ST,x0/2,-.3,0);flightX(R,ST,xB,1,0,Wd,-dep,0,ns,tr,false);B(R,3,.3,Wd+.6,ST,xB-1.5,-dep-.3,0);
- for(const sz of[-1,1]){B(R,x0-xE,dep+.3,.3,WL,(x0+xE)/2,-dep-.3,sz*(Wd/2+.15));cylBetween(R,MT,[xB,-dep+.9,sz*(Wd/2-.05)],[0,.9,sz*(Wd/2-.05)],.03)}
- const xc=Math.max(xE,xB+run*Math.max(0,dep-2.5)/dep);R.floors=[{x0:xE,x1:x0,z0:-(Wd/2+.3),z1:Wd/2+.3,y:-dep}];R.extra=[];if(xc>xE){const rt=Math.max(-.6,minGround(o,xE,xc,-(Wd/2+.3),Wd/2+.3)-.12);R.roofs=[{x0:xE,x1:xc,z0:-(Wd/2+.3),z1:Wd/2+.3,y:rt}];R.patch=1;R.extra.push(terrainPatch(o,xE,xc,-(Wd/2+.3),Wd/2+.3,rt));B(R,xc-xE,.3,Wd+.6,PV,(xc+xE)/2,rt-.3,0);B(R,xc-xE,.02,Wd,M('plaster','#efede8'),(xc+xE)/2,rt-.32,0,0)}
+ const xc=Math.max(xE,xB+run*Math.max(0,dep-2.5)/dep);R.floors=[{x0:xE,x1:x0,z0:-(Wd/2+.3),z1:Wd/2+.3,y:-dep}];R.extra=[];R.patch=1;const rtop=xc>xE?Math.max(-.6,minGround(o,xE,xc,-(Wd/2+.3),Wd/2+.3)-.12):0;
+ for(const sz of[-1,1]){B(R,x0-xc,dep+.3,.3,WL,(x0+xc)/2,-dep-.3,sz*(Wd/2+.15));if(xc>xE)B(R,xc-xE,dep+.3+rtop,.3,WL,(xc+xE)/2,-dep-.3,sz*(Wd/2+.15));cylBetween(R,MT,[xB,-dep+.9,sz*(Wd/2-.05)],[0,.9,sz*(Wd/2-.05)],.03)}
+ {let open=false;if(o.x!==undefined){const[wx,wz]=toW(o,xE-.6,0);open=!!spaceAt(o,wx,wz,o.y-dep)}if(!open)B(R,.3,dep+.3+rtop,Wd+.6,WL,xE-.15,-dep-.3,0)}
+ if(xc>xE){const rt=Math.max(-.6,minGround(o,xE,xc,-(Wd/2+.3),Wd/2+.3)-.12);R.roofs=[{x0:xE,x1:xc,z0:-(Wd/2+.3),z1:Wd/2+.3,y:rt}];R.patch=1;R.extra.push(terrainPatch(o,xE,xc,-(Wd/2+.3),Wd/2+.3,rt));B(R,xc-xE,.3,Wd+.6,PV,(xc+xE)/2,rt-.3,0);B(R,xc-xE,.02,Wd,M('plaster','#efede8'),(xc+xE)/2,rt-.32,0,0)}
  if((o.o.st|0)===1){// brick entrance building with a square opening, tiled inside, name board on top
   const BR=M('brick',o.c3||'#c9c7a4'),TL=M('marble','#e9e7df'),CP=M('concrete','#8d8f8e'),hx0=xc-.4,hx1=x0+.1,hl=hx1-hx0,hm=(hx0+hx1)/2,bh=3.4,bw=Wd+1.6,oh=2.55;
   for(const sz of[-1,1]){B(R,hl,bh,.8,BR,hm,0,sz*(bw/2-.4));B(R,hl-.1,oh,.02,TL,hm-.05,0,sz*(Wd/2+.01),0)}B(R,.6,bh,bw,BR,hx0+.3,0,0);B(R,.5,bh-oh,Wd,BR,hx1-.25,oh,0);
@@ -840,7 +842,7 @@ function genSubway(o){const R=nr(),dep=o.p.dep,Wd=2.4,ns=Math.ceil(dep/.17),tr=.
  R.lights.push([xB-1.5,-dep+2.4,0],[hm,2.3,0]);B(R,.8,.04,.8,LMB,xB-1.5,-dep+2.62,0,0);if(xc>xE)B(R,.8,.04,.4,LMB,(xc+xE)/2,-.36,0,0);B(R,.8,.04,.8,LMB,hm,2.56,0,0);return R}
 function genUgRoom(o){const R=nr(),{w,d,dep}=o.p,rt=minGround(o,-w/2,w/2,-d/2,d/2)-.12,h=Math.max(2,Math.min(o.p.h,dep+rt-.25)),WL=M('marble',o.c),FL=M('paver',o.c2),PV=M('paver',o.c3),LMB=lampMat(1,o.lc);R.hole=[{x:0,z:0,hw:w/2,hd:d/2}];const rc={x0:-w/2,x1:w/2,z0:-d/2,z1:d/2};R.floors=[{...rc,y:-dep}];if((o.o.ce|0)===0){R.roofs=[{...rc,y:rt}];R.patch=1;R.extra=[terrainPatch(o,-w/2,w/2,-d/2,d/2,rt)]}
  B(R,w,.3,d,FL,0,-dep-.3,0);if((o.o.ce|0)===0){B(R,w,Math.max(.1,dep+rt-h),d,PV,0,-dep+h,0);B(R,w,.02,d,M('plaster','#efede8'),0,-dep+h-.02,0,0)}
- const sd=[['wf',0,d/2-.15,w,.3],['wb',0,-d/2+.15,w,.3],['wr',w/2-.15,0,.3,d],['wl',-w/2+.15,0,.3,d]];for(const[k,x,z,lx,lz]of sd)if((o.o[k]|0)===0)B(R,lx,dep+rt,lz,WL,x,-dep,z);
+ const sd=[['wf',0,d/2-.15,w,.3],['wb',0,-d/2+.15,w,.3],['wr',w/2-.15,0,.3,d],['wl',-w/2+.15,0,.3,d]];for(const[k,x,z,lx,lz]of sd)if((o.o[k]|0)===0){const along=lx>lz,L=along?lx:lz,n=Math.max(1,Math.round(L/.5)),sl=L/n;for(let i=0;i<n;i++){const u=-L/2+(i+.5)*sl,px=along?u:x+Math.sign(x)*.5,pz=along?z+Math.sign(z)*.5:u;if(o.x!==undefined){const[wx,wz]=toW(o,px,pz);if(spaceAt(o,wx,wz,o.y-dep))continue}B(R,along?sl+.01:lx,dep+rt,along?lz:sl+.01,WL,along?u:x,-dep,along?z:u)}}R.patch=1;
  const n=Math.max(1,Math.min(3,Math.round(Math.max(w,d)/6)));for(let i=0;i<n;i++){const f=(i+.5)/n-.5,x=w>=d?f*w:0,z=w>=d?0:f*d;R.lights.push([x,-dep+h-.4,z]);B(R,1.1,.04,.3,LMB,x,-dep+h-.07,z,0)}return R}
 function genUgWall(o){const R=nr();B(R,o.p.w,o.p.h,.3,M('marble',o.c),0,-o.p.h,0);return R}
 function genUgCeil(o){const R=nr(),rt=minGround(o,-o.p.w/2,o.p.w/2,-o.p.d/2,o.p.d/2)-.12;R.roofs=[{x0:-o.p.w/2,x1:o.p.w/2,z0:-o.p.d/2,z1:o.p.d/2,y:rt}];R.patch=1;R.extra=[terrainPatch(o,-o.p.w/2,o.p.w/2,-o.p.d/2,o.p.d/2,rt)];B(R,o.p.w,.3,o.p.d,M('paver',o.c),0,rt-.3,0);B(R,o.p.w,.02,o.p.d,M('plaster','#efede8'),0,rt-.32,0,0);return R}
@@ -1185,7 +1187,7 @@ function genPlant(pl){if(pl.t==='big')pl={...pl,t:'tree',s:pl.s*1.8};else if(pl.
 
 /* ================= terrain & water ================= */
 const ASSET_DIR='models/';const SIZE=256,N=SIZE+1,HALF=SIZE/2,WATER_Y=-.35;
-const DRY=new Uint8Array(N*N),DRYTEX=new THREE.DataTexture(DRY,N,N,THREE.RedFormat,THREE.UnsignedByteType);DRYTEX.magFilter=DRYTEX.minFilter=THREE.LinearFilter;DRYTEX.needsUpdate=true;
+const DRY=new Uint8Array(N*N),DRYTEX=new THREE.DataTexture(DRY,N,N,THREE.RedFormat,THREE.UnsignedByteType);DRYTEX.magFilter=DRYTEX.minFilter=THREE.LinearFilter;DRYTEX.unpackAlignment=1;DRYTEX.needsUpdate=true;
 const Hm=new Float32Array(N*N),SPL=new Float32Array(N*N*4),SPL2=new Float32Array(N*N*4),TCOL=new Float32Array(N*N*4);
 const tGeo=new THREE.PlaneGeometry(SIZE,SIZE,SIZE,SIZE);tGeo.rotateX(-PI/2);tGeo.setAttribute('splat',new THREE.BufferAttribute(SPL,4));tGeo.setAttribute('splat2',new THREE.BufferAttribute(SPL2,4));tGeo.setAttribute('tcol',new THREE.BufferAttribute(TCOL,4));
 const tMat=new THREE.MeshStandardMaterial({roughness:.96,metalness:0});
@@ -1276,7 +1278,7 @@ function worldCols(o,R){const c=Math.cos(o.r),s=Math.sin(o.r);o.wc=R.cols.map(([
 function disposeTM(o){if(o._tm){o._tm.forEach(m=>{m.map&&m.map.dispose();m.dispose()});o._tm=[]}}
 function buildObj(o){if(o.mesh){scene.remove(o.mesh);disposeGroup(o.mesh)}disposeTM(o);CUR=o;let R;try{R=lookReal(o)||S[o.t].g(o)}finally{CUR=null}o.R=R;o.mesh=buildGroup(R);if(R.model)o.mesh.add(R.model);if(R.extra)for(const m of R.extra)o.mesh.add(m);o.elevS=null;o.mesh.traverse(m=>m.userData.obj=o);place3(o);scene.add(o.mesh);colsDirty=true;
  if(R.escSpawn){const L=R.escSpawn;o.o.esc=0;for(const sp of L){const[wx,wz]=toW(o,0,sp.z);addObj({t:'escal',x:wx,y:o.y+sp.y0,z:wz,r:o.r+(sp.dir>0?0:PI)})}escSig='';relinkEsc()}}
-function place3(o){o.mesh.position.set(o.x,o.y,o.z);o.mesh.rotation.y=o.r;worldCols(o,o.R);colsDirty=true;if(o.R&&((o.R.bldg&&o.R.bldg.base)||o.R.hole||HOLES.list.length)){updHoles();grassForce=true}
+function place3(o){if(S[o.t]&&S[o.t].ug&&o.t!=='cave'&&typeof Hm!=='undefined'){const g=tH(o.x,o.z);if(Math.abs(g-o.y)>.01){o.y=g;buildObj(o);return}}o.mesh.position.set(o.x,o.y,o.z);o.mesh.rotation.y=o.r;worldCols(o,o.R);colsDirty=true;if(o.R&&((o.R.bldg&&o.R.bldg.base)||o.R.hole||HOLES.list.length)){updHoles();grassForce=true}
  if(S[o.t]&&S[o.t].k==='家具')clipFurn(o);else if(o.R&&o.R.bldg&&typeof objs!=='undefined')for(const f of objs)if(f!==o&&f.mesh&&S[f.t].k==='家具')clipFurn(f)}
 // tall furniture stops at the ceiling of the floor it stands on (the piece keeps its height; only the part above is hidden)
 const _fb=new THREE.Box3();
@@ -1410,6 +1412,7 @@ function physics(dt){
  const run=(!fly&&keys.sh)||(fly&&keys.ct)||joy.run,swim=!fly&&P.y<WATER_Y-1.1&&!dryHere(P.x,P.z);
  const sp=fly?(run?26:12):swim?(P.g?(run?4.2:3):2.6):run?8:4.6,fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);
  const kk=joy.id!==null&&!fly?Math.max(k,0)*(joy.run?1:1):k,tx=len?(fx*f+rx*s)/len*kk*sp:0,tz=len?(fz*f+rz*s)/len*kk*sp:0,a=Math.min(1,dt*(P.g||fly||swim?11:3));P.vx+=(tx-P.vx)*a;P.vz+=(tz-P.vz)*a;
+ if(!fly&&!climbing){const t0=tHh(P.x,P.z);if(t0>-500&&t0>P.y+1){P.y=t0;P.vy=0}else if(t0<-500&&caveBelow(P.x,P.z,P.y)){const ss=objs.find(q=>q.R&&q.R.floors&&q.R.floors.some(f=>inRect(q,f,P.x,P.z)));if(ss){const f=ss.R.floors.find(f=>inRect(ss,f,P.x,P.z));P.y=ss.y+f.y;P.vy=0}}}
  const n=Math.ceil(Math.hypot(P.vx,P.vz)*dt/.12)||1,earth=(x,z)=>{const t=tHh(x,z);if(t<-500)return caveBelow(x,z,P.y);return P.y+1<t};for(let i=0;i<n;i++){const ox=P.x,oz=P.z;P.x+=P.vx*dt/n;if(earth(P.x,P.z))P.x=ox;P.z+=P.vz*dt/n;if(earth(P.x,P.z))P.z=oz;pushOut();pushOut();if(earth(P.x,P.z)){P.x=ox;P.z=oz}}
  windowVault(dt);P.x=clamp(P.x,-260,260);P.z=clamp(P.z,-260,260);
  let g=groundAt();climbing=null;
@@ -2837,16 +2840,20 @@ function terrainPatch(o,x0,x1,z0,z1,roofY){const nx=Math.max(2,Math.ceil((x1-x0)
  const rY=o.y+roofY-.02;for(let j=0;j<nz-1;j++)for(let i=0;i<nx-1;i++){const a=j*nx+i,b=a+1,c=a+nx,d=c+1,mx=(P2[a*3]+P2[d*3])/2,mz=(P2[a*3+2]+P2[d*3+2])/2;if(earlier.some(q=>q.R.roofs.some(f=>inRect(q,f,mx,mz))))continue;if(Math.max(P2[a*3+1],P2[b*3+1],P2[c*3+1],P2[d*3+1])<rY)continue;idx.push(a,c,b,b,c,d)}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P2,3));g.setAttribute('splat',new THREE.Float32BufferAttribute(S1,4));g.setAttribute('splat2',new THREE.Float32BufferAttribute(S2b,4));g.setAttribute('tcol',new THREE.Float32BufferAttribute(TC,4));g.setIndex(idx);g.computeVertexNormals();
  const m=new THREE.Mesh(g,CAVETOP);m.receiveShadow=true;m.castShadow=false;m.matrixAutoUpdate=false;m.matrix.copy(new THREE.Matrix4().compose(new THREE.Vector3(o.x,o.y,o.z),new THREE.Quaternion().setFromAxisAngle(UP,o.r),new THREE.Vector3(1,1,1)).invert());m.userData.patch=1;return m}
+function spaceAt(me,x,z,fy){if(typeof objs==='undefined')return null;for(const q of objs){if(q===me||!q.R||!q.R.floors)continue;for(const f of q.R.floors)if(Math.abs(q.y+f.y-fy)<1.6&&inRect(q,f,x,z,.02))return q}return null}
 function caveIn(o,x,z,pad=.05){const[a,b]=toLoc(o,x,z);return Math.abs(a)<o.p.L/2+pad&&Math.abs(b)<o.p.w/2+pad}
 function digCave(h){if(!h)return;const p=h.point,cp=camera.position;let dx=p.x-cp.x,dz=p.z-cp.z;const dl=Math.hypot(dx,dz)||1;dx/=dl;dz/=dl;const caves=objs.filter(o=>o.t==='cave');
  // keep going at the far end of a tunnel
  for(const o of caves){const[ex,ez]=toW(o,o.p.L/2,0);if(Math.hypot(p.x-ex,p.z-ez)<2.4&&p.y>o.y-.5&&p.y<o.y+4){if(o.p.L>=60){toast('これ以上は長くできません。中から横を掘って曲げてください');return}pushUndo();const c=Math.cos(o.r),s2=Math.sin(o.r);o.p.L=+(o.p.L+1.2).toFixed(2);o.x+=c*.6;o.z-=s2*.6;buildObj(o);place3(o);caveSig='';snd(300);saveDirty=true;return}}
- let yf;const inside=caves.find(o=>caveIn(o,p.x,p.z,.6)&&p.y>o.y-.5&&p.y<o.y+4);
- if(inside){yf=inside.y}else{const fy=Math.min(tH(p.x-dx,p.z-dz),tH(p.x-dx*2,p.z-dz*2),tH(p.x-dx*3,p.z-dz*3));if(fy>p.y-.3){toast('崖や掘った穴の「側面」を押してください');return}yf=Math.min(p.y-.1,Math.max(fy,tH(p.x-dx*.6,p.z-dz*.6)));if(tH(p.x+dx*2.5,p.z+dz*2.5)<yf+2.4){toast('奥の土が足りません。もっと高い崖や深い穴の側面を押してください');return}}
- if(yf<WATER_Y-.5&&!dryHere(p.x,p.z)){toast('水の中は掘れません');return}
- const L=1.8,cx=p.x+dx*(L/2-.6),cz=p.z+dz*(L/2-.6);pushUndo();const o=addObj({t:'cave',x:cx,y:yf,z:cz,r:Math.atan2(-dz,dx),p:{L,w:2.8},o:{lt:0},c:'#8a7f72',c2:'#6f665c',g:0,m:'rock'});o.g=0;caveSig='';snd(300);saveDirty=true;toast('トンネルを掘りはじめました。押し続けると奥へ進みます')}
+ let yf,sx=p.x-dx*.6,sz=p.z-dz*.6;const under=tH(P.x,P.z)-P.y>2;
+ if(under){yf=P.y;if(p.y<yf-.2||p.y>yf+3.6){toast('目の前の壁（床から少し上）を押してください');return}}
+ else{const back=[.5,1,1.5,2,3,4].map(k=>[k,tH(p.x-dx*k,p.z-dz*k)]),fy=Math.min(...back.map(b=>b[1]));if(fy>p.y-.15){toast('崖や掘った穴の「側面」を押してください');return}yf=fy;
+  let ks=0;for(const[k,v]of back){if(v<=yf+.4){ks=k;break}}sx=p.x-dx*(ks+.3);sz=p.z-dz*(ks+.3);
+  let ahead=-1e9;for(let k=.5;k<=5;k+=.5)ahead=Math.max(ahead,tH(sx+dx*(k+.3),sz+dz*(k+.3)));if(ahead<yf+2.3){toast('奥の土が足りません。もっと高い崖や深い穴の側面を押してください');return}}
+ if(yf<WATER_Y-.5&&!dryHere(sx,sz)){toast('水の中は掘れません。「掘る」の「水を入れない」で穴の水を抜いてから掘ってください');return}
+ const L=1.8,cx=sx+dx*L/2,cz=sz+dz*L/2;pushUndo();const o=addObj({t:'cave',x:cx,y:yf,z:cz,r:Math.atan2(-dz,dx),p:{L,w:2.8},o:{lt:0},c:'#8a7f72',c2:'#6f665c',g:0,m:'rock'});o.g=0;caveSig='';snd(300);saveDirty=true;toast('トンネルを掘りはじめました。押し続けると奥へ進みます')}
 function genCave(o){const R=nr(),{L,w}=o.p,hw=2.0,ar=w/2+.15,RK=M('rock',o.c,true),FL=M('rock',o.c2||o.c),me=typeof objs!=='undefined'?objs.indexOf(o):-1;R.cave=1;R.extra=[];R.hole=[{x:0,z:0,hw:L/2,hd:w/2+.35}];
- const others=(typeof objs!=='undefined'?objs:[]).filter(q=>q!==o&&q.t==='cave'&&q.p&&Math.abs(q.y-o.y)<2.6),inOther=(lx,lz)=>{const[wx,wz]=toW(o,lx,lz);return others.some(q=>caveIn(q,wx,wz))};
+ const inOther=(lx,lz)=>{const[wx,wz]=toW(o,lx,lz);return!!spaceAt(o,wx,wz,o.y)};
  B(R,L,.3,w+.7,FL,0,-.3,0);const n=Math.max(1,Math.round(L/.5)),sl=L/n;
  for(let i=0;i<n;i++){const x=-L/2+(i+.5)*sl;for(const sz of[-1,1])if(!inOther(x,sz*(w/2+.6)))B(R,sl+.02,hw,.3,RK,x,0,sz*(w/2+.15));
   const g=new THREE.CylinderGeometry(ar,ar,sl+.02,14,1,true,0,PI);g.rotateZ(PI/2);g.translate(x,hw,0);R.parts.push([g,RK]);R.cols.push([x,hw+ar-.05,0,sl/2,.12,w/2])}

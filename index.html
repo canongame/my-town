@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="わたしの街">
 <link rel="apple-touch-icon" href="icon-180.png">
-<meta name="theme-color" content="#3f8f5a">
+
 <meta name="claude:search" content="土台から自由に作れる3Dの街づくりゲーム。何もない島の地形を盛ったり掘ったりし、芝生・土・砂・石畳を塗り、木や花を植え、家やお店、橋、柵、家具を置いて、大きさ・素材・色を自由に変えられる。一人称で歩いて家の中に入ったり空を飛んだりでき、昼夜の光や影、水面の反射があるリアルな見た目。どうぶつの森やマインクラフトに似た箱庭・建築シミュレーション。">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -826,7 +826,10 @@ function genSubway(o){if(o.sid&&typeof STY!=='undefined'&&STY[o.sid])subStyle(o)
  R.hole=[{x:(x0+xE)/2,z:0,hw:(x0-xE)/2,hd:Wd/2+.3}];
  B(R,x0,.3,Wd+.6,ST,x0/2,-.3,0);flightX(R,ST,xB,1,0,Wd,-dep,0,ns,tr,false);B(R,3,.3,Wd+.6,ST,xB-1.5,-dep-.3,0);
  const xc=Math.max(xE,xB+run*Math.max(0,dep-2.5)/dep);R.floors=[{x0:xE,x1:x0,z0:-(Wd/2+.3),z1:Wd/2+.3,y:-dep}];R.extra=[];R.patch=1;const rtop=xc>xE?Math.max(-.6,minGround(o,xE,xc,-(Wd/2+.3),Wd/2+.3)-.12):0;
- for(const sz of[-1,1]){B(R,x0-xc,dep+.3,.3,WL,(x0+xc)/2,-dep-.3,sz*(Wd/2+.15));if(xc>xE)B(R,xc-xE,dep+.3+rtop,.3,WL,(xc+xE)/2,-dep-.3,sz*(Wd/2+.15));cylBetween(R,MT,[xB,-dep+.9,sz*(Wd/2-.05)],[0,.9,sz*(Wd/2-.05)],.03)}
+ // side walls in short pieces, so a passage dug beside the subway opens them up
+ const flAt=x=>x<xB?-dep:x>0?0:-dep+(x-xB)/run*dep,nP=Math.max(1,Math.round((x0-xE)/.5)),pl=(x0-xE)/nP;
+ for(const sz of[-1,1]){for(let i=0;i<nP;i++){const xa=xE+i*pl,xm=xa+pl/2,top=xm<xc?rtop:0;if(o.x!==undefined){const[wx,wz]=toW(o,xm,sz*(Wd/2+.65));const fy=o.y+flAt(xm);if(isVoid(wx,fy+.6,wz)||isVoid(wx,fy+1.6,wz)||spaceAt(o,wx,wz,fy))continue}B(R,pl+.01,dep+.3+top,.3,WL,xm,-dep-.3,sz*(Wd/2+.15))}
+  cylBetween(R,MT,[xB,-dep+.9,sz*(Wd/2-.05)],[0,.9,sz*(Wd/2-.05)],.03)}
  {let open=false;if(o.x!==undefined){const[wx,wz]=toW(o,xE-.6,0);open=!!spaceAt(o,wx,wz,o.y-dep)||isVoid(wx,o.y-dep+.6,wz)}if(!open)B(R,.3,dep+.3+rtop,Wd+.6,WL,xE-.15,-dep-.3,0)}
  if(xc>xE){const rt=Math.max(-.6,minGround(o,xE,xc,-(Wd/2+.3),Wd/2+.3)-.12);R.roofs=[{x0:xE,x1:xc,z0:-(Wd/2+.3),z1:Wd/2+.3,y:rt}];R.patch=1;R.extra.push(terrainPatch(o,xE,xc,-(Wd/2+.3),Wd/2+.3,rt));B(R,xc-xE,.3,Wd+.6,PV,(xc+xE)/2,rt-.3,0);B(R,xc-xE,.02,Wd,M('plaster','#efede8'),(xc+xE)/2,rt-.32,0,0)}
  if((o.o.st|0)===1){// brick entrance building with a square opening, tiled inside, name board on top
@@ -1253,7 +1256,7 @@ function inHole(x,z){for(const h of HOLES.list){const dx=x-h.x,dz=z-h.z,lx=h.c*d
 const dryAt=(x,z)=>{const fx=clamp(x+HALF,0,SIZE),fz=clamp(z+HALF,0,SIZE),i=Math.min(SIZE-1,Math.floor(fx)),j=Math.min(SIZE-1,Math.floor(fz)),u=fx-i,v=fz-j,a=DRY[j*N+i],b=DRY[j*N+i+1],c=DRY[(j+1)*N+i],d=DRY[(j+1)*N+i+1];return((a*(1-u)+b*u)*(1-v)+(c*(1-u)+d*u)*v)>127};
 const dryHere=(x,z)=>(HOLES.list.length>0&&inHole(x,z))||dryAt(x,z)||(VOID.size>0&&isVoid(x,P.y+.5,z));
 const tHh=(x,z)=>HOLES.list.length&&inHole(x,z)?-1e3:tH(x,z);
-function updHoles(){const L=[];if(typeof objs!=='undefined')for(const o of objs){const b=o.R&&o.R.bldg;if(b&&b.base&&L.length<64)L.push({x:o.x,z:o.z,c:Math.cos(o.r),s:Math.sin(o.r),hw:b.w/2-.03,hd:b.d/2-.03});if(o.R&&o.R.hole)for(const q of o.R.hole)if(L.length<64){const c=Math.cos(o.r),s2=Math.sin(o.r);L.push({x:o.x+q.x*c+q.z*s2,z:o.z-q.x*s2+q.z*c,c,s:s2,hw:q.hw,hd:q.hd})}}
+function updHoles(){if(typeof voidsRefresh==='function')setTimeout(voidsRefresh,0);const L=[];if(typeof objs!=='undefined')for(const o of objs){const b=o.R&&o.R.bldg;if(b&&b.base&&L.length<64)L.push({x:o.x,z:o.z,c:Math.cos(o.r),s:Math.sin(o.r),hw:b.w/2-.03,hd:b.d/2-.03});if(o.R&&o.R.hole)for(const q of o.R.hole)if(L.length<64){const c=Math.cos(o.r),s2=Math.sin(o.r);L.push({x:o.x+q.x*c+q.z*s2,z:o.z-q.x*s2+q.z*c,c,s:s2,hw:q.hw,hd:q.hd})}}
  HOLES.list=L;HOLES.n.value=L.length;L.forEach((h,i)=>{HOLES.o.value[i].set(h.x,h.z,h.c,h.s);HOLES.s.value[i].set(h.hw,h.hd)})}
 const TOBC=tMat.onBeforeCompile;const CAVETOP=new THREE.MeshStandardMaterial({roughness:.96,metalness:0});CAVETOP.onBeforeCompile=TOBC;CAVETOP.customProgramCacheKey=()=>'cavetop';CAVETOP.polygonOffset=true;CAVETOP.polygonOffsetFactor=1;CAVETOP.polygonOffsetUnits=4;
 holeify(tMat);voidify(tMat);voidify(CAVETOP);
@@ -2911,10 +2914,10 @@ function voidify(m){const prev=m.onBeforeCompile;m.onBeforeCompile=(sh,r)=>{if(p
  const pk=m.customProgramCacheKey&&m.customProgramCacheKey!==THREE.Material.prototype.customProgramCacheKey?m.customProgramCacheKey.bind(m):()=>'';m.customProgramCacheKey=()=>'void'+pk()}
 const cellTop=(i,k)=>Math.max(tH(i,k),tH(i+1,k),tH(i,k+1),tH(i+1,k+1),tH(i+.5,k+.5));
 // does this cell hold ground? (some of it is below the surface and it is not dug out)
-const vSolid=(i,j,k)=>!VOID.has(VK(i,j,k))&&j*.5<cellTop(i,k)-.02;
+const vSolid=(i,j,k)=>!VOID.has(VK(i,j,k))&&j*.5<cellTop(i,k)-.02&&!(HOLES.list.length&&inHole(i+.5,k+.5));
 const vDec=key=>[Math.floor(key/(1024*2048))-512,Math.floor(key/1024)%2048-1024,key%1024-512];
 let VMESH=null;
-function rebuildVoids(){voidVer++;
+function rebuildVoids(light){if(!light)voidVer++;
  const cols=new Map();for(const key of VOID){const[i,j,k]=vDec(key),ck=(i+2048)*4096+(k+2048);if(!cols.has(ck))cols.set(ck,[]);cols.get(ck).push(j)}
  VCOL.fill(0);for(const[ck,js]of cols){const i=Math.floor(ck/4096)-2048,k=ck%4096-2048;const gi=i+HALF,gk=k+HALF;if(gi<0||gk<0||gi>=N||gk>=N)continue;js.sort((a,b)=>a-b);const runs=[];let a=js[0],b=a;for(let q=1;q<=js.length;q++){if(q<js.length&&js[q]===b+1){b=js[q];continue}runs.push([a,b]);if(q<js.length)a=b=js[q]}
   const sf=cellTop(i,k),sl=Math.min(tH(i,k),tH(i+1,k),tH(i,k+1),tH(i+1,k+1));let best=null,bd=1e9;for(const r of runs){const lo=r[0]*.5,hi=(r[1]+1)*.5,dd=hi<sl?sl-hi:lo>sf?lo-sf:0;if(dd<bd){bd=dd;best=r}}
@@ -2934,7 +2937,8 @@ function rebuildVoids(){voidVer++;
   if(vSolid(i,j,k+1))q4(gW,[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],[0,0,-1],uxy)}
  if(VMESH){scene.remove(VMESH);VMESH.traverse(m=>{if(m.geometry)m.geometry.dispose()});VMESH=null}
  if(G.size){VMESH=new THREE.Group();for(const g0 of G.values()){if(!g0.pos.length)continue;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(g0.pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(g0.nrm,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(g0.uv,2));const m=new THREE.Mesh(g,g0.mat);m.receiveShadow=true;VMESH.add(m)}scene.add(VMESH)}
- grassForce=true;if(typeof caveSig!=='undefined')caveSig=''}
+ grassForce=true;if(!light&&typeof caveSig!=='undefined')caveSig=''}
+let vLightT=0;function voidsRefresh(){if(!VOID.size)return;clearTimeout(vLightT);vLightT=setTimeout(()=>rebuildVoids(true),60)}
 // dig a box of empty space where you press, going into the wall (or floor/ceiling)
 let voxS=2;
 function carveAt(h){if(!h)return;const cp=camera.position,d=h.point.clone().sub(cp).normalize(),S=voxS,c=h.point.clone().addScaledVector(d,S/2-.2);
@@ -2951,7 +2955,7 @@ function digSubway(h){if(!h)return 0;const sb=objs.filter(o=>o.t==='subway').sor
  if(tH(P.x,P.z)-P.y<1.5){toast('地下鉄の入口から地下へ降りて、地下で掘ってください');return 0}
  const W=Math.round(sb.p.pw||3),H=sb.p.ph||3,sid=subStyle(sb),cp=camera.position;let dx=h.point.x-cp.x,dz=h.point.z-cp.z;if(Math.abs(dx)>=Math.abs(dz)){dx=Math.sign(dx);dz=0}else{dz=Math.sign(dz);dx=0}
  const la=v=>dx?v.z:v.x,al=v=>dx?v.x*dx:v.z*dz,lc=(W%2?Math.floor(la(P))+.5:Math.round(la(P))),a0=al(P)-.5,aH=Math.max(al(h.point),al(P)+.5),y0=Math.round(P.y*2)/2;
- const cut=(i,j,k)=>{const key=VK(i,j,k);if(!VOID.has(key)&&j*.5>cellTop(i,k)-.05)return;VOID.add(key);VSTY.set(key,sid)};
+ const cut=(i,j,k)=>{const key=VK(i,j,k);if(!VOID.has(key)&&j*.5>cellTop(i,k)-.05)return;if(HOLES.list.length&&inHole(i+.5,k+.5))return;VOID.add(key);VSTY.set(key,sid)};
  const cellsAlong=(u0,u1,fn)=>{for(let u=Math.floor(u0);u<Math.ceil(u1);u++)for(let q=0;q<W;q++){const lat=lc-W/2+q,i=dx?(dx>0?u:-u-1):Math.floor(lat),k=dx?Math.floor(lat):(dz>0?u:-u-1);fn(i,k,u+.5)}};
  pushUndo();
  if(subMode===0){cellsAlong(a0,aH+1.5,(i,k)=>{for(let j=Math.round(y0*2);j<Math.round((y0+H)*2);j++)cut(i,j,k)})}

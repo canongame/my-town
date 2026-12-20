@@ -1468,7 +1468,7 @@ function physics(dt){
 /* ================= aiming & tools ================= */
 const ray=new THREE.Raycaster();ray.far=90;const ndc=new THREE.Vector2();let mouseNDC=null;
 function terrainRay(o,d,far){const sol=(x,y,z)=>y<tHh(x,z)&&!isVoid(x,y,z);let prev=0;for(let t=.3;t<far;t+=.2){const x=o.x+d.x*t,y=o.y+d.y*t,z=o.z+d.z*t;if(sol(x,y,z)){let a=prev,b=t;for(let i=0;i<8;i++){const m=(a+b)/2;if(sol(o.x+d.x*m,o.y+d.y*m,o.z+d.z*m))b=m;else a=m}return b}prev=t}return null}
-function aim(v){ray.setFromCamera(v,camera);const o=ray.ray.origin,d=ray.ray.direction;const hs=ray.intersectObjects(pick,false).filter(q=>!q.object.userData.selOnly||tool==='select'||tool==='erase');let best=hs[0]?{t:hs[0].distance,point:hs[0].point.clone(),obj:hs[0].object.userData.obj,plant:hs[0].object.userData.plant,nrm:hs[0].face?hs[0].face.normal.clone().transformDirection(hs[0].object.matrixWorld):UP.clone()}:null;
+function aim(v){ray.setFromCamera(v,camera);const o=ray.ray.origin,d=ray.ray.direction;const pedit=tool==='terrain'&&tmode==='pedit',hs=ray.intersectObjects(pick,false).filter(q=>pedit?!!q.object.userData.selOnly:!q.object.userData.selOnly);let best=hs[0]?{t:hs[0].distance,point:hs[0].point.clone(),obj:hs[0].object.userData.obj,plant:hs[0].object.userData.plant,nrm:hs[0].face?hs[0].face.normal.clone().transformDirection(hs[0].object.matrixWorld):UP.clone()}:null;
  const tt=terrainRay(o,d,best?best.t:ray.far);if(tt!==null&&(!best||tt<best.t))best={t:tt,point:o.clone().addScaledVector(d,tt),terrain:1,nrm:UP.clone()};return best}
 let gCol='#b04a3a',digDry=false;const GCOL=['#b04a3a','#d98c3a','#e8d27a','#6c9a4a','#4a7ab0','#8a6ab0','#e9e6df','#55524c'];let tool='select',draft=null,moving=null,sel=null,selP=null,draftP={t:'tree',s:1,c:PS.tree.c,r:0},draftPMesh=null,paintType=3,tmode='up',brushR=3,brushS=.6,scatter=true,snap=true,buildCat='家・ビル',holding=false,flatT=0,lastHit=null;
 const ringG=new THREE.BufferGeometry();ringG.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(65*3),3));
@@ -1496,13 +1496,15 @@ let scatterT=0;
 function useHold(h,dt){if(!h)return;const x=h.point.x,z=h.point.z;
  if(tool==='paint'){if(paintType===8)tintAt(x,z,brushR,gCol,dt*brushS*6);else paintAt(x,z,brushR,paintType,dt*brushS*6)}
  else if(tool==='terrain'&&tmode==='sub'){caveT-=dt;if(caveT<=0){caveT=subMode?1e9:.3;digSubway(h)}}
- else if(tool==='terrain'&&tmode==='cave'){caveT-=dt;if(caveT<=0){caveT=.28;carveAt(h)}}
- else if(tool==='terrain'&&tmode==='fill'){caveT-=dt;if(caveT<=0){caveT=.28;fillAt(h)}}
+ else if(tool==='terrain'&&tmode==='cave'){caveT-=dt;if(caveT<=0){caveT=.3;carveAt(h)}}
+ else if(tool==='terrain'&&tmode==='fill'){caveT-=dt;if(caveT<=0){caveT=.3;fillAt(h)}}
+ else if(tool==='terrain'&&tmode==='pedit'){}
  else if(tool==='terrain'){tEdit++;sculptAt(x,z,brushR,tmode,dt*brushS*(tmode==='flat'||tmode==='smooth'?2:2.4*(1+brushR/8)),flatT);if(tmode==='down'){brush(x,z,brushR,(k,w)=>{if(w>.12)DRY[k]=digDry?255:0});DRYTEX.needsUpdate=true}regroundAround(x,z,brushR)}
  else if(tool==='plant'&&scatter){scatterT-=dt;if(scatterT<=0){scatterT=.07;for(let i=0;i<2;i++){const a=Math.random()*2*PI,r=Math.sqrt(Math.random())*brushR;const q={point:new THREE.Vector3(x+Math.cos(a)*r,0,z+Math.sin(a)*r),terrain:1};q.point.y=tH(q.point.x,q.point.z);if(q.point.y>WATER_Y-.05||draftP.t==='reed')plantAt(q,false)}}}
  saveDirty=true}
 function actDown(v){const h=aim(v);lastHit=h;
- if(tool==='select'){selLeg=null;if(h&&h.obj){sel=h.obj;selP=null}else if(h&&h.plant){selP=h.plant;sel=null}else{sel=null;selP=null;if(h&&h.terrain&&VOID.size){const d=ray.ray.direction,p=h.point.clone().addScaledVector(d,-.08),key=VK(Math.floor(p.x),Math.floor(p.y*2),Math.floor(p.z));if(VOID.has(key)&&VSTY.get(key)){const pc=legacyPiece(key);if(pc)selLeg=pc}}}renderPanel();if(sel||selP||selLeg)unlock();return}
+ if(tool==='terrain'&&tmode==='pedit'){selLeg=null;sel=null;if(h&&h.obj&&h.obj.t==='ugpass')sel=h.obj;else if(h&&h.terrain&&VOID.size){const d=ray.ray.direction,p=h.point.clone().addScaledVector(d,-.08),key=VK(Math.floor(p.x),Math.floor(p.y*2),Math.floor(p.z));if(VOID.has(key)&&VSTY.get(key)){const pc=legacyPiece(key);if(pc)selLeg=pc}}renderPanel();if(sel||selLeg)unlock();return}
+ if(tool==='select'){if(h&&h.obj){sel=h.obj;selP=null}else if(h&&h.plant){selP=h.plant;sel=null}else{sel=null;selP=null}renderPanel();if(sel||selP)unlock();return}
  if(!h)return;
  if(tool==='build'){if(draft){ghostPlace(h);placeDraft()}else toast('右のカタログから置く物をえらんでください');return}
  if(tool==='window'){winTap(h);return}
@@ -1539,14 +1541,14 @@ function plantEditor(p,isDraft){let h='';if(isDraft)h+='<h4>植える物</h4><di
  return h}
 function renderPanel(){try{if(typeof sel!=='undefined'&&sel)fillDefaults(sel);if(typeof draft!=='undefined'&&draft)fillDefaults(draft)}catch(e){}return renderPanel0()}
 function renderPanel0(){let t='',h='';const pn=$('#panel');if(tool==='none'){pn.style.display='none';updateTip();return}pn.style.display='';
- if(tool==='select'){if(sel){t=S[sel.t].n;h=editorHTML(sel,false)}else if(selP){t=PS[selP.t].n;h=plantEditor(selP,false)}else if(selLeg){t='前に掘った地下道';h=`<p>この更新より前に掘った地下道です。大きさは変えられませんが、つながっている部分（${selLeg.size}マス分）をまとめて消せます。これから掘る地下道は、えらぶで長さ・幅・天井の高さ・色を1本ずつ変えられます。</p><div class="acts"><button class="dan" data-act="legdel">この地下道を消す</button></div>`}else{t='えらぶ';h=`<p>${touch?'変えたい物をタップ':'変えたい物に照準を合わせてクリック'}すると、大きさ・形・素材・色を自由に変えられます。</p><p>家は正面の入口から中に入れます。家具は家の床の上にも置けます。</p>`}}
+ if(tool==='select'){if(sel){t=S[sel.t].n;h=editorHTML(sel,false)}else if(selP){t=PS[selP.t].n;h=plantEditor(selP,false)}else{t='えらぶ';h=`<p>${touch?'変えたい物をタップ':'変えたい物に照準を合わせてクリック'}すると、大きさ・形・素材・色を自由に変えられます。</p><p>家は正面の入口から中に入れます。家具は家の床の上にも置けます。</p>`}}
  else if(tool==='build'){if(draft&&!moving){t=S[draft.t].n+'を置く';h=editorHTML(draft,true)}else if(moving){t='移動中';h=`<p>新しい場所を${touch?'タップ':'クリック'}してください。</p><div class="acts"><button data-act="cancelmove">やめる</button></div>`}
   else{t='たてる';h=`<div class="tabs">${CATS.map(c=>`<button data-act="cat" data-v="${c}" class="${c===buildCat?'on':''}">${c}</button>`).join('')}</div><div class="grid">${Object.keys(S).filter(k=>S[k].k===buildCat).map(k=>`<button class="it" data-act="item" data-v="${k}">${S[k].n}</button>`).join('')}</div><p>えらんだ後でも、置いた後でも、大きさや色を変えられます。</p>`}}
  else if(tool==='plant'){t='うえる';h=plantEditor(draftP,true)}
  else if(tool==='window'){t='まど';h=winPanel()}
  else if(tool==='plan'){t='まどり';h='<p>間取りを作りたい家・ビル・お店などを'+(touch?'タップ':'クリック')+'してください。真上から見た図が開くので、指で線を描くと部屋の壁になります。</p>'}
  else if(tool==='paint'){t='じめんを塗る';h='<h4>地面の種類</h4>'+chips('pt','pt',[0,1,2,3,9,4,5,6,10,11,7,8],paintType,['芝生','土','砂','石畳','石畳（四角）','レンガ','タイル','砂利','アスファルト','ウッドデッキ','雪','色だけ塗る'])+(paintType===8?'<h4>色</h4><div class="sw">'+GCOL.map(c=>`<button data-gc="${c}" class="${c===gCol?'on':''}" style="background:${c}" aria-label="${c}"></button>`).join('')+`<button data-gc="" class="${gCol===''?'on':''}" style="background:linear-gradient(135deg,#7cae5a 50%,#c9b38a 50%)" aria-label="もとの色"></button></div><input type="color" data-gcin="1" value="${gCol||'#b04a3a'}"><p>えらんだ色で地面を塗ります。右はしのボタンは「もとの色にもどす」です。</p>`:'')+slider('br','筆の大きさ',.5,12,brushR,.1,'m')+slider('bs','強さ',.1,1,brushS,.05,'')+'<p>押しているあいだ塗れます。道や広場、花壇の土などに。</p>'}
- else if(tool==='terrain'){t='ちけい';h='<h4>やりかた</h4>'+chips('tm','tm',['up','down','flat','smooth','cave','sub','fill'],tmode,['盛る','掘る','平らに','なめらかに','横に掘る','地下鉄の道を掘る','掘った所を埋める'])+(tmode==='down'?'<h4>掘ったところの水</h4>'+chips('wd','wd',[0,1],digDry?1:0,['水が出る','水を入れない'])+'<p>「水を入れない」で掘ると、海より深くしても水が入らず、からっぽの穴になります（地下道づくりに）。水の入った池を「水を入れない」でなぞると水が抜けます。</p>':'')+slider('br','範囲',1,30,brushR,.5,'m')+slider('bs','強さ',.1,3,brushS,.05,'')+(tmode==='sub'?'<h4>掘りかた</h4>'+chips('sbm','sbm',[0,1,2],subMode,['まっすぐ','階段で下へ','階段で上へ'])+(subMode?slider('sbd','階段の高さ',1.5,8,subD,.5,'m'):'')+'<p><b>地下鉄の道を掘る</b>：地下鉄の入口から地下へ降りて、進みたい方向の壁を押すと、床・壁・天井・あかりのついた通路が掘れます（押し続けるとどんどん進みます）。通路の幅・高さ・色は「地下鉄の入口」の設定で決められます。「階段で下へ／上へ」を選んで押すと、そこに階段をつけて一段深い（浅い）通路へ進めます。</p>':'')+(tmode==='fill'?slider('vx','埋める大きさ',1,4,voxS,1,'m')+'<p><b>掘った所を埋める</b>：横に掘った穴や地下鉄の道の中で、埋めたい所の壁や床を押すと、押した所の手前から土がもどります（押し続けると、どんどん手前へ埋まります）。自分が立っている所は埋まりません。地下道を全部埋めると、その地下道と階段も消えます。まちがえたら「もどす」で元にもどせます。</p>':'')+(tmode==='cave'?slider('vx','掘る大きさ',1,4,voxS,1,'m')+'<p><b>横に掘る</b>：押したところから奥へ、四角く土をけずります。押し続けると、どんどん掘れます。崖や穴の側面、地下の壁などを押してください。下を向いて押すと下へ、上を向くと上へも掘れます。掘ったところには「地下」の床・壁・天井パネルを置いて仕上げられます。</p>':'')+'<p>海面より低く掘ると水が入り、池や川になります（深さ40mまで）。盛ると高さ195mまで、飛べる高さいっぱいの山にできます。範囲を大きく・強さを上げると速く盛れます。「平らに」は押し始めた高さにそろえます。</p>'}
+ else if(tool==='terrain'){t='ちけい';h='<h4>やりかた</h4>'+chips('tm','tm',['up','down','flat','smooth','cave','fill','sub','pedit'],tmode,['盛る','掘る','平らに','なめらかに','ブロックで掘る','ブロックで埋める','地下鉄の道を掘る','地下道を調整'])+(tmode==='pedit'?peditHTML():'')+(tmode==='down'?'<h4>掘ったところの水</h4>'+chips('wd','wd',[0,1],digDry?1:0,['水が出る','水を入れない'])+'<p>「水を入れない」で掘ると、海より深くしても水が入らず、からっぽの穴になります（地下道づくりに）。水の入った池を「水を入れない」でなぞると水が抜けます。</p>':'')+(['up','down','flat','smooth'].includes(tmode)?slider('br','範囲',1,30,brushR,.5,'m')+slider('bs','強さ',.1,3,brushS,.05,''):'')+(tmode==='sub'?'<h4>掘りかた</h4>'+chips('sbm','sbm',[0,1,2],subMode,['まっすぐ','階段で下へ','階段で上へ'])+(subMode?slider('sbd','階段の高さ',1.5,8,subD,.5,'m'):'')+'<p><b>地下鉄の道を掘る</b>：地下鉄の入口から地下へ降りて、進みたい方向の壁を押すと、床・壁・天井・あかりのついた通路が掘れます（押し続けるとどんどん進みます）。通路の幅・高さ・色は「地下鉄の入口」の設定で決められます。「階段で下へ／上へ」を選んで押すと、そこに階段をつけて一段深い（浅い）通路へ進めます。</p>':'')+(tmode==='fill'||tmode==='cave'?slider('vx','ブロックの大きさ',1,4,voxS,1,'m')+(tmode==='cave'?'<p><b>ブロックで掘る</b>：マインクラフトのように、ねらった所のブロックを1つずつ掘ります。白い枠が出ている所が、次に掘れるブロックです。押し続けると、ねらった先を1つずつ掘り進めます。ブロックの高さは、自分が立っている床に合わせてそろいます。</p>':'<p><b>ブロックで埋める</b>：ねらった壁や床の手前に、土のブロックを1つずつ置いて埋めます。緑の枠が出ている所に置かれます。自分が立っている所には置けません。地下道を全部埋めると、その地下道と階段も消えます。まちがえたら「もどす」で元にもどせます。</p>'):'')+'<p>海面より低く掘ると水が入り、池や川になります（深さ40mまで）。盛ると高さ195mまで、飛べる高さいっぱいの山にできます。範囲を大きく・強さを上げると速く盛れます。「平らに」は押し始めた高さにそろえます。</p>'}
  else if(tool==='avatar'){t='きせかえ';h=avatarHTML()}
  else{t='けす';h=`<p>消したい建物・家具・植物を${touch?'タップ':'クリック'}します。まちがえたら「もどす」で元にもどせます。</p>`}
  ptitle.textContent=t;pbody.innerHTML=h;updateTip()}
@@ -1570,7 +1572,7 @@ function setColor(key,v){if(key==='pc'||key==='ptc'){const p=tool==='plant'?draf
 pbody.addEventListener('click',e=>{const b=e.target.closest('button,input[type=checkbox]');if(!b)return;const d=b.dataset;
  if(d.col){setColor(d.col,d.v);return}
  if(d.opt||d.mat){const o=target();if(!o)return;armUndo();if(d.opt)o.o[d.opt]=+d.v;else o[d.mat]=d.v;buildObj(o);saveDirty=true;b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));return}
- if(d.pt!==undefined){paintType=+d.v;renderPanel();return}if(d.gc!==undefined){gCol=d.gc;renderPanel();return}if(d.tm){tmode=d.v;renderPanel();return}if(d.wd!==undefined){digDry=+d.v===1;renderPanel();return}if(d.sbm!==undefined){subMode=+d.v;renderPanel();return}
+ if(d.pt!==undefined){paintType=+d.v;renderPanel();return}if(d.gc!==undefined){gCol=d.gc;renderPanel();return}if(d.tm){tmode=d.v;if(sel&&sel.t==='ugpass')sel=null;selLeg=null;renderPanel();return}if(d.wd!==undefined){digDry=+d.v===1;renderPanel();return}if(d.sbm!==undefined){subMode=+d.v;renderPanel();return}
  if(d.wsh!==undefined||d.wkd!==undefined||(d.act&&d.act[0]==='w'&&d.act[1]==='_')){winClick(d,b);return}
  if(d.fine){doFine(d.fine);return}if(d.fst!==undefined){fineStep=+d.v;renderPanel();return}if(d.frt!==undefined){fineRot=+d.v;renderPanel();return}if(d.guide){guides=b.checked;try{localStorage.setItem('mytown-guides',guides?'1':'0')}catch(e){}if(!guides)guideL.visible=false;return}
  switch(d.act){
@@ -2949,24 +2951,25 @@ function rebuildVoids(light){if(!light)voidVer++;
 let vLightT=0;function voidsRefresh(){if(!VOID.size)return;clearTimeout(vLightT);vLightT=setTimeout(()=>rebuildVoids(true),60)}
 // dig a box of empty space where you press, going into the wall (or floor/ceiling)
 let voxS=2;
-function carveAt(h){if(!h)return;const cp=camera.position,d=h.point.clone().sub(cp).normalize(),S=voxS,c=h.point.clone().addScaledVector(d,S/2-.2);
- let y0=c.y-S/2;if(Math.abs(d.y)<.6&&P.g&&Math.abs(c.y-(P.y+S/2))<S*.9)y0=P.y;if(y0<-38){toast('これより深くは掘れません');return}
- const fr=digUndo(),j0=Math.round(y0*2),hz=Math.hypot(d.x,d.z),fx=hz>.3?d.x/hz:0,fz=hz>.3?d.z/hz:0;let n=0;const R2=S/2+.75;
- for(let i=Math.floor(c.x-R2);i<=Math.ceil(c.x+R2);i++)for(let k=Math.floor(c.z-R2);k<=Math.ceil(c.z+R2);k++){const ex=i+.5-c.x,ez=k+.5-c.z;let ok;
-  if(hz>.3){const al=ex*fx+ez*fz,la=-ex*fz+ez*fx;ok=Math.abs(al)<=S/2+.01&&Math.abs(la)<=S/2+.01}else ok=Math.abs(ex)<=S/2&&Math.abs(ez)<=S/2;if(!ok)continue;
-  for(let j=j0;j<j0+S*2;j++){const key=VK(i,j,k);if(VFILL.has(key)){VFILL.delete(key);if(j*.5<cellTop(i,k)-.02){VOID.add(key);n++}continue}if(!vSolid(i,j,k))continue;VOID.add(key);n++}}
- if(!n){if(fr){undoS.pop();lastDigT=-1e9};return}rebuildVoids();saveDirty=true;snd(260+Math.random()*60)}
-// put earth back: fill dug cells just in front of the pressed wall / floor (never where you stand)
-function fillAt(h){if(!h||!VOID.size)return;const cp=camera.position,d=h.point.clone().sub(cp).normalize(),S=voxS,c=h.point.clone().addScaledVector(d,-(S/2-.15));
- const hz=Math.hypot(d.x,d.z),fx=hz>.3?d.x/hz:0,fz=hz>.3?d.z/hz:0,R2=S/2+.75,y0=c.y-S/2;const keys=[];
- for(let i=Math.floor(c.x-R2);i<=Math.ceil(c.x+R2);i++)for(let k=Math.floor(c.z-R2);k<=Math.ceil(c.z+R2);k++){const ex=i+.5-c.x,ez=k+.5-c.z;let ok;
-  if(hz>.3&&Math.abs(d.y)<.75){const al=ex*fx+ez*fz,la=-ex*fz+ez*fx;ok=Math.abs(al)<=S/2+.01&&Math.abs(la)<=S/2+.01}else ok=Math.abs(ex)<=S/2&&Math.abs(ez)<=S/2;if(!ok)continue;
-  const me=Math.abs(i+.5-P.x)<.9&&Math.abs(k+.5-P.z)<.9;
-  for(let j=Math.floor(y0*2);j<Math.ceil((y0+S)*2);j++){const key=VK(i,j,k);if(!VOID.has(key))continue;if(me&&j*.5+.5>P.y-.05&&j*.5<P.y+1.9)continue;keys.push(key)}}
- if(!keys.length)return;const fr=digUndo();for(const key of keys){VOID.delete(key);VSTY.delete(key);VFILL.add(key)}
- // passages that are now completely filled go away, with their stairs
+// Minecraft-style blocks: S×S×S cubes on a fixed grid, levelled to the floor you stand on
+function blockAt(h,fill){if(!h)return null;const cp=camera.position,d=h.point.clone().sub(cp).normalize(),p=h.point.clone().addScaledVector(d,fill?-.06:.06),S=voxS,yb=Math.round(P.y*2)/2;
+ const bx=Math.floor(p.x/S),bz=Math.floor(p.z/S),by=Math.floor((p.y-yb)/S+1e-6),x0=bx*S,z0=bz*S,y0=yb+by*S;if(y0<-38)return null;return{x0,z0,y0,S}}
+function blockCells(b){const out=[];for(let i=b.x0;i<b.x0+b.S;i++)for(let k=b.z0;k<b.z0+b.S;k++)for(let j=Math.round(b.y0*2);j<Math.round((b.y0+b.S)*2);j++)out.push([i,j,k]);return out}
+function carveAt(h){const b=blockAt(h,false);if(!b){if(h&&h.point.y<-37)toast('これより深くは掘れません');return}const add=[];
+ for(const[i,j,k]of blockCells(b)){const key=VK(i,j,k);if(VOID.has(key))continue;if(VFILL.has(key)){if(j*.5<cellTop(i,k)-.02)add.push([key,1]);else add.push([key,2]);continue}if(vSolid(i,j,k))add.push([key,0])}
+ if(!add.some(a=>a[1]!==2))return;const fr=digUndo();for(const[key,f]of add){if(f)VFILL.delete(key);if(f!==2)VOID.add(key)}rebuildVoids();saveDirty=true;snd(260+Math.random()*60)}
+function fillAt(h){if(!h||!VOID.size)return;const b=blockAt(h,true);if(!b)return;
+ if(P.x+.35>b.x0&&P.x-.35<b.x0+b.S&&P.z+.35>b.z0&&P.z-.35<b.z0+b.S&&P.y+1.8>b.y0&&P.y<b.y0+b.S)return;// not where you stand
+ const keys=[];for(const[i,j,k]of blockCells(b)){const key=VK(i,j,k);if(VOID.has(key))keys.push(key)}if(!keys.length)return;
+ const fr=digUndo();for(const key of keys){VOID.delete(key);VSTY.delete(key);VFILL.add(key)}
  for(const[o,v]of PASS)if(objs.includes(o)&&!v.keys.some(c=>VOID.has(c[0]))){if(sel===o)sel=null;removeObj(o)}
  rebuildVoids();saveDirty=true;snd(200+Math.random()*40)}
+const blkBox=new THREE.Box3Helper(new THREE.Box3(),0xffffff);blkBox.visible=false;blkBox.material.depthTest=false;blkBox.material.transparent=true;blkBox.renderOrder=9;scene.add(blkBox);
+function blockPreview(h){const on=h&&tool==='terrain'&&(tmode==='cave'||tmode==='fill');if(!on){blkBox.visible=false;return}const b=blockAt(h,tmode==='fill');if(!b){blkBox.visible=false;return}
+ blkBox.box.min.set(b.x0+.01,b.y0+.01,b.z0+.01);blkBox.box.max.set(b.x0+b.S-.01,b.y0+b.S-.01,b.z0+b.S-.01);blkBox.material.color.set(tmode==='fill'?0x7dff8a:0xffffff);blkBox.visible=true}
+function peditHTML(){if(sel&&sel.t==='ugpass')return'<h4>えらんだ地下道</h4>'+editorHTML(sel,false);
+ if(selLeg)return`<h4>前に掘った地下道</h4><p>v57より前に掘った地下道です。大きさは変えられませんが、つながっている部分（${selLeg.size}マス分）をまとめて消せます。</p><div class="acts"><button class="dan" data-act="legdel">この地下道を消す</button></div>`;
+ return`<p><b>地下道を調整</b>：「地下鉄の道を掘る」で掘った地下道を${touch?'タップ':'クリック'}すると、長さ・幅・天井の高さ・階段・色を変えたり、動かしたり消したりできます。このモードでは家具などは選ばれないので、地下に物を置いていても地下道だけを選べます。</p>`}
 // subway passages: dug with the size and finish of the nearest subway entrance; can go down or up with stairs
 let subMode=0,subD=3,lastDigT=-1e9;const digUndo=()=>{const now=performance.now(),fresh=now-lastDigT>800;lastDigT=now;if(fresh)pushUndo();return fresh};
 function subStyle(o){const w=o.c2||'#d9d4c8',f=o.c4||'#b9b4aa',c=o.c5||'#efede8';let id=o.sid|0;if(!id||!STY[id]){id=STY.length;STY.push({w,f,c});o.sid=id}else if(STY[id].w!==w||STY[id].f!==f||STY[id].c!==c){STY[id]={w,f,c};if(VOID.size)setTimeout(rebuildVoids,0)}return id}
@@ -3113,10 +3116,10 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
   if(holding)useHold(h,dt);
   ghostPlace(tool==='build'?h:null);if(tool!=='build')mark.visible=false;
   plantPreview(h);
-  if(h&&(tool==='paint'||tool==='terrain'||(tool==='plant'&&scatter)))setRing(h.point.x,h.point.z,brushR);else ring.visible=false;
+  if(h&&(tool==='paint'||(tool==='terrain'&&['up','down','flat','smooth'].includes(tmode))||(tool==='plant'&&scatter)))setRing(h.point.x,h.point.z,brushR);else ring.visible=false;blockPreview(h);
   const hv=h&&(tool==='select'||tool==='erase')?(h.obj||h.plant):null;if(hv){hovBox.box.setFromObject(hv.mesh);hovBox.visible=true;hovBox.material.color.set(tool==='erase'?0xff6a5a:0xffffff)}else hovBox.visible=false}
- else{ring.visible=false;hovBox.visible=false;mark.visible=false;if(draft&&draft.mesh)draft.mesh.visible=false;if(draftPMesh)draftPMesh.visible=false}
- const s=sel||selP;if(s&&tool==='select'){selBox.box.setFromObject(s.mesh);selBox.visible=true}else selBox.visible=false;
+ else{ring.visible=false;hovBox.visible=false;mark.visible=false;blkBox.visible=false;if(draft&&draft.mesh)draft.mesh.visible=false;if(draftPMesh)draftPMesh.visible=false}
+ const s=sel||selP;if(s&&(tool==='select'||(tool==='terrain'&&tmode==='pedit'&&sel))){selBox.box.setFromObject(s.mesh);selBox.visible=true}else selBox.visible=false;
  if(tDirty&&(now-normT>60)){normT=now;syncTerrain();grassForce=true}
  const cpos=camera.position,highUp=cpos.y-tH(cpos.x,cpos.z)>45;grass.visible=flowers.visible=Q>0&&!highUp;
  if(Q>0&&!highUp&&(grassForce||Math.hypot(P.x-gC.x,P.z-gC.z)>3))updateGrass(P.x,P.z);gU.value=now/1000;

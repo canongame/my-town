@@ -828,7 +828,7 @@ function genSubway(o){if(o.sid&&typeof STY!=='undefined'&&STY[o.sid])subStyle(o)
  const xc0=Math.max(xE,xB+run*Math.max(0,dep-2.5)/dep),rt0=xc0>xE?Math.max(-.6,minGround(o,xE,xc0,-(Wd/2+.3),Wd/2+.3)-.12):0,xc=Math.max(xE,xB+run*Math.max(0,dep+rt0-.3-2.3)/dep);R.floors=[{x0:xE,x1:x0,z0:-(Wd/2+.3),z1:Wd/2+.3,y:-dep}];R.extra=[];R.patch=1;const rtop=xc>xE?Math.max(-.6,minGround(o,xE,xc,-(Wd/2+.3),Wd/2+.3)-.12):0;
  // side walls in short pieces, so a passage dug beside the subway opens them up
  const flAt=x=>x<xB?-dep:x>0?0:-dep+(x-xB)/run*dep,nP=Math.max(1,Math.round((x0-xE)/.5)),pl=(x0-xE)/nP;
- for(const sz of[-1,1]){for(let i=0;i<nP;i++){const xa=xE+i*pl,xm=xa+pl/2,top=xm<xc?rtop:0;if(o.x!==undefined){const[wx,wz]=toW(o,xm,sz*(Wd/2+.65));const fy=o.y+flAt(xm);if(isVoid(wx,fy+.6,wz)||isVoid(wx,fy+1.6,wz)||spaceAt(o,wx,wz,fy))continue}B(R,pl+.01,dep+.3+top,.3,WL,xm,-dep-.3,sz*(Wd/2+.15))}
+ for(const sz of[-1,1]){let ra=null,rt2=0;const flush=xb=>{if(ra!==null&&xb-ra>.01)B(R,xb-ra,dep+.3+rt2,.3,WL,(ra+xb)/2,-dep-.3,sz*(Wd/2+.15));ra=null};for(let i=0;i<nP;i++){const xa=xE+i*pl,xm=xa+pl/2,top=xm<xc?rtop:0;let open=false;if(o.x!==undefined){const[wx,wz]=toW(o,xm,sz*(Wd/2+.65));const fy=o.y+flAt(xm);open=isVoid(wx,fy+.6,wz)||isVoid(wx,fy+1.6,wz)||!!spaceAt(o,wx,wz,fy)}if(open||(ra!==null&&top!==rt2))flush(xa);if(!open&&ra===null){ra=xa;rt2=top}}flush(x0)
   cylBetween(R,MT,[xB,-dep+.9,sz*(Wd/2-.05)],[0,.9,sz*(Wd/2-.05)],.03)}
  {let open=false;if(o.x!==undefined){const[wx,wz]=toW(o,xE-.6,0);open=!!spaceAt(o,wx,wz,o.y-dep)||isVoid(wx,o.y-dep+.6,wz)}if(!open)B(R,.3,dep+.3+rtop,Wd+.6,WL,xE-.15,-dep-.3,0)}
  if(xc>xE){const rt=Math.max(-.6,minGround(o,xE,xc,-(Wd/2+.3),Wd/2+.3)-.12);R.roofs=[{x0:xE,x1:xc,z0:-(Wd/2+.3),z1:Wd/2+.3,y:rt}];R.patch=1;R.extra.push(terrainPatch(o,xE,xc,-(Wd/2+.3),Wd/2+.3,rt));B(R,xc-xE,.3,Wd+.6,PV,(xc+xE)/2,rt-.3,0);B(R,xc-xE,.02,Wd,M('plaster','#efede8'),(xc+xE)/2,rt-.32,0,0)}
@@ -1294,7 +1294,7 @@ const starG=new THREE.BufferGeometry(),sp=[];for(let i=0;i<900;i++){const u=Math
 starG.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));const stars=new THREE.Points(starG,new THREE.PointsMaterial({color:0xffffff,size:1.6,sizeAttenuation:false,fog:false,transparent:true,opacity:0}));scene.add(stars);
 const pool=[];for(let i=0;i<8;i++){const l=new THREE.PointLight(0xffc77a,0,20,1.6);scene.add(l);pool.push(l)}
 let hour=10,flow=true,night=0,dayF=1;const NIGHTBG=new THREE.Color(0x0a1226);const sunDir=new THREE.Vector3(),cFog=new THREE.Color(),cDay=new THREE.Color(0xb9d6f0),cDusk=new THREE.Color(0xe8b48a),cNight=new THREE.Color(0x0e1626);
-let HEMI0=.5,INK=1;
+let HEMI0=.5,INK=1,UGK=0;
 // how lit the room around the camera is (1 = outdoors or lights fully on)
 function indoorK(){const c=camera.position;for(const b of objs){const B0=b.R&&b.R.bldg;if(!B0)continue;const dx=c.x-b.x,dz=c.z-b.z,cs=Math.cos(b.r),sn=Math.sin(b.r),lx=cs*dx-sn*dz,lz=sn*dx+cs*dz;if(Math.abs(lx)<B0.w/2-.1&&Math.abs(lz)<B0.d/2-.1&&c.y<b.y+B0.top&&c.y>b.y-(B0.base||0)-.5)return roomK(b)}return 1}
 function updateSky(force){const el=Math.sin((hour-6)/12*PI)*72,az=(hour-12)/12*180;sunDir.setFromSphericalCoords(1,THREE.MathUtils.degToRad(90-el),THREE.MathUtils.degToRad(180+az));
@@ -2809,7 +2809,7 @@ const grass=new THREE.InstancedMesh(bladeG,grassM,GMAX);grass.count=0;grass.rece
 let CARDS=false;const cardG=(()=>{const P=[],U=[],Nn=[],I=[];for(let q=0;q<2;q++){const b=P.length/3;for(const[u,v]of[[0,0],[1,0],[1,1],[0,1]]){const x=u-.5;q?P.push(0,v,x):P.push(x,v,0);U.push(u,v);Nn.push(0,1,0)}I.push(b,b+1,b+2,b,b+2,b+3)}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setAttribute('normal',new THREE.Float32BufferAttribute(Nn,3));g.setIndex(I);g.setAttribute('aVar',new THREE.InstancedBufferAttribute(new Float32Array(GMAX),1));return g})();
 if(window.GRASS_CARDS)new THREE.TextureLoader().load(ASSET_DIR+'tex/grass_cards.png',t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=ANISO;const m=new THREE.MeshStandardMaterial({map:t,alphaTest:.42,side:THREE.DoubleSide,roughness:.92});
- m.onBeforeCompile=sh=>{sh.uniforms.uT=gU;sh.vertexShader='uniform float uT;\nattribute float aVar;\n'+sh.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\n#ifdef USE_MAP\nvMapUv.y=1.-(aVar+1.)*.25+vMapUv.y*.245+.002;\n#endif').replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\nvec4 ip=instanceMatrix[3];float ww=sin(uT*1.6+ip.x*.33+ip.z*.27)*.7+sin(uT*2.7+ip.x*.8-ip.z*.5)*.3;transformed.x+=ww*position.y*position.y*.12;transformed.z+=ww*position.y*position.y*.06;\n#endif')};
+ m.onBeforeCompile=sh=>{sh.uniforms.uT=gU;sh.fragmentShader=sh.fragmentShader.replace('#include <lights_fragment_begin>',THREE.ShaderChunk.lights_fragment_begin.replace('? getShadow( directionalShadowMap','? .45+.55*getShadow( directionalShadowMap'));sh.vertexShader='uniform float uT;\nattribute float aVar;\n'+sh.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\n#ifdef USE_MAP\nvMapUv.y=1.-(aVar+1.)*.25+vMapUv.y*.245+.002;\n#endif').replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\nvec4 ip=instanceMatrix[3];float ww=sin(uT*1.6+ip.x*.33+ip.z*.27)*.7+sin(uT*2.7+ip.x*.8-ip.z*.5)*.3;transformed.x+=ww*position.y*position.y*.12;transformed.z+=ww*position.y*position.y*.06;\n#endif')};
  grass.geometry=cardG;grass.material=m;grass.castShadow=false;CARDS=true;grassForce=true},undefined,()=>{});
 const OCC=new Uint8Array(SIZE*SIZE);let occDirty=true;
 function buildOcc(){OCC.fill(0);for(const b of COLS){const ex=Math.abs(b.hw*b.c)+Math.abs(b.hd*b.s),ez=Math.abs(b.hw*b.s)+Math.abs(b.hd*b.c);if(b.bot>tH(b.cx,b.cz)+.7)continue;
@@ -2932,15 +2932,17 @@ function rebuildVoids(light){if(!light)voidVer++;
  // faces where the dug space meets the ground: bare earth, or finished walls / floor / ceiling for subway passages
  const G=new Map(),grp=(key,mat)=>{if(!G.has(key))G.set(key,{mat,pos:[],nrm:[],uv:[]});return G.get(key)};
  const q4=(gr,a,b,c,d,n,u)=>{const e1=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],e2=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],cr=[e1[1]*e2[2]-e1[2]*e2[1],e1[2]*e2[0]-e1[0]*e2[2],e1[0]*e2[1]-e1[1]*e2[0]];if(cr[0]*n[0]+cr[1]*n[1]+cr[2]*n[2]<0){const t=b;b=d;d=t}gr.pos.push(...a,...b,...c,...a,...c,...d);for(let t=0;t<6;t++)gr.nrm.push(...n);for(const P2 of[a,b,c,a,c,d])gr.uv.push(...u(P2))};
- const EM=M('rock','#8d7c68'),uxz=P2=>[P2[0]/2,P2[2]/2],uxy=P2=>[P2[0]/2,P2[1]/2],uzy=P2=>[P2[2]/2,P2[1]/2];
+ const hl=HOLES.list.length,sol=(i,j,k)=>!VOID.has(VK(i,j,k))&&j*.5<cellTop(i,k)-.02,EM=M('rock','#8d7c68'),uxz=P2=>[P2[0]/2,P2[2]/2],uxy=P2=>[P2[0]/2,P2[1]/2],uzy=P2=>[P2[2]/2,P2[1]/2];
  for(const key of VOID){const[i,j,k]=vDec(key),st=VSTY.get(key)|0,S2=st&&STY[st],x0=i,x1=i+1,y0=j*.5,y1=y0+.5,z0=k,z1=k+1;
   const gW=S2?grp('w'+st,M('marble',S2.w)):grp('e',EM),gF=S2?grp('f'+st,M('paver',S2.f)):gW,gC=S2?grp('c'+st,M('plaster',S2.c)):gW;
-  if(vSolid(i,j-1,k))q4(gF,[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1],[0,1,0],uxz);
-  if(vSolid(i,j+1,k)){q4(gC,[x0,y1,z0],[x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[0,-1,0],uxz);if(S2&&(((i%4)+4)%4===0)&&(((k%4)+4)%4===0))q4(grp('l',LAMPM),[x0+.2,y1-.02,z0+.35],[x0+.2,y1-.02,z1-.35],[x1-.2,y1-.02,z1-.35],[x1-.2,y1-.02,z0+.35],[0,-1,0],uxz)}
-  if(vSolid(i-1,j,k))q4(gW,[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],[1,0,0],uzy);
-  if(vSolid(i+1,j,k))q4(gW,[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1],[-1,0,0],uzy);
-  if(vSolid(i,j,k-1))q4(gW,[x0,y0,z0],[x0,y1,z0],[x1,y1,z0],[x1,y0,z0],[0,0,1],uxy);
-  if(vSolid(i,j,k+1))q4(gW,[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],[0,0,-1],uxy)}
+  const fo=(a,b)=>!hl||!(inHole(a+.5,b+.5)||inHole(a+.25,b+.25)||inHole(a+.75,b+.25)||inHole(a+.25,b+.75)||inHole(a+.75,b+.75));
+  if(sol(i,j-1,k)){if(fo(i,k))q4(gF,[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1],[0,1,0],uxz);else for(const qa of[0,.5])for(const qb of[0,.5])if(!inHole(x0+qa+.25,z0+qb+.25))q4(gF,[x0+qa,y0,z0+qb],[x0+qa+.5,y0,z0+qb],[x0+qa+.5,y0,z0+qb+.5],[x0+qa,y0,z0+qb+.5],[0,1,0],uxz)}
+  if(sol(i,j+1,k)&&!fo(i,k)){for(const qa of[0,.5])for(const qb of[0,.5])if(!inHole(x0+qa+.25,z0+qb+.25))q4(gC,[x0+qa,y1,z0+qb],[x0+qa,y1,z0+qb+.5],[x0+qa+.5,y1,z0+qb+.5],[x0+qa+.5,y1,z0+qb],[0,-1,0],uxz)}
+  else if(sol(i,j+1,k)){q4(gC,[x0,y1,z0],[x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[0,-1,0],uxz);if(S2&&(((i%4)+4)%4===0)&&(((k%4)+4)%4===0))q4(grp('l',LAMPM),[x0+.2,y1-.02,z0+.35],[x0+.2,y1-.02,z1-.35],[x1-.2,y1-.02,z1-.35],[x1-.2,y1-.02,z0+.35],[0,-1,0],uxz)}
+  if(sol(i-1,j,k)){if(fo(i-1,k))q4(gW,[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],[1,0,0],uzy);else for(const qb of[0,.5])if(!inHole(x0-.25,z0+qb+.25))q4(gW,[x0,y0,z0+qb],[x0,y0,z0+qb+.5],[x0,y1,z0+qb+.5],[x0,y1,z0+qb],[1,0,0],uzy)}
+  if(sol(i+1,j,k)){if(fo(i+1,k))q4(gW,[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1],[-1,0,0],uzy);else for(const qb of[0,.5])if(!inHole(x1+.25,z0+qb+.25))q4(gW,[x1,y0,z0+qb],[x1,y1,z0+qb],[x1,y1,z0+qb+.5],[x1,y0,z0+qb+.5],[-1,0,0],uzy)}
+  if(sol(i,j,k-1)){if(fo(i,k-1))q4(gW,[x0,y0,z0],[x0,y1,z0],[x1,y1,z0],[x1,y0,z0],[0,0,1],uxy);else for(const qa of[0,.5])if(!inHole(x0+qa+.25,z0-.25))q4(gW,[x0+qa,y0,z0],[x0+qa,y1,z0],[x0+qa+.5,y1,z0],[x0+qa+.5,y0,z0],[0,0,1],uxy)}
+  if(sol(i,j,k+1)){if(fo(i,k+1))q4(gW,[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],[0,0,-1],uxy);else for(const qa of[0,.5])if(!inHole(x0+qa+.25,z1+.25))q4(gW,[x0+qa,y0,z1],[x0+qa+.5,y0,z1],[x0+qa+.5,y1,z1],[x0+qa,y1,z1],[0,0,-1],uxy)}}
  if(VMESH){scene.remove(VMESH);VMESH.traverse(m=>{if(m.geometry)m.geometry.dispose()});VMESH=null}
  if(G.size){VMESH=new THREE.Group();for(const g0 of G.values()){if(!g0.pos.length)continue;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(g0.pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(g0.nrm,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(g0.uv,2));const m=new THREE.Mesh(g,g0.mat);m.receiveShadow=true;VMESH.add(m)}scene.add(VMESH)}
  grassForce=true;if(!light&&typeof caveSig!=='undefined')caveSig=''}
@@ -3096,6 +3098,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
  if(state==='play'&&flow){hour=(hour+dt/120)%24;$('#hour').value=hour}
  updSnow(Math.min(dt,.1));
  updateSky(false);{const k=indoorK();INK+=(k-INK)*Math.min(1,dt*3);hemi.intensity=HEMI0*(1-night*.7*(1-INK))}
+ {const g=tH(P.x,P.z),u=clamp((g-(P.y+1.7))/.8,0,1);UGK+=(u-UGK)*Math.min(1,dt*2.5);if(UGK>.002){sun.intensity*=1-.85*UGK;hemi.intensity+=(1.25-hemi.intensity)*UGK}}// underground: even light from the lamps, not patchy sun and shadow
  underwater=camera.position.y<WATER_Y&&!dryHere(camera.position.x,camera.position.z);$('#uw').style.display=underwater?'block':'none';
  if(underwater){scene.fog.color.set(0x14506a);scene.fog.near=0;scene.fog.far=22}else{scene.fog.near=140;scene.fog.far=1500}
  sun.position.set(P.x,P.y,P.z).addScaledVector(el0(),320);sun.target.position.set(P.x,P.y,P.z);

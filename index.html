@@ -195,7 +195,9 @@ details{margin-top:12px;text-align:left;font-size:13px}summary{cursor:pointer;fo
  <label class="chk"><input type="checkbox" id="flow" checked> 時間を流す（1日＝約48分）</label>
  <label class="chk"><input type="checkbox" id="snowC"> 雪を降らせる</label>
  <label class="chk"><input type="checkbox" id="snapC" checked> 置くときに位置と角度をそろえる</label>
- <div class="chk" style="justify-content:space-between"><span>画質</span><span class="tabs" id="qual" style="margin:0"><button data-q="0">軽い</button><button data-q="1">ふつう</button><button data-q="2">きれい</button></span></div></div>
+ <div class="chk" style="justify-content:space-between"><span>画質</span><span class="tabs" id="qual" style="margin:0"><button data-q="0">軽い</button><button data-q="1">ふつう</button><button data-q="2">きれい</button></span></div>
+ <div class="chk" style="justify-content:space-between"><span>音</span><span class="tabs" id="sndV" style="margin:0"><button data-v="0">なし</button><button data-v="1">小</button><button data-v="2">中</button><button data-v="3">大</button></span></div>
+ <label class="chk"><input type="checkbox" id="sndA"> 鳥の声・波・風などの環境音</label></div>
  <details id="help"><summary>操作方法</summary>
   <div class="keys" id="kPc"><b>Tab・B</b><span>かばんを開く（道具・きせかえ・視点）</span><b>WASD</b><span>移動（Shiftで走る）</span><b>マウス</b><span>見回す</span><b>スペース</b><span>ジャンプ／2回押しで飛ぶ</span><b>F</b><span>飛ぶ・おりる（飛行中 スペース上昇・Shift下降）</span><b>左クリック</b><span>道具をつかう（長押しで塗る・盛る）</span><b>R・ホイール</b><span>置く物を回転</span><b>右クリック</b><span>置くのをやめる</span><b>V</b><span>うしろ視点 ⇔ 自分の目の視点</span><b>窓をクリック</b><span>道具を持っていないとき、窓を開け閉め</span><b>L</b><span>ランタンを持つ・しまう</span><b>Q</b><span>道具をしまう</span><b>ホイール</b><span>カメラの距離</span><b>E・Esc</b><span>マウスカーソルを出す（右ドラッグで見回し）</span><b>1〜7</b><span>道具の切り替え（7はきせかえ）</span><b>Delete</b><span>選んだ物をけす</span><b>Ctrl+Z</b><span>もどす</span><b>T</b><span>時刻を1時間進める</span></div>
   <div class="keys" id="kTouch" style="display:none"><b>左下をドラッグ</b><span>移動（大きく倒すと走る）</span><b>右上「全画面」</b><span>全画面で遊ぶ</span><b>画面をドラッグ</b><span>見回す</span><b>かばん</b><span>道具・きせかえ・視点・ランタン</span><b>タップ</b><span>その場所で道具をつかう／道具なしなら窓の開け閉め</span><b>つかう</b><span>照準の場所で道具をつかう（長押しで塗る）</span><b>飛ぶ・上へ・下へ</b><span>空を飛ぶ</span></div>
@@ -432,10 +434,6 @@ function genBldg(o,st){
  const busyR=[];if((o.o.nost|0)===0)for(let k=1;k<fl;k++)busyR.push(...wrS(stairPlan(o,w,d,t,nst,tread0,k)));if((o.o.base|0)===1)busyR.push(...wrS(stairPlan(o,w,d,t,Math.max(2,Math.round(2.6/.18)),tread0,0)));busyR.push([-1.2,1.2,d/2-t-1.6,d/2]);
  const hitR=r=>busyR.some(b=>b[0]<r[1]&&b[1]>r[0]&&b[2]<r[3]&&b[3]>r[2]);let SHF=null,ESC=null;
  if(elevOn){const S2=2.0;for(const[cx,cz,nx,nz]of[[0,-d/2+t+S2/2,0,1],[-w/4,-d/2+t+S2/2,0,1],[w/4,-d/2+t+S2/2,0,1],[-(w/2-t-S2/2),0,1,0],[w/2-t-S2/2,0,-1,0],[-(w/2-t-S2/2),-d/4,1,0],[w/2-t-S2/2,-d/4,-1,0]]){if(Math.abs(cx)+S2/2>w/2-t+.01||Math.abs(cz)+S2/2>d/2-t+.01)continue;const r=[cx-S2/2,cx+S2/2,cz-S2/2,cz+S2/2],rc=[r[0]+Math.min(0,nx)*1.2,r[1]+Math.max(0,nx)*1.2,r[2]+Math.min(0,nz)*1.2,r[3]+Math.max(0,nz)*1.2];if(!hitR(rc)){SHF={cx,cz,nx,nz,r};busyR.push(rc);break}}}
- // built-in stairs / elevator turned into pieces of their own that can be moved like furniture
- const mvS=(y0,rise,P)=>{const cu=(P.box[0]+P.box[1])/2,cv=(P.box[2]+P.box[3])/2;(R.mvS=R.mvS||[]).push({t:'istair',x:P.sx<0?-w/2+t+cu:w/2-t-cu,z:P.sz<0?-d/2+t+cv:d/2-t-cv,y0,r:P.sz>0?PI:0,p:{rise,w:+P.fw.toFixed(2),td:+P.tr.toFixed(3)},o:{fit:0,kd:P.kd,ls:(o.o.sk|0)===1?1:0,mr:P.sx*P.sz<0?1:0,rl:0},c:o.sc||'#cdb89a',c2:o.sc?shade(o.sc,.62):'#6b4a33'})};
- if((o.o.nost|0)===2){for(let k=1;k<fl;k++)mvS(F+(k-1)*h,h,stairPlan(o,w,d,t,nst,tread0,k));if(hasB&&((o.o.bway|0)===0||(o.o.bway|0)===2))mvS(Bf,HB,stairPlan(o,w,d,t,Math.max(2,Math.round(HB/.18)),tread0,0))}
- if((o.o.elev|0)===2&&elevOn){const q=SHF||{cx:0,cz:-d/2+t+1,nx:0,nz:1};(R.mvS=R.mvS||[]).push({t:'elevo',x:q.cx,z:q.cz,y0:F,r:Math.atan2(q.nx,q.nz)});SHF=null}
  if(escOn){const run=Math.round(h*1.73*10)/10,n=Math.max(4,Math.ceil(h/.21));if(run/2+.8<w/2-t){for(let zE=d/2-t-2.2;zE>-d/2+t+2.2&&!ESC;zE-=.25){const zB=zE-1.45,rA=[-run/2-.9,run/2+.9,zE-.7,zE+.7],rB=[-run/2-.9,run/2+.9,zB-.7,zB+.7];if(zB-.7>-d/2+t&&!hitR(rA)&&!hitR(rB))ESC={zA:zE,zB,run,n}}}}
  const exH=(k,Lk)=>{const L=[];if(SHF)L.push(SHF.r);L.push(...exHoles(o,Lk));return L};R.exOK=1;
  R.extra=R.extra||[];
@@ -683,7 +681,7 @@ R.lights.push([0,y+h-.4,r*.55]);Cy(R,.28,.28,.05,LMB,0,y+h-.3,r*.55,16,0);if(r>7
  B(R,4.4,.18,2.4,TRm,0,F+2.9,r+1.1,0);for(const sx of[-1,1])Cy(R,.06,.06,2.9,TRm,sx*2,F,r+2.1,8,0);
  const par=cylG(r,r,1.1,N,true);par.translate(0,top+.55,0);R.parts.push([par,GL]);const cap=cylG(r+.08,r+.08,.12,N,true);cap.translate(0,top+1.1,0);R.parts.push([cap,TRm]);
  B(R,2.6,1.2,2.6,CC,0,top,0);Cy(R,.06,.09,6,TRm,0,top+1.2,0,8,0);Sp(R,.16,M('paint','#e23b2e'),0,top+7.25,0);
- if(!cev)elevShaft(R,{cx:0,cz:0,nx:0,nz:1},Array.from({length:fl},(_,k)=>F+k*h),0,top-.24,'#cfccc6');else if(cev===2)R.mvS=[{t:'elevo',x:0,z:0,y0:F,r:0}];
+ if(!cev)elevShaft(R,{cx:0,cz:0,nx:0,nz:1},Array.from({length:fl},(_,k)=>F+k*h),0,top-.24,'#cfccc6');;
  R.exF={x0:-r,x1:r,z0:-r,z1:r,rad:r,lv:Array.from({length:fl+1},(_,k)=>F+k*h),n:fl,g:0,top};
  R.bldg={w:2*r,d:2*r,F,h,fl,top,base:0};return R}
 // ---- escalator as its own object: put it anywhere; buildings it stands in open their floor above it ----
@@ -748,15 +746,16 @@ function elevAuto(o,bl){const Y=o.y||0,L=[],own=[],add=(y,s,w)=>{const q=y-Y;if(
  return{lv,sd:L.map(e=>e.s),own:L.map(e=>e.own),g,dig}}
 // cells of earth in front of the doors below ground, for the "dig in front of the doors" button
 function elevDigCells(o){const E=o.R&&o.R.elev,out=[];if(!E)return out;E.lv.forEach((L,q)=>{const y=o.y+L,s=E.sd[q],[fx,fz]=toW(o,0,s*1.75);if(y>tH(fx,fz)-1.5)return;const seen=new Set();for(let a=-1.35;a<=1.36;a+=.27)for(let b=1.0;b<=3.7;b+=.27){const[x,z]=toW(o,a,s*b),i=Math.floor(x),k=Math.floor(z),c=i+','+k;if(seen.has(c))continue;seen.add(c);const j0=Math.round(y*2);for(let j=j0;j<j0+5;j++)if(!VOID.has(VK(i,j,k))&&j*.5<cellTop(i,k)-.02)out.push(VK(i,j,k))}});return out}
-function elevDig(o){const C=elevDigCells(o);if(!C.length){toast('ドアの前はもう空いています');return}pushUndo();for(const c of C){VFILL.delete(c);VOID.add(c)}rebuildVoids();saveDirty=true;escSig='';relinkEsc();snd(260);toast('地下のドアの前を掘りました')}
+function elevDig(o){const C=elevDigCells(o);if(!C.length){toast('ドアの前はもう空いています');return}pushUndo();for(const c of C){VFILL.delete(c);VOID.add(c)}rebuildVoids();saveDirty=true;escSig='';relinkEsc();sfx('dig');toast('地下のドアの前を掘りました')}
 const isMover=o=>o.t==='escal'||o.t==='istair'||o.t==='elevo';
-// "make it movable": the built-in stairs / elevator of a building become separate objects
-function spawnMovers(){for(const o of objs.slice()){const L=o.R&&o.R.mvS;if(!L)continue;o.R.mvS=null;{const ks=[['nost',0],['elev',1],['cev',0]].filter(q=>(o.o[q[0]]|0)===2);for(const[k,v]of ks)o.o[k]=v;pushUndo();for(const[k]of ks)o.o[k]=2}// one step back brings the built-in ones back
-  if((o.o.nost|0)===2){o.o.nost=1;if(o.o.base&&o.o.bway!==undefined){if((o.o.bway|0)===0)o.o.bway=3;else if((o.o.bway|0)===2)o.o.bway=1}}if((o.o.elev|0)===2)o.o.elev=0;if((o.o.cev|0)===2)o.o.cev=1;
-  for(const e of L){const[x,z]=toW(o,e.x,e.z),d=newObj(e.t);addObj({t:e.t,x,z,y:o.y+e.y0,yb:o.y+e.y0,g:0,r:((o.r+e.r)%(2*PI)+2*PI)%(2*PI),p:{...d.p,...e.p},o:{...d.o,...e.o},c:e.c||d.c,c2:e.c2||d.c2})}
-  buildObj(o);saveDirty=true;if(sel===o)renderPanel();toast(L.some(e=>e.t==='elevo')?'エレベーターを「えらぶ」で動かせるようになりました':'階段を「えらぶ」で動かせるようになりました')}}
+// stairs / elevators that stand inside a building as objects of their own
+const moversIn=(b,t)=>{const X=b.R&&b.R.exF;return X?objs.filter(e=>{if(e.t!==t||e===b)return false;const[x,z]=toLoc(b,e.x,e.z),y=e.y-b.y;return x>X.x0&&x<X.x1&&z>X.z0&&z<X.z1&&(!X.rad||Math.hypot(x,z)<X.rad)&&y>X.lv[0]-.7&&y<X.lv[X.lv.length-1]+.7}):[]};
+function clearMovers(b,t){const L=moversIn(b,t);for(const e of L)removeObj(e);if(L.length){escSig='';relinkEsc();saveDirty=true}return L.length}
+// choosing "none": the built-in ones go (also those to the cellar); chosen once more, the ones placed as furniture go too
+function noneChosen(b,k,was){const t=k==='nost'?'istair':'elevo',nm=t==='istair'?'階段':'エレベーター';if(k==='nost'&&b.o.base&&b.o.bway!==undefined){const w=b.o.bway|0;if(w===0)b.o.bway=3;else if(w===2)b.o.bway=1}
+ const L=moversIn(b,t).length;if(L&&was){pushUndo();const n=clearMovers(b,t);toast(nm+'を'+n+'個消しました')}else if(L)toast('家具で置いた'+nm+'が'+L+'個残っています。もう一度「なし」を押すと消えます',5)}
 let escSig='';
-function relinkEsc(){if(typeof objs==='undefined')return;spawnMovers();const E=objs.filter(isMover),Bs=objs.filter(o=>o.R&&o.R.exF);if(!E.length&&!Bs.some(b=>b._ex&&b._ex.length))return;
+function relinkEsc(){if(typeof objs==='undefined')return;const E=objs.filter(isMover),Bs=objs.filter(o=>o.R&&o.R.exF);if(!E.length&&!Bs.some(b=>b._ex&&b._ex.length))return;
  const r3=v=>+(+v).toFixed(3),lift=E.some(e=>e.t==='elevo'),mk=()=>E.map(e=>[e.x,e.y,e.z,e.r].map(r3).join()+JSON.stringify(e.p)+JSON.stringify(e.o)+(e._in?1:0)+(e._key||'')).join('|')+'#'+Bs.map(b=>[b.x,b.y,b.z,b.r,...b.R.exF.lv].map(r3).join()+(b._exKey||'-')).join('|')+(lift?'#'+voidVer+','+VOID.size+','+hV+','+objs.filter(q=>q.R&&q.R.floors).map(q=>[q.x,q.y,q.z,q.r].map(r3).join()).join(';'):'');
  if(mk()===escSig)return;
  const inB=(b,e)=>{const X=b.R.exF,[x,z]=toLoc(b,e.x,e.z);return x>X.x0&&x<X.x1&&z>X.z0&&z<X.z1&&(!X.rad||Math.hypot(x,z)<X.rad)};
@@ -805,14 +804,13 @@ function genCastle(o){const R=nr(),{w,d,h,kh}=o.p,SM=M('stone',o.c),SD=M('stone'
  // corner towers
  const tr=Math.min(2.8,Math.min(w,d)*.12+1.2);for(const[sx,sz]of[[1,1],[1,-1],[-1,1],[-1,-1]]){const x=sx*W2,z=sz*D2;Cy(R,tr,tr*1.06,h+4,SM,x,0,z,22);Cy(R,tr+.2,tr+.2,.4,SD,x,h+3.6,z,22,0);cone(x,z,h+4,tr,tr*2.2);for(let i=0;i<3;i++){const a=Math.atan2(sz,sx);B(R,.24,1,.08,DK,x+Math.cos(a)*(tr+.02),h*.35+i*2.4,z+Math.sin(a)*(tr+.02),0,-a+PI/2)}}
  // stairs up to the wall walk (inside, along the left side wall)
- const NS=o.o.nost|0,ns=Math.ceil(h/.2),run=ns*.3,x0=-W2+Math.max(t,tr)+.75;if(NS===2)(R.mvS=R.mvS||[]).push({t:'istair',x:x0,z:D2-t-run/2,y0:0,r:PI,p:{rise:h,w:1.3,td:.3},o:{fit:1,kd:0,ls:0,mr:0,rl:0},c:shade(o.c,.82),c2:'#2b2b2b'});if(!NS)for(let i=0;i<ns;i++){const hh=(i+1)*h/ns;B(R,1.3,hh,.3,SD,x0,0,D2-t-run+i*.3+.15)}
+ const NS=o.o.nost|0,ns=Math.ceil(h/.2),run=ns*.3,x0=-W2+Math.max(t,tr)+.75;if(!NS)for(let i=0;i<ns;i++){const hh=(i+1)*h/ns;B(R,1.3,hh,.3,SD,x0,0,D2-t-run+i*.3+.15)}
  // keep
  const kw=Math.min(w*.46,13),kd=Math.min(d*.38,10),kz=-D2+t+kd/2+1.5,tw=.6,FLW=M('wood','#8a6844'),RLm=M('metal','#2b2b2b'),LMB=lampMat(roomK(o),o.lc);
  hWalls(R,0,kz,kw,kd,0,kh,tw,SM,{w:1.8,h:2.8});B(R,kw+.5,.45,kd+.5,SD,0,kh-.4,kz,0);
  // floors inside the keep, joined by flights that switch sides each storey; the last one comes out on the roof
  {const nf=Math.max(2,Math.round(kh/3.6)),hh=kh/nf,X0=-kw/2+tw,X1=kw/2-tw,Z0=kz-kd/2+tw,Z1=kz+kd/2-tw;hSlab(R,X0,X1,Z0,Z1,.06,.36,SD,FLW,exHoles(o,.06));{const lv=[.06];for(let k=1;k<=nf;k++)lv.push(k*hh);R.exF={x0:X0,x1:X1,z0:Z0,z1:Z1,lv,n:nf,g:0,top:kh}}
   for(let k=1;k<=nf;k++){const sd=k%2?-1:1,dir=k%2?1:-1,zf=kz+sd*(kd/2-tw-.62),ns=Math.ceil(hh/.2),tr=Math.min(.3,(kw-2.7)/ns),xs=-dir*ns*tr/2,y0=(k-1)*hh+(k===1?.06:0),y1=k*hh;
-   if(NS===2)(R.mvS=R.mvS||[]).push({t:'istair',x:0,z:zf,y0,r:-dir*PI/2,p:{rise:y1-y0,w:1.1,td:+tr.toFixed(3)},o:{fit:0,kd:0,ls:0,mr:0,rl:0},c:shade(o.c,.82),c2:'#2b2b2b'});
    if(NS)hSlab(R,X0,X1,Z0,Z1,y1,.3,SD,k<nf?FLW:null,exHoles(o,y1));else{
    const hl=flightX(R,SD,xs,dir,zf,1.1,y0,y1,ns,tr,false);hSlab(R,X0,X1,Z0,Z1,y1,.3,SD,k<nf?FLW:null,[hl,...exHoles(o,y1)]);
    railLine(R,k<nf?RLm:SM,dir>0?hl[0]:hl[0]+1,dir>0?hl[1]-1:hl[1],zf-sd*.58,zf-sd*.58,y1);railLine(R,k<nf?RLm:SM,xs-dir*.04,xs-dir*.04,hl[2],hl[3],y1)}
@@ -837,7 +835,6 @@ function genShiro(o){const R=nr(),{w,sh}=o.p,n=[3,5][o.o.n|0],WL=M('plaster',o.c
   if(k===0)B(R,2*X,.02,2*X,FLW,0,y,0,0);
   const N=TT[k+1];if(N){const ye=y+hk;hSlab(R,-X,X,-X,X,ye,.12,WL,null,[[-N.s/2,N.s/2,-N.s/2,N.s/2]],0);
    const NX=N.s/2-tw,sd=k%2?1:-1,dir=k%2?-1:1,rise=N.y-y,ns=Math.ceil(rise/.2),tr=Math.min(.3,(2*NX-.8)/ns),NS=o.o.nost|0;let hl;
-   if(NS===2){const big=tr>=.17;(R.mvS=R.mvS||[]).push({t:'istair',x:big?0:NX-.95,z:big?sd*(NX-.5):sd*(NX-.95),y0:y,r:big?-dir*PI/2:0,p:{rise,w:big?1:.75,td:big?+tr.toFixed(3):.27},o:{fit:0,kd:big?0:3,ls:big?1:0,mr:0,rl:0},c:'#6b4a2e',c2:'#3a2a1e'})}
    if(NS)hl=null;else if(tr>=.17){const zf=sd*(NX-.5);const xs=-dir*ns*tr/2;hl=flightX(R,LDm,xs,dir,zf,1.0,y,N.y,ns,tr,true);railLine(R,RLm,dir>0?hl[0]:hl[0]+1,dir>0?hl[1]-1:hl[1],zf-sd*.53,zf-sd*.53,N.y);railLine(R,RLm,xs-dir*.04,xs-dir*.04,hl[2],hl[3],N.y)}
    else{const zw=sd*NX,xL=0;hl=[xL-.45,xL+.45,Math.min(zw,zw-sd*.85),Math.max(zw,zw-sd*.85)];for(const sx of[-1,1])B(R,.06,N.y-y+1,.06,LDm,xL+sx*.3,y,zw-sd*.1,0);for(let yy=y+.28;yy<N.y+.9;yy+=.28)B(R,.6,.04,.04,LDm,xL,yy,zw-sd*.1,0);(R.ladders=R.ladders||[]).push({x:xL,z:zw,nx:0,nz:sd,hw:.38,dep:.62,y0:y,y1:N.y});railLine(R,RLm,hl[0],hl[1],zw-sd*.88,zw-sd*.88,N.y)}
    hSlab(R,-NX,NX,-NX,NX,N.y,.2,WL,FLW,(hl?[hl]:[]).concat(exHoles(o,N.y)))}else hSlab(R,-X,X,-X,X,y+hk,.12,WL,null,[],0)});
@@ -1157,7 +1154,7 @@ function updateProps(dt){for(const o of objs){if(o.t!=='fox'||!o.R||!o.R.model)c
 /* ================= catalog ================= */
 const PAL=['#f4f1ea','#e9dcc0','#d7c4a3','#c9a77c','#c26a4a','#9c3b2e','#e7a3a0','#d9a93f','#9db58a','#3f6b47','#8fb8d8','#2f4366','#6d7478','#33363a','#6b4a33','#1d1d1d'];
 const WALLM=['plaster','siding','brick','stone','wood','concrete'],ALLM=Object.keys(KINDS),ROOFM=['tile','shingle','metal','concrete'];
-const STO={elev:['エレベーター',['なし','あり','動かせるようにする']],nost:['階段',['あり','なし','動かせるようにする']],sk:['階段の種類',['ふつう','スケルトン','らせん']],lon:['部屋の電気',['つける','消す']],base:['地下室',['なし','あり']],bway:['地下への行き方',['階段','はしご','階段とはしご','なし']],sp:['階段の位置',['左奥','右奥','左手前','右手前']],ss:['階段の形',['まっすぐ','L字','折り返し']]};
+const STO={elev:['エレベーター',['なし','あり']],nost:['階段',['あり','なし']],sk:['階段の種類',['ふつう','スケルトン','らせん']],lon:['部屋の電気',['つける','消す']],base:['地下室',['なし','あり']],bway:['地下への行き方',['階段','はしご','階段とはしご','なし']],sp:['階段の位置',['左奥','右奥','左手前','右手前']],ss:['階段の形',['まっすぐ','L字','折り返し']]};
 const RO={roof:['屋根',['切妻','寄棟','片流れ','平ら']],chim:['えんとつ',['なし','あり']],...STO};
 const WNP=['窓の数（1面・0はおまかせ）',0,10,0,1],LTP=['部屋の明るさ（夜）',0,1,1,.05],SWP=['階段の幅',.6,1.2,1,.05];const roomK=o=>(o.o&&o.o.lon)?0:Math.pow(clamp(o.p.lt??1,0,1),1.8);
 const HP=(w,d,h,rh,fl)=>({w:['横幅',4,20,w,.5],d:['奥行き',4,16,d,.5],h:['1階の高さ',2.4,5,h,.1],rh:['屋根の高さ',.3,5,rh,.1],fl:['階数',1,3,fl,1],wn:WNP,lt:LTP,sw:SWP});
@@ -1167,7 +1164,7 @@ const S={
  cottage:{n:'小さな家',k:'家・ビル',g:o=>genBldg(o,'house'),p:HP(5,5,2.6,2.4,1),o:RO,m:WALLM,m2:ROOFM,cl:['壁','屋根','窓枠・ドア'],d:{m:'stone',m2:'shingle',c:'#d7c4a3',c2:'#6b4a33',c3:'#3f6b47',o:{chim:1}}},
  mansion:{n:'マンション',k:'家・ビル',g:o=>genBldg(o,'bldg'),p:{w:['横幅',6,30,12,.5],d:['奥行き',6,20,9,.5],h:['1階の高さ',2.8,4,3,.1],fl:['階数',2,12,5,1],wn:WNP,lt:LTP,sw:SWP},o:{win:['窓',['ふつう','ガラス張り']],balc:['ベランダ',['なし','あり']],...STO},m:WALLM,cl:['壁','屋上','窓枠'],d:{m:'concrete',c:'#e9e4da',c2:'#9d9a94',c3:'#6d7478',o:{balc:1}}},
  office:{n:'オフィスビル',k:'家・ビル',g:o=>genBldg(o,'bldg'),p:{w:['横幅',6,30,14,.5],d:['奥行き',6,24,12,.5],h:['1階の高さ',3,4.5,3.6,.1],fl:['階数',2,12,8,1],wn:WNP,lt:LTP,sw:SWP},o:{win:['窓',['ふつう','ガラス張り']],balc:['ベランダ',['なし','あり']],...STO},m:WALLM,cl:['壁','屋上','窓枠'],d:{m:'concrete',c:'#8d969e',c2:'#9d9a94',c3:'#33363a',o:{win:1}}},
- tower:{n:'円形のタワービル',k:'家・ビル',g:genTower,p:{r:['半径',5,16,8,.5],fl:['階数',3,30,12,1],h:['1階の高さ',3,4.2,3.4,.1],lt:LTP},o:{cev:['まん中のエレベーター',['あり','なし','動かせるようにする']],lon:STO.lon},cl:['床・柱','ガラス','窓枠'],d:{m:'concrete',c:'#d8d6d0',c2:'#8fb7cf',c3:'#5d646b',o:{}}},
+ tower:{n:'円形のタワービル',k:'家・ビル',g:genTower,p:{r:['半径',5,16,8,.5],fl:['階数',3,30,12,1],h:['1階の高さ',3,4.2,3.4,.1],lt:LTP},o:{cev:['まん中のエレベーター',['あり','なし']],lon:STO.lon},cl:['床・柱','ガラス','窓枠'],d:{m:'concrete',c:'#d8d6d0',c2:'#8fb7cf',c3:'#5d646b',o:{}}},
  station:{n:'駅舎',k:'駅',g:genStation,p:{w:['横幅',12,40,22,.5],d:['奥行き',8,20,12,.5],h:['高さ',5,12,7,.1]},o:{gate:['改札',['あり','なし']],roof:['屋根',['かまぼこ','平ら']]},m:['plaster','brick','concrete','stone','siding'],cl:['壁','屋根','窓わく'],d:{m:'plaster',c:'#efe9dd',c2:'#5b6b7a',c3:'#3d4a58',tx:'みなと駅',o:{}}},
  subway:{n:'地下鉄の入口',k:'駅',ug:1,g:genSubway,p:{dep:['深さ',3,8,4.5,.1],pw:['掘る通路の幅',2,6,3,1],ph:['掘る通路の高さ',2.5,4.5,3,.5]},o:{st:['見た目',['ガラスの屋根','レンガの建物']]},cl:['屋根','地下の壁','レンガ','地下の床','地下の天井'],d:{m:'metal',c:'#3d4a58',c2:'#d9d4c8',c3:'#c9c7a4',c4:'#b9b4aa',c5:'#efede8',tx:'みなと駅',o:{}}},
  ugpass:{n:'掘った地下道',k:'地下道',g:genUgPass,p:{L:['長さ',1,80,6,1],w:['幅',1,6,3,1],h:['天井の高さ',2,5,3,.5],D:['階段の高さ（0で平ら）',0,20,0,.5],sl:['階段の長さ（0で自動）',0,40,0,.5]},o:{sg:['階段の向き',['下へおりる','上へのぼる']]},cl:['壁','床','天井'],d:{m:'paver',c:'#d9d4c8',c2:'#b9b4aa',c3:'#efede8',o:{sg:0}}},
@@ -1488,7 +1485,7 @@ function clipFurn(f){if(S[f.t]&&S[f.t].noclip)return;let ceil=1e9;for(const b of
 function buildPlant(pl){if(pl.mesh){scene.remove(pl.mesh);disposeGroup(pl.mesh)}const rd=rpReady(rpKey(pl));pl.real=!!rd;rpDirty=true;if(rd){const[R,g]=rpProxy(pl,rd);pl.R=R;pl.mesh=g}else{const R=genPlant(pl);pl.R=R;pl.mesh=buildGroup(R,!!PS[pl.t].big||pl.t==='bush')}pl.mesh.traverse(m=>m.userData.plant=pl);placeP(pl);scene.add(pl.mesh)}
 function placeP(pl){rpDirty=true;pl.mesh.position.set(pl.x,pl.y,pl.z);pl.mesh.rotation.y=pl.r;worldCols(pl,pl.R);colsDirty=true}
 function rebuildLists(){updHoles();COLS=objs.flatMap(o=>o.wc).concat(plants.flatMap(p=>p.wc));LIGHTS=objs.flatMap(o=>o.wl);pick=objs.flatMap(o=>{const a=[];o.mesh.traverse(m=>{if(m.isMesh)a.push(m)});return a}).concat(plants.flatMap(p=>p.mesh.children));camPick=objs.filter(o=>!['家具','公園','かたち','リアル'].includes(S[o.t].k)&&!['lamp','sign','post','bin','vend','mirror','signal','car','fence','guard','busstop','flag','rock','planter','bench'].includes(o.t)).flatMap(o=>{const a=[];o.mesh.traverse(m=>{if(m.isMesh&&m.material&&!m.material.transparent)a.push(m)});return a});colsDirty=false}
-function fillDefaults(o){const s=S[o.t];if(!s)return o;o.p=o.p||{};o.o=o.o||{};for(const k in s.p)if(o.p[k]==null||!isFinite(o.p[k]))o.p[k]=s.p[k][3];return o}
+function fillDefaults(o){const s=S[o.t];if(!s)return o;o.p=o.p||{};o.o=o.o||{};for(const k in s.p)if(o.p[k]==null||!isFinite(o.p[k]))o.p[k]=s.p[k][3];if(o.o.nost>1)o.o.nost=1;if(o.o.elev>1)o.o.elev=1;if(o.o.cev>1)o.o.cev=1;return o}
 function addObj(d){const o=fillDefaults(Object.assign(newObj(d.t),d));delete o.mesh;if(LOOK[o.t]&&o.o.look===undefined)o.o.look=1;objs.push(o);buildObj(o);saveDirty=true;return o}
 function removeObj(o){scene.remove(o.mesh);disposeGroup(o.mesh);disposeTM(o);objs=objs.filter(x=>x!==o);colsDirty=true;saveDirty=true;if(o.R&&((o.R.bldg&&o.R.bldg.base)||o.R.hole)){updHoles();grassForce=true}}
 function addPlant(d){const pl={t:d.t,x:d.x,y:d.y,z:d.z,r:d.r||0,s:d.s||1,c:d.c||PS[d.t].c,sd:d.sd||(Math.random()*1e9|0),g:d.g??1};if(d.tc)pl.tc=d.tc;plants.push(pl);buildPlant(pl);saveDirty=true;return pl}
@@ -1605,7 +1602,7 @@ function ceilAt(){let c=1e9;if(VOID.size&&isVoid(P.x,P.y+.25,P.z)){const i=Math.
 let lastSpace=0,fallT=0,vaultCD=0;
 function winWorld(o,wn){const c=Math.cos(o.r),s2=Math.sin(o.r);let lx,lz,nx,nz,ax,az;if(wn.a==='r'){lx=wn.cx;lz=wn.cz;ax=Math.cos(wn.ang);az=-Math.sin(wn.ang);nx=Math.sin(wn.ang);nz=Math.cos(wn.ang)}else if(wn.a==='x'){lx=wn.c;lz=wn.p;nx=0;nz=wn.n;ax=1;az=0}else{lx=wn.p;lz=wn.c;nx=wn.n;nz=0;ax=0;az=1}
  const tr=(x,z)=>[x*c+z*s2,-x*s2+z*c],[cx,cz]=tr(lx,lz),[Nx,Nz]=tr(nx,nz),[Ax,Az]=tr(ax,az);return{cx:o.x+cx,cz:o.z+cz,nx:Nx,nz:Nz,ax:Ax,az:Az,y0:o.y+wn.y0,y1:o.y+wn.y1}}
-function toggleWin(o,wn){o.wo=o.wo||[];const i=o.wo.indexOf(wn.id);if(i>=0)o.wo.splice(i,1);else o.wo.push(wn.id);buildObj(o);saveDirty=true;snd(i>=0?380:600);toast(i>=0?'窓を閉めました':'窓を開けました');nwT=0}
+function toggleWin(o,wn){o.wo=o.wo||[];const i=o.wo.indexOf(wn.id);if(i>=0)o.wo.splice(i,1);else o.wo.push(wn.id);buildObj(o);saveDirty=true;sfx(i>=0?'winclose':'winopen');toast(i>=0?'窓を閉めました':'窓を開けました');nwT=0}
 let nearWin=null,nwT=0;
 function scanWin(dt){nwT-=dt;if(nwT>0)return;nwT=.2;nearWin=null;const b=$('#winB');
  if(state==='play'&&!fly&&tool!=='avatar'&&!bagOpen()){let best=3;for(const o of objs){if(!o.R||!o.R.wins||!o.R.wins.length||Math.abs(o.x-P.x)>40||Math.abs(o.z-P.z)>40)continue;
@@ -1668,8 +1665,8 @@ function ghostPlace(h){if(!draft)return;if(!h){draft.mesh.visible=false;mark.vis
  const gd=guides?smartGuide(draft,x,z):null;if(gd){x=gd.x;z=gd.z;if(gd.r!==undefined){draft.r=gd.r}}
  if(draft.t==='ugpass'){x=Math.round(h.point.x);z=Math.round(h.point.z);draft.x=x;draft.z=z;draft.y=moving&&moving._orig?moving._orig.y:draft.y;draft.g=0;draft.mesh.visible=true;draft.mesh.position.set(x,draft.y,z);draft.mesh.rotation.y=draft.r;mark.visible=true;mark.position.set(x,draft.y+.04,z);return}
  draft.x=x;draft.z=z;draft.y=h.terrain&&!under?tH(x,z):h.point.y;draft.yb=draft.y;draft.g=h.terrain&&!under?1:0;draft.mesh.visible=true;draft.mesh.position.set(x,draft.y,z);draft.mesh.rotation.y=draft.r;mark.visible=true;mark.position.set(x,draft.y+.04,z);drawGuides(draft,gd)}
-function placeDraft(){if(!draft||!draft.mesh.visible)return;if(!moving)pushUndo();setTimeout(()=>{if(!draft)guideL.visible=false},0);if(moving){const o=moving;moving=null;o.mesh.visible=true;place3(o);objs.push(o);draft=null;sel=o;setTool('select');toast('移動しました');return}
- const o=addObj(cloneData(draft));snd(520);toast(S[o.t].n+'を置きました')}
+function placeDraft(){if(!draft||!draft.mesh.visible)return;if(!moving)pushUndo();setTimeout(()=>{if(!draft)guideL.visible=false},0);if(moving){const o=moving;moving=null;o.mesh.visible=true;place3(o);objs.push(o);draft=null;sel=o;setTool('select');sfx('put');toast('移動しました');return}
+ const o=addObj(cloneData(draft));sfx('put');toast(S[o.t].n+'を置きました')}
 function cancelMove(){if(!moving)return;const o=moving;Object.assign(o,o._orig);delete o._orig;place3(o);objs.push(o);moving=null;draft=null;colsDirty=true}
 function rotateDraft(dir){const st=snap?PI/12:PI/36;if(draft){draft.r=((draft.r+dir*st)%(2*PI)+2*PI)%(2*PI);if(draft.mesh)draft.mesh.rotation.y=draft.r;refreshSliders()}else if(tool==='plant'){draftP.r+=dir*st}else if(sel){pushUndo();sel.r=((sel.r+dir*st)%(2*PI)+2*PI)%(2*PI);place3(sel);refreshSliders()}}
 function plantPreview(h){if(tool!=='plant'||!h){if(draftPMesh)draftPMesh.visible=false;return}
@@ -1678,7 +1675,7 @@ function plantPreview(h){if(tool!=='plant'||!h){if(draftPMesh)draftPMesh.visible
 function plantAt(h,force){const x=h.point.x,z=h.point.z,spc=PS[draftP.t].sp*draftP.s;if(!force&&plants.some(p=>Math.hypot(p.x-x,p.z-z)<spc*.9))return;
  addPlant({t:draftP.t,x,z,y:h.terrain?tH(x,z):h.point.y,g:h.terrain?1:0,r:force?draftP.r:Math.random()*2*PI,s:draftP.s*(force?1:.85+Math.random()*.3),c:draftP.c,tc:draftP.tc})}
 let scatterT=0;
-function useHold(h,dt){if(!h)return;const x=h.point.x,z=h.point.z;
+function useHold(h,dt){if(!h)return;if(tool==='paint'||tool==='terrain'&&!['cave','fill','sub','pedit'].includes(tmode))auBrush(dt);const x=h.point.x,z=h.point.z;
  if(tool==='paint'){if(paintType===8)tintAt(x,z,brushR,gCol,dt*brushS*6);else paintAt(x,z,brushR,paintType,dt*brushS*6)}
  else if(tool==='terrain'&&tmode==='sub'){caveT-=dt;if(caveT<=0){caveT=subMode?1e9:.3;digSubway(h)}}
  else if(tool==='terrain'&&tmode==='cave'){caveT-=dt;if(caveT<=0){caveT=.3;carveAt(h)}}
@@ -1694,8 +1691,8 @@ function actDown(v){const h=aim(v);lastHit=h;
  if(tool==='build'){if(draft){ghostPlace(h);placeDraft()}else toast('右のカタログから置く物をえらんでください');return}
  if(tool==='window'){winTap(h);return}
  if(tool==='plan'){if(h.obj&&h.obj.R&&h.obj.R.exOK)openPlan(h.obj);else toast('間取りを作りたい家・ビルをタップしてください');return}
- if(tool==='erase'){pushUndo();if(h.obj){removeObj(h.obj);snd(300)}else if(h.plant){removePlant(h.plant);snd(300)}else{undoS.pop();toast('消せる物がありません')}return}
- if(tool==='plant'){pushUndo();if(!scatter){plantAt(h,true);snd(700)}else{holding=true;scatterT=0}return}
+ if(tool==='erase'){pushUndo();if(h.obj){removeObj(h.obj);sfx('del')}else if(h.plant){removePlant(h.plant);sfx('del')}else{undoS.pop();toast('消せる物がありません')}return}
+ if(tool==='plant'){pushUndo();if(!scatter){plantAt(h,true);sfx('leaf')}else{holding=true;scatterT=0}return}
  if(tool==='paint'||tool==='terrain'){pushUndo();holding=true;flatT=h.point.y}}
 function actUp(){holding=false;caveT=0}
 
@@ -1758,7 +1755,7 @@ function setColor(key,v){if(key==='pc'||key==='ptc'){const p=tool==='plant'?draf
  pbody.querySelectorAll(`[data-col="${key}"]`).forEach(b=>b.classList.toggle('on',b.dataset.v===v));const ci=pbody.querySelector(`[data-colin="${key}"]`);if(ci&&ci.value!==v)ci.value=v}
 pbody.addEventListener('click',e=>{const b=e.target.closest('button,input[type=checkbox]');if(!b)return;const d=b.dataset;
  if(d.col){setColor(d.col,d.v);return}
- if(d.opt||d.mat){const o=target();if(!o)return;armUndo();if(d.opt)o.o[d.opt]=+d.v;else o[d.mat]=d.v;buildObj(o);saveDirty=true;b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));return}
+ if(d.opt||d.mat){const o=target();if(!o)return;armUndo();const was=d.opt?o.o[d.opt]|0:0;if(d.opt)o.o[d.opt]=+d.v;else o[d.mat]=d.v;const non=objs.includes(o)&&((d.opt==='nost'||d.opt==='cev')&&+d.v===1||d.opt==='elev'&&+d.v===0);if(non)noneChosen(o,d.opt,was===+d.v);buildObj(o);saveDirty=true;if(non){const y=pbody.scrollTop;renderPanel();pbody.scrollTop=y;return}b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));return}
  if(d.pt!==undefined){paintType=+d.v;renderPanel();return}if(d.gc!==undefined){gCol=d.gc;renderPanel();return}if(d.tm){tmode=d.v;if(sel&&sel.t==='ugpass')sel=null;selLeg=null;renderPanel();return}if(d.wd!==undefined){digDry=+d.v===1;renderPanel();return}if(d.sbm!==undefined){subMode=+d.v;renderPanel();return}
  if(d.wsh!==undefined||d.wkd!==undefined||(d.act&&d.act[0]==='w'&&d.act[1]==='_')){winClick(d,b);return}
  if(d.fine){doFine(d.fine);return}if(d.fst!==undefined){fineStep=+d.v;renderPanel();return}if(d.frt!==undefined){fineRot=+d.v;renderPanel();return}if(d.guide){guides=b.checked;try{localStorage.setItem('mytown-guides',guides?'1':'0')}catch(e){}if(!guides)guideL.visible=false;return}
@@ -2065,7 +2062,7 @@ let saveWarned=false;const saveWarn=()=>{if(saveWarned)return;saveWarned=true;tr
 const saveAV=()=>{const ts=Date.now(),js=JSON.stringify(AV);let ok=false;try{localStorage.setItem(AVK,js);localStorage.setItem(AVK+'-ts',ts);ok=true}catch(e){}KV.put('av',{ts,d:js}).catch(()=>{if(!ok)saveWarn()})};
 const avatar=new THREE.Group();scene.add(avatar);let lanternMesh=null,lanternGlass=null,lanternOn=false;try{lanternOn=localStorage.getItem('my-town-lantern')==='1'}catch(e){}
 const lanternLight=new THREE.PointLight(0xffc27a,0,24,1.25);scene.add(lanternLight);const _lp=new THREE.Vector3();
-function toggleLantern(){lanternOn=!lanternOn;if(lanternMesh)lanternMesh.visible=lanternOn;try{localStorage.setItem('my-town-lantern',lanternOn?'1':'0')}catch(e){}toast(lanternOn?'ランタンを持ちました':'ランタンをしまいました');snd(lanternOn?660:330)}let AP=null,avYaw=0,walkPh=0;
+function toggleLantern(){lanternOn=!lanternOn;if(lanternMesh)lanternMesh.visible=lanternOn;try{localStorage.setItem('my-town-lantern',lanternOn?'1':'0')}catch(e){}toast(lanternOn?'ランタンを持ちました':'ランタンをしまいました');sfx('click')}let AP=null,avYaw=0,walkPh=0;
 const HB=.95;
 const avTex=(()=>{const mk=(fn,S=256,rep=1)=>{const t=ctex(S,fn,1,true);t.repeat.set(rep,rep);return t};
  return{skin:mk((u,v,x,y)=>.93+(fb(u,v,24,3,61)-.5)*.08+(h3(x,y,62)-.5)*.04,256,3),
@@ -3166,7 +3163,7 @@ $('#slotBtn').onclick=()=>{$('#slots').classList.add('open');refreshSlots()};$('
 /* ================= menu ================= */
 const menu=$('#menu');
 function openMenu(){state='menu';unlock();closeBag();menu.classList.remove('hide');document.body.classList.remove('playing');$('#play').textContent=started?'つづける':'はじめる';holding=false;for(const k in keys)keys[k]=false;save();updateTip()}
-function play(){state='play';const first=!started;started=true;menu.classList.add('hide');document.body.classList.add('playing');if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+function play(){state='play';const first=!started;started=true;menu.classList.add('hide');document.body.classList.add('playing');auStart();
  if(touch&&!fsOn()&&!isIPhone)goFS(true);
  lockIfPossible();renderPanel();updAim();if(first)setTimeout(()=>toast(touch?'左下で移動、右下の「かばん」から道具を出せます':'Tab か左下の「かばん」から道具を出して街をつくろう',4),400)}
 $('#play').onclick=play;$('#avBtn').onclick=()=>{play();setTool('avatar')};
@@ -3182,9 +3179,80 @@ function updSnow(dt){if(!SNOW.on){if(SNOW.pts)SNOW.pts.visible=false;return}if(!
 $('#snowC').checked=SNOW.on;$('#snowC').onchange=e=>{SNOW.on=e.target.checked;try{localStorage.setItem('mytown-snow',SNOW.on?'1':'0')}catch(err){}};
 $('#hour').oninput=e=>{hour=+e.target.value;$('#hourO').textContent=hstr();updateSky(true)};$('#flow').onchange=e=>flow=e.target.checked;$('#snapC').onchange=e=>snap=e.target.checked;
 const hstr=()=>`${Math.floor(hour)}:${String(Math.floor(hour%1*60)).padStart(2,'0')}`;
-let ac=null;function snd(f){if(!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;o.frequency.exponentialRampToValueAtTime(f*1.6,ac.currentTime+.08);g.gain.setValueAtTime(.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.18);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.2)}catch(e){}}
+/* ================= sound: everything is synthesised, no files ================= */
+let ac=null;const AU={v:2,amb:true,loops:{},st:new WeakMap(),nb:null,out:null,lp:null,t:{},n:0};try{const q=JSON.parse(localStorage.getItem('mytown-sound')||'{}');if(q.v>=0&&q.v<=3)AU.v=q.v|0;if(q.amb===false)AU.amb=false}catch(e){}
+const AUV=[0,.5,1.1,2],rA=(a,b)=>a+Math.random()*(b-a);
+function auGraph(){const o=ac.createGain(),f=ac.createBiquadFilter(),c=ac.createDynamicsCompressor();f.type='lowpass';f.frequency.value=18000;c.threshold.value=-14;c.ratio.value=6;o.gain.value=AUV[AU.v];o.connect(f);f.connect(c);c.connect(ac.destination);AU.out=o;AU.lp=f;AU.loops={};const n=Math.floor(ac.sampleRate*2),b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;AU.nb=b}
+function auStart(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)();auGraph()}catch(e){ac=null}}auWake()}
+function auWake(){if(ac&&AU.v>0&&ac.state!=='running'&&ac.state!=='closed'&&ac.resume){try{const p=ac.resume();p&&p.catch&&p.catch(()=>{})}catch(e){}}}
+addEventListener('pointerdown',auWake,true);addEventListener('touchend',auWake,true);
+function auPan(g,pan){if(pan&&ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=clamp(pan,-1,1);g.connect(p);p.connect(AU.out)}else g.connect(AU.out)}
+// a puff of filtered noise / a short tone; at = where it is heard (gain k, pan p)
+function nz(o,at){const t=ac.currentTime+(o.t||0),s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),k=(o.g||.1)*(at?at.k:1);if(k<.0008)return;s.buffer=AU.nb;s.loop=true;f.type=o.ty||'bandpass';f.Q.value=o.q??.8;f.frequency.setValueAtTime(o.f,t);if(o.f2)f.frequency.exponentialRampToValueAtTime(o.f2,t+o.d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(k,t+(o.a||.004));g.gain.exponentialRampToValueAtTime(.0002,t+o.d);s.connect(f);f.connect(g);auPan(g,at&&at.p);s.start(t,Math.random()*1.6);s.stop(t+o.d+.03)}
+function tn(o,at){const t=ac.currentTime+(o.t||0),s=ac.createOscillator(),g=ac.createGain(),k=(o.g||.1)*(at?at.k:1);if(k<.0008)return;s.type=o.ty||'sine';s.frequency.setValueAtTime(o.f,t);if(o.f2)s.frequency.exponentialRampToValueAtTime(o.f2,t+o.d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(k,t+(o.a||.005));g.gain.exponentialRampToValueAtTime(.0002,t+o.d);s.connect(g);auPan(g,at&&at.p);s.start(t);s.stop(t+o.d+.03)}
+const bell=(f,g,d,t,at)=>{tn({f,g,d,t},at);tn({f:f*2,g:g*.35,d:d*.7,t},at);tn({f:f*3.01,g:g*.14,d:d*.45,t},at)};
+const STEPS={grass:a=>{nz({f:rA(1500,2300),q:.5,d:.1,g:.1,a:.012},a);nz({f:260,ty:'lowpass',d:.07,g:.1},a)},dirt:a=>{nz({f:rA(500,800),ty:'lowpass',d:.09,g:.2},a);nz({f:2200,d:.04,g:.03},a)},sand:a=>nz({f:rA(2400,3300),q:.5,d:.15,g:.07,a:.03},a),
+ gravel:a=>{for(let i=0;i<4;i++)nz({f:rA(2200,5200),q:2,d:.035,g:.1,t:i*rA(.012,.024)},a);nz({f:400,ty:'lowpass',d:.07,g:.12},a)},stone:a=>{nz({f:rA(1500,2100),q:1.4,d:.035,g:.14},a);tn({f:rA(170,200),f2:90,d:.06,g:.1},a)},wood:a=>{tn({f:rA(150,185),f2:85,d:.09,g:.2},a);nz({f:rA(700,1000),q:1.2,d:.045,g:.12},a)},
+ metal:a=>{tn({f:rA(520,600),d:.12,g:.035,ty:'triangle'},a);nz({f:2600,q:2,d:.04,g:.09},a)},snow:a=>{nz({f:rA(900,1300),q:1,d:.08,g:.13,a:.02},a);nz({f:rA(1500,2000),q:1,d:.07,g:.09,a:.02,t:.05},a)},water:a=>{nz({f:700,f2:1900,q:1,d:.2,g:.12,a:.02},a);tn({f:rA(420,560),f2:900,d:.08,g:.03,t:.05},a)}};
+const SFX={blip:(a,f=520)=>tn({f,f2:f*1.6,d:.16,g:.08},a),tick:a=>{tn({f:1250,f2:900,d:.035,g:.035},a)},click:a=>{nz({f:3000,q:2,d:.02,g:.12},a);tn({f:900,d:.05,g:.05,t:.02},a)},
+ put:a=>{tn({f:190,f2:80,d:.13,g:.26},a);nz({f:700,ty:'lowpass',d:.09,g:.16},a);tn({f:660,f2:880,d:.14,g:.05,t:.05},a)},del:a=>{tn({f:420,f2:130,d:.2,g:.12},a);nz({f:1400,f2:400,d:.18,g:.08},a)},leaf:a=>{for(let i=0;i<4;i++)nz({f:rA(2500,5000),q:.8,d:.07,g:.07,t:i*.04,a:.01},a);tn({f:200,f2:110,d:.08,g:.1},a)},
+ dig:a=>{tn({f:130,f2:55,d:.14,g:.3},a);nz({f:900,f2:300,ty:'lowpass',d:.16,g:.3},a);for(let i=0;i<5;i++)nz({f:rA(1200,3200),q:2,d:.04,g:.07,t:.07+i*rA(.02,.045)},a)},fill:a=>{tn({f:105,f2:60,d:.12,g:.3},a);nz({f:450,ty:'lowpass',d:.13,g:.3},a)},
+ brush:a=>nz({f:rA(700,1500),q:.7,d:.13,g:.045,a:.03},a),winopen:a=>{nz({f:900,f2:1700,q:1.5,d:.28,g:.12,a:.05},a);tn({f:150,d:.06,g:.12,t:.27},a)},winclose:a=>{nz({f:1700,f2:800,q:1.5,d:.26,g:.12,a:.05},a);tn({f:130,f2:80,d:.1,g:.24,t:.25},a)},
+ jump:a=>nz({f:500,f2:1100,q:.8,d:.13,g:.06,a:.02},a),land:(a,v=1)=>{tn({f:120,f2:50,d:.14,g:.3*v},a);nz({f:600,ty:'lowpass',d:.12,g:.25*v},a)},splash:a=>{nz({f:500,f2:2600,q:.6,d:.5,g:.3,a:.02},a);nz({f:3500,ty:'highpass',d:.6,g:.07,a:.1,t:.06},a)},stroke:a=>nz({f:500,f2:1300,q:.8,d:.4,g:.09,a:.12},a),
+ rung:a=>{tn({f:rA(380,430),d:.09,g:.05,ty:'triangle'},a);nz({f:1800,q:2,d:.03,g:.08},a)},btn:a=>{tn({f:1320,d:.09,g:.08},a)},
+ ding:a=>{bell(988,.1,.7,0,a);bell(784,.1,1,.32,a)},ldoor:a=>{nz({f:420,f2:650,q:1.4,d:.6,g:.12,a:.12},a);tn({f:95,d:.07,g:.12,t:.56},a)},clunk:a=>{tn({f:85,f2:48,d:.16,g:.24},a);nz({f:380,ty:'lowpass',d:.1,g:.14},a)},
+ gate:a=>{tn({f:1980,d:.1,g:.07},a);nz({f:900,q:1,d:.09,g:.13,t:.06},a);tn({f:170,f2:110,d:.06,g:.12,t:.1},a)},tdoor:a=>{nz({f:5000,f2:2200,q:.6,d:.45,g:.09,a:.02},a);nz({f:500,q:1,d:.5,g:.1,a:.1,t:.25},a);bell(1047,.05,.45,.05,a);bell(831,.05,.6,.4,a)},
+ melody:a=>{const N=[523,659,784,1047,880,784,659,784,1047];N.forEach((f,i)=>bell(f,.06,i===8?1.4:.4,i*.23,a))},clack:a=>{for(const t of[0,.11]){nz({f:260,ty:'lowpass',d:.07,g:.32,t},a);nz({f:1700,q:2,d:.025,g:.06,t},a)}},
+ bird:a=>{const f0=rA(2500,4300),n=2+Math.floor(Math.random()*4),up=Math.random()<.5;for(let i=0;i<n;i++)tn({f:f0*(up?1:1.28),f2:f0*(up?1.28:1),d:rA(.06,.12),g:.028,t:i*rA(.11,.16),a:.015},a)},cric:a=>{const f=rA(3900,4500);for(let i=0;i<4;i++)tn({f,d:.035,g:.012,t:i*.055,a:.01},a)},drip:a=>{tn({f:1300,f2:2100,d:.05,g:.05},a);tn({f:1300,f2:2100,d:.05,g:.02,t:.16},a);tn({f:1300,f2:2100,d:.05,g:.008,t:.32},a)},
+ clock:a=>{bell(392,.2,2.6,0,a);bell(233,.1,3,0,a)},cross:a=>{tn({f:2100,f2:1500,d:.1,g:.04},a);tn({f:2100,f2:1500,d:.1,g:.04,t:.16},a)}};
+const AUG={grass:2.6,dirt:2.6,sand:2.6,gravel:2.2,stone:1.3,wood:1.2,metal:2,snow:2.8,water:2.8,brush:2.6,jump:3,stroke:2.4,splash:2,clack:3,bird:2,drip:1.4,cross:1.6,rung:1.5,winopen:1.3,cric:1.3};
+function sfx(n,at,x){if(!ac||AU.v<1||ac.state==='suspended'||ac.state==='interrupted'||!AU.out)return;try{const w=AUG[n]||1;(STEPS[n]||SFX[n])(w===1?at:{k:(at?at.k:1)*w,p:at?at.p:0},x)}catch(e){}}
+function snd(f){sfx('blip',null,f)}
+// how loud and from which side something at x,y,z is heard
+function auAt(x,y,z,ref=3,max=30){const dx=x-P.x,dy=y-P.y-1,dz=z-P.z,d=Math.hypot(dx,dy,dz);if(d>=max)return null;return{k:ref/(ref+Math.max(0,d-1.5))*(1-d/max),p:d<1?0:(dx*Math.cos(yaw)-dz*Math.sin(yaw))/d*.7}}
+// steady sounds: noise or tones through a filter, faded in and out
+const LOOPS={wind:['n','bandpass',420,.5],sea:['n','lowpass',620,.4,.12],fount:['n','bandpass',2300,.4],air:['n','bandpass',750,.6],lift:['t','lowpass',800,.7,0,[116,233,351]],esc:['t','lowpass',650,.7,0,[98,197,295]],train:['n','lowpass',420,.6],trainm:['t','lowpass',1100,.8,0,[138,277]],cave:['n','lowpass',130,.5]};
+function auLoop(n,v,rate){let L=AU.loops[n];if(!ac)return;if(!L){if(v<.002||AU.v<1)return;const[k,ty,f,q,lfo,fr]=LOOPS[n],g=ac.createGain(),b=ac.createBiquadFilter();g.gain.value=0;b.type=ty;b.frequency.value=f;b.Q.value=q;b.connect(g);const os=[];if(k==='n'){const s=ac.createBufferSource();s.buffer=AU.nb;s.loop=true;s.connect(b);s.start(0,Math.random());os.push(s)}else for(const h of fr){const o=ac.createOscillator(),og=ac.createGain();o.type='triangle';o.frequency.value=h;og.gain.value=1/fr.length;o.connect(og);og.connect(b);o.start();os.push(o)}
+  if(lfo){const m=ac.createGain(),o=ac.createOscillator(),og=ac.createGain();m.gain.value=.6;o.frequency.value=lfo;og.gain.value=.4;o.connect(og);og.connect(m.gain);o.start();g.connect(m);m.connect(AU.out)}else g.connect(AU.out);L=AU.loops[n]={g,b,os,v:0,r:1,fr}}
+ if(Math.abs(v-L.v)>.0015||(v===0&&L.v!==0)){L.v=v;L.g.gain.setTargetAtTime(v,ac.currentTime,.12)}if(rate&&L.fr&&Math.abs(rate-L.r)>.02){L.r=rate;L.os.forEach((o,i)=>o.frequency.setTargetAtTime(L.fr[i]*rate,ac.currentTime,.1))}}
+let brT=0;function auBrush(dt){brT-=dt;if(brT<=0){brT=.14;sfx('brush')}}
+// what is under the feet
+function auGround(){const g=tH(P.x,P.z),wet=P.y<WATER_Y-.05&&!dryHere(P.x,P.z);if(wet)return'water';const vd=VOID.size&&isVoid(P.x,P.y+.3,P.z);if(vd&&P.y<g-.3)return VSTY.get(VK(Math.floor(P.x),Math.floor((P.y+.3)*2),Math.floor(P.z)))?'stone':'dirt';
+ if(P.y>g+.07||P.y<g-.3){for(const o of objs){const X=o.R&&o.R.exF;if(!X)continue;const[x,z]=toLoc(o,P.x,P.z);if(x>X.x0&&x<X.x1&&z>X.z0&&z<X.z1&&P.y>o.y+X.lv[0]-.5&&P.y<o.y+X.top+.1)return o.t==='tower'||o.t==='castle'?'stone':'wood'}return'stone'}
+ if(SNOW.on)return'snow';const i=clamp(Math.round(P.x+HALF),0,N-1),j=clamp(Math.round(P.z+HALF),0,N-1),q=(j*N+i)*4;let b=0,t='grass';[[SPL,['grass','dirt','sand','stone']],[SPL2,['stone','stone','gravel','snow']],[SPL3,['stone','stone','wood','stone']]].forEach(([A,L])=>{for(let c=0;c<4;c++)if(A[q+c]>b){b=A[q+c];t=L[c]}});return t}
+const _af=new THREE.Vector3(),AF={L:{up:0,lo:9},R:{up:0,lo:9},d:0,cd:0,g:true,vy:0,swim:false,sw:0,rung:0,hr:-1,slow:0,sea:0,ft:null,bird:3,cr:1,drip:4,cl:0,px:0,pz:0};
+function auStep(fast){const k={k:fast?1.15:.8};const n=auGround();sfx(n,k);if(UGK>.5&&n!=='water'){const e={k:k.k*.22};setTimeout(()=>sfx(n,e),130)}}
+function auTick(dt){if(!ac||AU.v<1)return;const A=AF,on=state==='play',und=UGK>.4,ins=INBLD?.35:1;
+ AU.lp.frequency.setTargetAtTime(underwater&&on?520:18000,ac.currentTime,.1);
+ if(!on||document.hidden){for(const n in AU.loops)auLoop(n,0);return}
+ const sp=Math.hypot(P.vx,P.vz),swim=!fly&&!P.g&&P.y<WATER_Y-.9&&!dryHere(P.x,P.z);
+ if(dt>0){// feet: a step is heard when a foot comes down
+  A.cd-=dt;if(P.g&&!fly&&!climbing&&sp>.5){A.d+=sp*dt;let hit=false;if(REAL&&REAL.B.LeftFoot)for(const[k,n]of[['L','LeftFoot'],['R','RightFoot']]){const y=_af.setFromMatrixPosition(REAL.B[n].matrixWorld).y-avatarReal.position.y,F=A[k];F.lo=Math.min(F.lo+dt*.03,y);if(y>F.lo+.05)F.up=1;else if(F.up&&y<F.lo+.022){F.up=0;hit=true}}
+   const run=sp>5.6;if((hit&&A.cd<=0)||A.d>(run?2.3:1.35)){auStep(run);A.d=0;A.cd=run?.2:.26}}
+  if(A.g&&!P.g&&P.vy>3&&!fly&&!climbing)sfx('jump');if(!A.g&&P.g&&!fly&&A.vy<-3.2){sfx('land',{k:1},clamp(-A.vy/12,.35,1.2));auStep(false)}A.g=P.g||climbing||fly;A.vy=P.vy;
+  if(swim&&!A.swim&&!climbing)sfx('splash',{k:clamp(.4-A.vy*.06,.4,1.2)});A.swim=swim;if(swim){A.sw-=dt*(.5+sp*.25);if(A.sw<=0&&sp>.4){A.sw=.8;sfx('stroke')}}
+  if(climbing&&Math.abs(climbPh-A.rung)>.42){A.rung=climbPh;sfx('rung')}}
+ auLoop('air',fly||(!P.g&&P.vy<-9)?clamp((Math.hypot(sp,P.vy)-3)/60,0,.3):0);
+ // machines
+ let lift=0,esc=0,tr=0,trv=0,T0=null;for(const o of objs){const R=o.R;if(!R||(!R.elev&&!R.escs&&!R.gates&&!R.train))continue;if(Math.abs(o.x-P.x)>90||Math.abs(o.z-P.z)>90)continue;let q=AU.st.get(o);if(!q)AU.st.set(o,q={dr:0});
+  if(R.elev&&o.elevS){const E=R.elev,S2=o.elevS,[wx,wz]=toW(o,E.cx,E.cz),at=auAt(wx,o.y+S2.y+1,wz,4,22),mv=q.y!==undefined&&Math.abs(S2.y-q.y)>1e-4;if(at){if(mv)lift=Math.max(lift,at.k);if(mv&&!q.mv)sfx('clunk',at);if(!mv&&q.mv&&dt>0&&Math.abs(E.lv[S2.tgt]-S2.y)<.01){sfx('ding',at);sfx('clunk',{k:at.k*.6,p:at.p})}if(q.dr!==undefined&&((q.dr<=.02&&S2.door>.02)||(q.dr>=.98&&S2.door<.98)))sfx('ldoor',at)}q.y=S2.y;q.dr=S2.door;if(dt>0)q.mv=mv}
+  if(R.escs){const[lx,lz]=toLoc(o,P.x,P.z);for(const e of R.escs){const a=Math.min(e.xb,e.xt),b=Math.max(e.xb,e.xt),x=clamp(lx,a,b),y=o.y+e.y0+(e.y1-e.y0)*Math.abs(x-e.xb)/(b-a),[wx,wz]=toW(o,x,e.z),at=auAt(wx,y+1,wz,3,14);if(at)esc=Math.max(esc,at.k)}}
+  if(R.gates){q.g=q.g||[];R.gates.forEach((g,i)=>{if((q.g[i]||0)<.08&&g.op>=.08){const[wx,wz]=toW(o,g.x,g.z);const at=auAt(wx,o.y+g.y+1,wz,3,16);if(at)sfx('gate',at)}q.g[i]=g.op})}
+  if(R.train&&o.trS){const T=R.train,S3=o.trS,[lx]=toLoc(o,P.x,P.z),nx=clamp(lx,S3.x-T.tot/2,S3.x+T.tot/2),[wx,wz]=toW(o,nx,0),at=auAt(wx,o.y+2,wz,7,75);const v=T.mv&&T.dist>1&&S3.wait<=0?S3.v:0;if(at){if(v>0&&at.k>tr){tr=at.k;trv=v}q.cl=(q.cl||0)+v*dt;if(q.cl>10){q.cl=0;sfx('clack',at)}if(q.d!==undefined&&((q.d<=.02&&S3.door>.02)||(q.d>=.98&&S3.door<.98)))sfx('tdoor',{k:Math.min(1,at.k*1.2),p:at.p});if(T.mv&&T.dist>1&&q.w>6&&S3.wait<=6&&S3.wait>0)sfx('melody',at)}q.d=S3.door;q.w=S3.wait}}
+ auLoop('lift',lift*.075);auLoop('esc',esc*.06);auLoop('train',tr*Math.min(1,trv/9)*.6);auLoop('trainm',tr*Math.min(1,trv/6)*.06,.6+trv/14);
+ // surroundings, looked at twice a second
+ if((A.slow-=dt||.016)<=0){A.slow=.5;let s=0;if(AU.amb&&!und)for(const r of[3,12,26])for(let i=0;i<8;i++){const a=i*PI/4;if(tH(P.x+Math.cos(a)*r,P.z+Math.sin(a)*r)<WATER_Y-.2)s=Math.max(s,r===3?1:r===12?.6:.28)}A.sea=s*clamp(1-(P.y-WATER_Y-2)/45,0,1);let f=0;for(const o of objs)if(o.t==='fountain'){const at=auAt(o.x,o.y+1,o.z,3,24);if(at)f=Math.max(f,at.k)}A.ft=f;
+  const hh=Math.floor(hour);if(A.hr>=0&&hh!==A.hr&&flow)for(const o of objs)if(o.t==='clock'){const at=auAt(o.x,o.y+8,o.z,25,130);if(at){sfx('clock',at);break}}A.hr=hh;
+  A.cw=0;for(const o of objs)if(o.t==='signal'&&(o.o.st|0)===1&&PEDG.emissiveIntensity>1){const at=auAt(o.x,o.y+2,o.z,3,14);if(at&&(!A.cw||at.k>A.cw.k))A.cw=at}}
+ if(A.cw&&(A.cl-=dt)<=0){A.cl=1.1;sfx('cross',A.cw)}
+ auLoop('fount',(A.ft||0)*.11);const am=AU.amb&&!und&&!underwater?1:0;auLoop('sea',am*A.sea*.16*ins);auLoop('wind',am*ins*(.012+.008*Math.sin(performance.now()*.00041)+clamp((P.y-15)/120,0,.05)));auLoop('cave',AU.amb&&und?.1:0);
+ if(AU.amb&&dt>0){const day=hour>5&&hour<18.2;if(am&&!SNOW.on){if(day){if((A.bird-=dt)<=0){A.bird=rA(1.8,8);if(A.sea<.9)sfx('bird',{k:rA(.4,1)*ins,p:rA(-.9,.9)})}}else if((A.cr-=dt)<=0){A.cr=rA(.45,.8);sfx('cric',{k:rA(.6,1)*ins,p:rA(-.6,.6)})}}if(und&&(A.drip-=dt)<=0){A.drip=rA(3,10);sfx('drip',{k:rA(.4,1),p:rA(-.8,.8)})}}}
+function auUI(){document.querySelectorAll('#sndV button').forEach(b=>b.classList.toggle('on',+b.dataset.v===AU.v));$('#sndA').checked=AU.amb}
+function auSave(){try{localStorage.setItem('mytown-sound',JSON.stringify({v:AU.v,amb:AU.amb}))}catch(e){}auUI()}
+document.querySelectorAll('#sndV button').forEach(b=>b.onclick=()=>{AU.v=+b.dataset.v;auSave();if(AU.v>0)auStart();if(ac&&AU.out){AU.out.gain.setTargetAtTime(AUV[AU.v],ac.currentTime,.03);if(AU.v>0)setTimeout(()=>sfx('put'),80);else setTimeout(()=>{if(AU.v<1&&ac)ac.suspend()},250)}});$('#sndA').onchange=e=>{AU.amb=e.target.checked;auSave()};auUI();
+document.addEventListener('click',e=>{if(e.target.closest('#panel button,#menu button,#bagMenu button'))sfx('tick')},true);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);if(composer)composer.setSize(innerWidth,innerHeight)});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){save();saveAV()}});addEventListener('pagehide',()=>{save();saveAV()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){save();saveAV();if(ac)ac.suspend()}else auWake()});addEventListener('pagehide',()=>{save();saveAV()});
 setInterval(()=>{if(saveDirty)save()},5000);
 setInterval(()=>{for(const f of objs)if(f.mesh&&S[f.t]&&S[f.t].k==='家具')clipFurn(f)},2000);setInterval(()=>{try{relinkEsc()}catch(e){console.warn(e)}},700);
 
@@ -3235,13 +3303,13 @@ function blockAt(h,fill){if(!h)return null;const cp=camera.position,d=h.point.cl
 function blockCells(b){const out=[];for(let i=b.x0;i<b.x0+b.S;i++)for(let k=b.z0;k<b.z0+b.S;k++)for(let j=Math.round(b.y0*2);j<Math.round((b.y0+b.S)*2);j++)out.push([i,j,k]);return out}
 function carveAt(h){const b=blockAt(h,false);if(!b){if(h&&h.point.y<-117)toast('これより深くは掘れません');return}const add=[];
  for(const[i,j,k]of blockCells(b)){const key=VK(i,j,k);if(VOID.has(key))continue;if(VFILL.has(key)){if(j*.5<cellTop(i,k)-.02)add.push([key,1]);else add.push([key,2]);continue}if(vSolid(i,j,k))add.push([key,0])}
- if(!add.some(a=>a[1]!==2))return;const fr=digUndo();for(const[key,f]of add){if(f)VFILL.delete(key);if(f!==2)VOID.add(key)}rebuildVoids();saveDirty=true;snd(260+Math.random()*60)}
+ if(!add.some(a=>a[1]!==2))return;const fr=digUndo();for(const[key,f]of add){if(f)VFILL.delete(key);if(f!==2)VOID.add(key)}rebuildVoids();saveDirty=true;sfx('dig')}
 function fillAt(h){if(!h||!VOID.size)return;const b=blockAt(h,true);if(!b)return;
  if(P.x+.35>b.x0&&P.x-.35<b.x0+b.S&&P.z+.35>b.z0&&P.z-.35<b.z0+b.S&&P.y+1.8>b.y0&&P.y<b.y0+b.S)return;// not where you stand
  const keys=[];for(const[i,j,k]of blockCells(b)){const key=VK(i,j,k);if(VOID.has(key))keys.push(key)}if(!keys.length)return;
  const fr=digUndo();for(const key of keys){VOID.delete(key);VSTY.delete(key);VFILL.add(key)}
  for(const[o,v]of PASS)if(objs.includes(o)&&!v.keys.some(c=>VOID.has(c[0]))){if(sel===o)sel=null;removeObj(o)}
- rebuildVoids();saveDirty=true;snd(200+Math.random()*40)}
+ rebuildVoids();saveDirty=true;sfx('fill')}
 const blkBox=new THREE.Box3Helper(new THREE.Box3(),0xffffff);blkBox.visible=false;blkBox.material.depthTest=false;blkBox.material.transparent=true;blkBox.renderOrder=9;scene.add(blkBox);
 function blockPreview(h){const on=h&&tool==='terrain'&&(tmode==='cave'||tmode==='fill');if(!on){blkBox.visible=false;return}const b=blockAt(h,tmode==='fill');if(!b){blkBox.visible=false;return}
  blkBox.box.min.set(b.x0+.01,b.y0+.01,b.z0+.01);blkBox.box.max.set(b.x0+b.S-.01,b.y0+b.S-.01,b.z0+b.S-.01);blkBox.material.color.set(tmode==='fill'?0x7dff8a:0xffffff);blkBox.visible=true}
@@ -3263,7 +3331,7 @@ function digSubway(h){if(!h)return 0;const sb=objs.filter(o=>o.t==='subway').sor
   if(ex){const g=pg(ex),oldL=g.L;if(U1>g.u0+g.L){ex.p.L=Math.min(80,U1-g.u0);buildObj(ex);made=ex}else if(fresh){undoS.pop();lastDigT=-1e9}}else made=mk(Math.max(1,U1-U0),0,0,-1)}
  else{const sg=subMode===1?-1:1,D=subD,ns=Math.ceil(D/.17),run=ns*.3,s0=aH-.2;if(y0+sg*D<-118){toast('これより深くは掘れません');if(fresh){undoS.pop();lastDigT=-1e9};return 0}
   made=mk(Math.ceil(s0+run+2)-U0,D,+(s0-U0).toFixed(2),sg)}
- if(made&&VFILL.size)for(const[i,j,k]of passCells(made))VFILL.delete(VK(i,j,k));passTick();rebuildLists();saveDirty=true;snd(240);return 1}
+ if(made&&VFILL.size)for(const[i,j,k]of passCells(made))VFILL.delete(VK(i,j,k));passTick();rebuildLists();saveDirty=true;sfx('dig');return 1}
 // a dug passage is an object: its cells are worked out from where it is and its size, so it can be changed or removed later
 function passGeo(o){const q=((Math.round(o.r/(PI/2))%4)+4)%4,dx=[1,0,-1,0][q],dz=[0,-1,0,1][q],W=Math.max(1,Math.round(o.p.w)),H=+o.p.h||3,L=Math.max(1,Math.round(o.p.L)),D=+o.p.D||0,sg=(o.o&&o.o.sg)?1:-1,so=o.p.so!=null?+o.p.so:1;
  const al=dx?o.x*dx:o.z*dz,u0=Math.round(al),la=dx?o.z:o.x,lc=W%2?Math.floor(la)+.5:Math.round(la),y0=Math.round(o.y*2)/2,ns=Math.max(1,Math.ceil(D/.17)),run=Math.max(ns*.3,+o.p.sl||0),tr=run/ns,L2=D>0?Math.max(L,Math.ceil(so+run+1)):L;return{q,dx,dz,W,H,L:L2,D,sg,so,u0,lc,y0,ns,run,tr}}
@@ -3339,7 +3407,7 @@ function toLoc(o,x,z){const c=Math.cos(o.r),s=Math.sin(o.r),dx=x-o.x,dz=z-o.z;re
 function toW(o,x,z){const c=Math.cos(o.r),s=Math.sin(o.r);return[o.x+x*c+z*s,o.z-x*s+z*c]}
 function elevButtons(o){if(!elevUI){elevUI=document.createElement('div');elevUI.id='elevUI';elevUI.style.cssText='position:fixed;right:10px;top:38%;display:none;flex-direction:column-reverse;flex-wrap:wrap;max-height:56vh;gap:6px;z-index:30;background:rgba(30,32,36,.72);padding:8px;border-radius:14px';document.body.appendChild(elevUI)}
  if(elevCur===o)return;elevCur=o;elevUI.innerHTML='';const E=o.R.elev;E.lv.forEach((L,i)=>{const b=document.createElement('button');const lab=i-E.ground;b.textContent=lab<0?'B'+(-lab):String(lab+1);b.style.cssText='width:46px;height:46px;border-radius:50%;border:2px solid #cfd3d8;background:#3a3e44;color:#fff;font-size:17px;font-weight:700';
-  const go=e=>{e.preventDefault();e.stopPropagation();if(o.elevS)o.elevS.tgt=i};b.addEventListener('pointerdown',go);b.addEventListener('touchstart',e=>e.stopPropagation(),{passive:true});b.dataset.i=i;elevUI.appendChild(b)})}
+  const go=e=>{e.preventDefault();e.stopPropagation();if(o.elevS)o.elevS.tgt=i;sfx('btn')};b.addEventListener('pointerdown',go);b.addEventListener('touchstart',e=>e.stopPropagation(),{passive:true});b.dataset.i=i;elevUI.appendChild(b)})}
 function updMovers(dt){MOVT+=dt;const D=[];let inCar=null;
  for(const o of objs){const E=o.R&&o.R.elev,ES=o.R&&o.R.escs,G=o.R&&o.R.gates,T=o.R&&o.R.train;if(!E&&!ES&&!G&&!T)continue;
   const[lx,lz]=toLoc(o,P.x,P.z),ly=P.y-o.y;
@@ -3374,7 +3442,7 @@ let last=performance.now(),lightT=0,fps=0,fN=0,fT=0,normT=0,lastFly=null;
 const cWhite=new THREE.Color(1,1,1),cCloudSet=new THREE.Color(2.4,1.25,.72),cCloudShd=new THREE.Color(.62,.45,.55),cNLit=new THREE.Color(.085,.105,.16),cNShd=new THREE.Color(.03,.04,.07);
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;
  if(colsDirty){rebuildLists();occDirty=true}if(occDirty)buildOcc();
- if(state==='play'&&tool!=='avatar'&&!bagOpen()){physics(dt);updMovers(dt)}else{if(state==='play')updMovers(0);P.vx*=.8;P.vz*=.8;if(!started)yaw+=dt*.05}
+ if(state==='play'&&tool!=='avatar'&&!bagOpen()){physics(dt);updMovers(dt);auTick(dt)}else{if(state==='play')updMovers(0);auTick(0);P.vx*=.8;P.vz*=.8;if(!started)yaw+=dt*.05}
  const ey=P.y+EYE;eyeY=ey>eyeY?Math.min(ey,eyeY+Math.max(dt*7,(ey-eyeY)*dt*14)):ey;if(Math.abs(ey-eyeY)>1)eyeY=ey;
  animAvatar(dt,now);animReal(dt,now);updateProps(dt);updateRealPlants(dt);updateCamera(dt);if(useReal()){avatarReal.visible=avatar.visible;avatar.visible=false}else avatarReal.visible=false;
  if(state==='play'&&flow){hour=(hour+dt/120)%24;$('#hour').value=hour}
